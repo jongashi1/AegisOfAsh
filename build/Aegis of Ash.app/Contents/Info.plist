@@ -31,6 +31,6 @@
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Aegis of Ash — a tiny metroidvania built with native Swift, AppKit and CoreGraphics.</string>
+    <string>Aegis of Ash — a tiny metroidvania built with portable C++ and a Cocoa front-end.</string>
 </dict>
 </plist>

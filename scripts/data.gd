@@ -17,11 +17,23 @@ enum ArmorKind { GARB, MAIL, PLATE }
 const EQUIP_SLOT_COUNT := 3
 const ARMOR_COUNT := 3
 const ARMOR_MAX_HP := [6, 7, 8]
-enum MenuPage { MAIN, PLAY, MORE, LEVELS }
+enum MenuPage { MAIN, PLAY, MORE, AREAS }
 enum MainMenuButton { PLAY, MORE, QUIT }
-enum PlayMenuButton { NEW_GAME, LEVELS, BACK }
+enum PlayMenuButton { NEW_GAME, AREAS, BACK }
 enum MoreMenuButton { BACK }
-enum LevelMenuButton { ASHEN_GATE, CATACOMBS, RAMPARTS, APPROACH, BACK }
+
+# Areas shown in the Areas menu. Each area expands to reveal its levels.
+const AREA_DEFS := [
+	{
+		"name": "AREA I - THE ASHEN GATE",
+		"levels": [
+			{"label": "ASHEN GATE", "checkpoint": 0},
+			{"label": "CATACOMBS", "checkpoint": 1},
+			{"label": "RAMPARTS", "checkpoint": 2},
+			{"label": "KING'S APPROACH", "checkpoint": 3},
+		],
+	},
+]
 
 # Remappable actions shown in the options screen. Each entry carries the
 # default keyboard keys and controller buttons for that action.
@@ -119,7 +131,7 @@ static func pause_button_at(pos: Vector2) -> int:
 	return -1
 
 
-static func menu_button_count(page: int) -> int:
+static func menu_button_count(page: int, expanded_area: int = -1) -> int:
 	match page:
 		MenuPage.MAIN:
 			return 3
@@ -127,12 +139,12 @@ static func menu_button_count(page: int) -> int:
 			return 3
 		MenuPage.MORE:
 			return options_item_count()
-		MenuPage.LEVELS:
-			return 5
+		MenuPage.AREAS:
+			return areas_menu_count(expanded_area)
 	return 0
 
 
-static func menu_button_rect(page: int, index: int) -> Rect2:
+static func menu_button_rect(page: int, index: int, expanded_area: int = -1) -> Rect2:
 	match page:
 		MenuPage.MAIN:
 			match index:
@@ -146,7 +158,7 @@ static func menu_button_rect(page: int, index: int) -> Rect2:
 			match index:
 				PlayMenuButton.NEW_GAME:
 					return Rect2(160, 120, 160, 22)
-				PlayMenuButton.LEVELS:
+				PlayMenuButton.AREAS:
 					return Rect2(160, 148, 160, 22)
 				PlayMenuButton.BACK:
 					return Rect2(160, 176, 160, 22)
@@ -158,24 +170,61 @@ static func menu_button_rect(page: int, index: int) -> Rect2:
 			if index == options_back_index():
 				return OPTIONS_BACK_RECT
 			return Rect2()
-		MenuPage.LEVELS:
-			match index:
-				LevelMenuButton.ASHEN_GATE:
-					return Rect2(125, 88, 230, 22)
-				LevelMenuButton.CATACOMBS:
-					return Rect2(125, 113, 230, 22)
-				LevelMenuButton.RAMPARTS:
-					return Rect2(125, 138, 230, 22)
-				LevelMenuButton.APPROACH:
-					return Rect2(125, 163, 230, 22)
-				LevelMenuButton.BACK:
-					return Rect2(125, 192, 230, 22)
+		MenuPage.AREAS:
+			return areas_menu_rect(index, expanded_area)
 	return Rect2()
 
 
-static func menu_button_at(page: int, pos: Vector2) -> int:
-	for i in range(menu_button_count(page)):
-		if menu_button_rect(page, i).has_point(pos):
+static func menu_button_at(page: int, pos: Vector2, expanded_area: int = -1) -> int:
+	for i in range(menu_button_count(page, expanded_area)):
+		if menu_button_rect(page, i, expanded_area).has_point(pos):
+			return i
+	return -1
+
+
+static func areas_menu_items(expanded_area: int) -> Array:
+	var items: Array = []
+	for area_index in range(AREA_DEFS.size()):
+		var area_def: Dictionary = AREA_DEFS[area_index]
+		items.append({"type": "area", "area": area_index, "label": str(area_def["name"])})
+		if expanded_area == area_index:
+			for level_def in area_def["levels"]:
+				items.append({
+					"type": "level",
+					"area": area_index,
+					"label": str(level_def["label"]),
+					"checkpoint": int(level_def["checkpoint"]),
+				})
+	items.append({"type": "back", "label": "BACK"})
+	return items
+
+
+static func areas_menu_count(expanded_area: int) -> int:
+	return areas_menu_items(expanded_area).size()
+
+
+static func areas_menu_rect(index: int, expanded_area: int) -> Rect2:
+	var items: Array = areas_menu_items(expanded_area)
+	var top := 84
+	var row_h := 20
+	var level_h := 18
+	var y := top
+	for i in range(items.size()):
+		var item: Dictionary = items[i]
+		var is_level: bool = str(item["type"]) == "level"
+		var h: int = level_h if is_level else row_h
+		if i == index:
+			var w := 214 if is_level else 260
+			var x := int((WIDTH - w) / 2.0)
+			return Rect2(x, y, w, h)
+		y += h + 2
+	# Fallback (should not happen)
+	return Rect2(110, top + index * 22, 260, 20)
+
+
+static func areas_menu_item_at(pos: Vector2, expanded_area: int) -> int:
+	for i in range(areas_menu_count(expanded_area)):
+		if areas_menu_rect(i, expanded_area).has_point(pos):
 			return i
 	return -1
 

@@ -917,8 +917,8 @@ static func render_title_screen(ci: CanvasItem, g) -> void:
 			render_play_menu(ci, g)
 		Data.MenuPage.MORE:
 			render_more_menu(ci, g)
-		Data.MenuPage.LEVELS:
-			render_levels_menu(ci, g)
+		Data.MenuPage.AREAS:
+			render_areas_menu(ci, g)
 
 
 static func render_main_menu(ci: CanvasItem, g) -> void:
@@ -938,7 +938,7 @@ static func render_play_menu(ci: CanvasItem, g) -> void:
 	PixelFont.draw_outlined(ci, "PLAY", cx, 66, Data.rgb(0xFFE2A8), Data.rgb(0x1A0F26), Data.rgb(0x08050D), 3, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF8E4))
 	PixelFont.draw(ci, "CHOOSE YOUR PATH", cx, 98, Data.rgb(0xA99BC2), 1, PixelFont.ALIGN_CENTER)
 	D.h_line(ci, 152, 110, 176, Data.rgb(0x3D2E57))
-	var labels: Array = ["NEW GAME", "LEVELS", "BACK"]
+	var labels: Array = ["NEW GAME", "AREAS", "BACK"]
 	for i in range(labels.size()):
 		var r: Rect2 = Data.menu_button_rect(Data.MenuPage.PLAY, i)
 		draw_menu_button(ci, r, labels[i], int(g.menu_selection) == i, int(g.menu_hover) == i)
@@ -1000,15 +1000,32 @@ static func render_more_menu(ci: CanvasItem, g) -> void:
 	draw_menu_button(ci, Data.OPTIONS_BACK_RECT, "BACK", int(g.menu_selection) == back_idx, int(g.menu_hover) == back_idx)
 
 
-static func render_levels_menu(ci: CanvasItem, g) -> void:
+static func render_areas_menu(ci: CanvasItem, g) -> void:
 	D.blend_rect(ci, 0, 0, Data.WIDTH, Data.HEIGHT, Data.rgb(0x05030A), 150)
-	draw_menu_panel(ci, 90, 26, 300, 220)
+	draw_menu_panel(ci, 90, 26, 300, 224)
 	var cx: int = int(Data.WIDTH / 2.0)
-	PixelFont.draw_outlined(ci, "LEVELS", cx, 38, Data.rgb(0xFFE2A8), Data.rgb(0x1A0F26), Data.rgb(0x08050D), 3, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF8E4))
-	PixelFont.draw(ci, "CHOOSE A CHAPTER", cx, 69, Data.rgb(0xA99BC2), 1, PixelFont.ALIGN_CENTER)
-	D.h_line(ci, 112, 80, 256, Data.rgb(0x3D2E57))
-	var labels: Array = ["ASHEN GATE", "CATACOMBS", "RAMPARTS", "KING'S APPROACH", "BACK"]
-	for i in range(labels.size()):
-		var r: Rect2 = Data.menu_button_rect(Data.MenuPage.LEVELS, i)
-		draw_menu_button(ci, r, labels[i], int(g.menu_selection) == i, int(g.menu_hover) == i)
-	PixelFont.draw(ci, "ESC - BACK", cx, 226, Data.rgb(0x8C82A6), 1, PixelFont.ALIGN_CENTER)
+	PixelFont.draw_outlined(ci, "AREAS", cx, 38, Data.rgb(0xFFE2A8), Data.rgb(0x1A0F26), Data.rgb(0x08050D), 3, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF8E4))
+	PixelFont.draw(ci, "SELECT AN AREA, THEN A LEVEL", cx, 67, Data.rgb(0xA99BC2), 1, PixelFont.ALIGN_CENTER)
+	D.h_line(ci, 112, 78, 256, Data.rgb(0x3D2E57))
+
+	var items: Array = Data.areas_menu_items(g.menu_area_expanded)
+	for i in range(items.size()):
+		var item: Dictionary = items[i]
+		var item_type: String = str(item["type"])
+		var selected: bool = int(g.menu_selection) == i
+		var hovered: bool = int(g.menu_hover) == i
+		var r: Rect2 = Data.areas_menu_rect(i, g.menu_area_expanded)
+
+		if item_type == "level":
+			# Indented level row (smaller, nested under an area).
+			var label: String = "  " + str(item["label"])
+			draw_menu_button(ci, r, label, selected, hovered)
+		elif item_type == "area":
+			var area_index: int = int(item["area"])
+			var expanded: bool = int(g.menu_area_expanded) == area_index
+			var prefix: String = "- " if expanded else "+ "
+			draw_menu_button(ci, r, prefix + str(item["label"]), selected, hovered)
+		else:
+			draw_menu_button(ci, r, str(item["label"]), selected, hovered)
+
+	PixelFont.draw(ci, "ESC - BACK", cx, 232, Data.rgb(0x8C82A6), 1, PixelFont.ALIGN_CENTER)

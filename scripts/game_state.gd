@@ -321,6 +321,7 @@ var screen: int = Data.ScreenState.TITLE
 var menu_page: int = Data.MenuPage.MAIN
 var menu_selection: int = 0
 var menu_hover: int = -1
+var menu_area_expanded: int = -1
 var pause_selection: int = Data.PauseButton.RESUME
 var pause_hover: int = -1
 var inventory_slot: int = Data.EquipSlot.WEAPON
@@ -542,6 +543,7 @@ func reset_title_scene() -> void:
 	menu_page = Data.MenuPage.MAIN
 	menu_selection = 0
 	menu_hover = -1
+	menu_area_expanded = -1
 	player.pos = Vector2(118.0, 224.0)
 	player.facing = 1
 	title_knight_time = 0.0
@@ -597,10 +599,13 @@ func _step_title_menu(input: InputState) -> void:
 	if menu_page == Data.MenuPage.MORE:
 		_step_options_menu(input)
 		return
-	var count: int = Data.menu_button_count(menu_page)
+	if menu_page == Data.MenuPage.AREAS:
+		_step_areas_menu(input)
+		return
+	var count: int = Data.menu_button_count(menu_page, menu_area_expanded)
 	if count <= 0:
 		return
-	menu_hover = Data.menu_button_at(menu_page, input.pointer_pos)
+	menu_hover = Data.menu_button_at(menu_page, input.pointer_pos, menu_area_expanded)
 	if input.pointer_pressed and menu_hover >= 0:
 		menu_selection = menu_hover
 		_activate_menu_button(menu_selection)
@@ -672,6 +677,7 @@ func _back_to_main_menu() -> void:
 	menu_page = Data.MenuPage.MAIN
 	menu_selection = 0
 	menu_hover = -1
+	menu_area_expanded = -1
 	play(SoundEffect.SELECT)
 
 
@@ -680,6 +686,8 @@ func _open_menu_page(page: int) -> void:
 	menu_page = page
 	menu_selection = 0
 	menu_hover = -1
+	if page == Data.MenuPage.AREAS:
+		menu_area_expanded = -1
 	play(SoundEffect.SELECT)
 
 
@@ -697,17 +705,66 @@ func _activate_menu_button(index: int) -> void:
 			match index:
 				Data.PlayMenuButton.NEW_GAME:
 					start_new_run()
-				Data.PlayMenuButton.LEVELS:
-					_open_menu_page(Data.MenuPage.LEVELS)
+				Data.PlayMenuButton.AREAS:
+					_open_menu_page(Data.MenuPage.AREAS)
 				Data.PlayMenuButton.BACK:
 					_back_to_main_menu()
 		Data.MenuPage.MORE:
 			_activate_options_item(index)
-		Data.MenuPage.LEVELS:
-			if index == Data.LevelMenuButton.BACK:
-				_back_to_main_menu()
+		Data.MenuPage.AREAS:
+			_activate_areas_menu_item(index)
+
+
+func _step_areas_menu(input: InputState) -> void:
+	var items: Array = Data.areas_menu_items(menu_area_expanded)
+	var count: int = items.size()
+	if count <= 0:
+		return
+	menu_selection = clampi(menu_selection, 0, count - 1)
+	menu_hover = Data.areas_menu_item_at(input.pointer_pos, menu_area_expanded)
+	if input.pointer_pressed and menu_hover >= 0:
+		menu_selection = menu_hover
+		_activate_areas_menu_item(menu_selection)
+		return
+	if input.pause_pressed:
+		_open_menu_page(Data.MenuPage.PLAY)
+		return
+	if input.menu_left_pressed or input.menu_up_pressed:
+		menu_selection = (menu_selection + count - 1) % count
+		play(SoundEffect.SELECT)
+	elif input.menu_right_pressed or input.menu_down_pressed:
+		menu_selection = (menu_selection + 1) % count
+		play(SoundEffect.SELECT)
+	elif input.confirm_pressed:
+		_activate_areas_menu_item(menu_selection)
+
+
+func _activate_areas_menu_item(index: int) -> void:
+	var items: Array = Data.areas_menu_items(menu_area_expanded)
+	if index < 0 or index >= items.size():
+		return
+	var item: Dictionary = items[index]
+	match str(item["type"]):
+		"area":
+			var area_index: int = int(item["area"])
+			if menu_area_expanded == area_index:
+				menu_area_expanded = -1
 			else:
-				start_level(index)
+				menu_area_expanded = area_index
+			# Keep selection on the same area header after expanding/collapsing.
+			var new_items: Array = Data.areas_menu_items(menu_area_expanded)
+			menu_selection = 0
+			for i in range(new_items.size()):
+				var it: Dictionary = new_items[i]
+				if str(it["type"]) == "area" and int(it["area"]) == area_index:
+					menu_selection = i
+					break
+			menu_hover = -1
+			play(SoundEffect.SELECT)
+		"level":
+			start_level(int(item["checkpoint"]))
+		"back":
+			_open_menu_page(Data.MenuPage.PLAY)
 
 
 func _step_paused(input: InputState) -> void:

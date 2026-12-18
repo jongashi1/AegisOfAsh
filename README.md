@@ -28,7 +28,7 @@ fullscreen.
 | Dodge roll | `L` / `C` / `Shift` |
 | Interact / rest at shrine | `E` / `Enter` |
 | Heal (spend an Ember Mote for 1 heart) | `H` |
-| Inventory (weapon / shield / armor) | `Tab` |
+| Inventory (weapon / shield / armor) | `Tab` — select a box to open its item grid |
 | Pause | `Esc` / `P` |
 | Menu buttons | Arrows / `A` `D` to select, `Enter` / click to activate |
 | Back / close a menu screen | `Esc` |
@@ -58,7 +58,23 @@ to the main menu. Bindings are saved to `user://controls.cfg`.
 Defeated enemies have a small chance to drop an Ember Mote. Carry up to three;
 each one spent with `H` restores one heart.
 
-The main menu has **Play** (New Game / Levels chapter select), **Options**
+The keep hides optional secrets: a cracked vault in the Gatehouse (Iron Mail,
+Medium Protection), a cracked balcony vault in the Ramparts (two secret Ember
+Motes), high platforms in the Gatehouse, the spike wing of the Catacombs, and
+an inner Reliquary vault sealed by a hex ward (Ember Plate, High Protection).
+Armor is found rather than given and sets a Protection stat instead of adding
+hearts: Weak damage deals 1 heart at Low and half a heart at Medium/High,
+Medium damage deals 1 heart at Low/Medium and half at High, Strong damage
+deals 2 hearts at Low, 1 at Medium and half at High, and Boss damage deals
+2 hearts at Low/Medium and 1 heart at High, with half a heart as the minimum.
+Weapon damage is split into physical and magical: the Worn Blade deals 1
+physical damage, while Emberbrand deals 1 physical + 1 magical (50/50).
+Weapon Range is shown as 1 for the Worn Blade and 2 for Emberbrand, while
+their actual hitbox lengths remain unchanged.
+Shrines are placed in safe pockets near the entry of each level, including
+the Reliquary. The final boss room is unchanged.
+
+The main menu has **Play** (New Game / Areas chapter select), **Options**
 (controls) and **Quit**. The pause menu adds **Main Menu** to abandon the
 current run and return to the title screen.
 
@@ -91,16 +107,24 @@ with its own bounds, culling rules and active entities:
 3. **The King's Approach + The Throne of Ash** (The Hollow King)
 
 Doorways are aligned to room edges and adjacent rooms are culled/hidden until
-the player physically walks through the doorway. Entering a transition uses a
-dedicated state: input is locked, the knight continues walking/falling through
-the doorway in continuous world space (no teleport), the camera eases with a
-smootherstep curve to the destination room bounds, backgrounds crossfade, and
-the old room scrolls away as the new room is revealed.
+the player physically walks through the doorway. Room changes are seamless:
+the destination room becomes active immediately, the knight keeps full
+control (no scripted walk, input lock, or teleport), and only the camera,
+background picture and surface/underground covers blend over a gentle
+smootherstep handoff. Zone titles wait until the handoff finishes so entering
+a new area never interrupts movement.
 
 - Cracked wall (columns 36–37): Gatehouse <-> Ramparts, left/right.
 - Cracked floor gate (columns 56–57): Ramparts <-> Reliquary, down/up.
 - Hex ward (columns 63–64): Ramparts <-> Approach, left/right.
 - Open shaft: Gatehouse <-> Catacombs, down/up.
+
+Each level is built around a set-piece: the Catacombs Emberbrand vault is
+entered by dropping through its roof and exited by shattering its cracked wall
+with the new blade; the Reliquary Aegis room sits past a spike bridge behind a
+cracked door, with an inner hex ward hiding Ember Plate. The Ramparts act as
+the hub connecting Gatehouse, Reliquary and the climb over the King's Approach
+divider wall.
 
 Narrow framed rooms (Ramparts, Reliquary) use solid stone door-jamb borders so
 no screen strip ever shows a neighboring room or a gap. The area backgrounds

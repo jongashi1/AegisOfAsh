@@ -14,9 +14,35 @@ enum EquipSlot { WEAPON, SHIELD, ARMOR }
 enum WeaponKind { WORN_BLADE, EMBERBRAND }
 enum ShieldKind { PLAIN_SHIELD, AEGIS_CORE }
 enum ArmorKind { GARB, MAIL, PLATE }
+# Outgoing weapon damage split, indexed by WeaponKind (physical, magical).
+# Worn Blade is physical-only (1 total); Emberbrand is 50/50 (1 + 1 = 2 total).
+const WEAPON_PHYSICAL := [1.0, 1.0]
+const WEAPON_MAGICAL := [0.0, 1.0]
+# Displayed Range stat (1 = base, 2 = upgraded) and the unchanged hitbox size
+# in pixels used by the simulation.
+const WEAPON_RANGE := [1, 2]
+const WEAPON_RANGE_PX := [34.0, 38.0]
 const EQUIP_SLOT_COUNT := 3
 const ARMOR_COUNT := 3
-const ARMOR_MAX_HP := [6, 7, 8]
+const BASE_MAX_HP := 6
+# Protection tiers for Leather Set / Iron Mail / Ember Plate. Armor no longer
+# changes heart capacity; it reduces damage taken instead.
+const ARMOR_PROTECTION := [0, 1, 2]
+const ARMOR_PROTECTION_LABEL := ["LOW", "MEDIUM", "HIGH"]
+enum DamageKind { WEAK, MEDIUM, STRONG, BOSS }
+# Rows = damage kind (weak/medium/strong/boss), columns = armor tier (low/medium/high).
+# Values are hearts of damage taken; the minimum is always half a heart.
+const ARMOR_DAMAGE_HEARTS := [
+	[1.0, 0.5, 0.5],
+	[1.0, 1.0, 0.5],
+	[2.0, 1.0, 0.5],
+	[2.0, 2.0, 1.0],
+]
+
+static func damage_taken_hearts(kind: int, armor: int) -> float:
+	var tier: int = clampi(armor, 0, ARMOR_COUNT - 1)
+	var dmg_kind: int = clampi(kind, DamageKind.WEAK, DamageKind.BOSS)
+	return maxf(0.5, float(ARMOR_DAMAGE_HEARTS[dmg_kind][tier]))
 enum MenuPage { MAIN, PLAY, MORE, AREAS }
 enum MainMenuButton { PLAY, MORE, QUIT }
 enum PlayMenuButton { NEW_GAME, AREAS, BACK }
@@ -30,7 +56,8 @@ const AREA_DEFS := [
 			{"label": "ASHEN GATE", "checkpoint": 0},
 			{"label": "CATACOMBS", "checkpoint": 1},
 			{"label": "RAMPARTS", "checkpoint": 2},
-			{"label": "KING'S APPROACH", "checkpoint": 3},
+			{"label": "RELIQUARY", "checkpoint": 3},
+			{"label": "KING'S APPROACH", "checkpoint": 4},
 		],
 	},
 ]
@@ -108,7 +135,7 @@ static func options_row_rect(index: int) -> Rect2:
 	return Rect2(OPTIONS_ROW_X, OPTIONS_ROW_Y + index * OPTIONS_ROW_H, OPTIONS_ROW_W, OPTIONS_ROW_H)
 enum Zone { GATEHOUSE, CATACOMBS, RAMPARTS, RELIQUARY, APPROACH, THRONE }
 enum Tile { EMPTY, SOLID, PLATFORM, SPIKE, CRACKED, WARD, GATE }
-enum ItemKind { SWORD, SHIELD }
+enum ItemKind { SWORD, SHIELD, ARMOR_MAIL, ARMOR_PLATE, MOTE }
 
 # Pause menu button hitboxes in logical 480x270 canvas coordinates.
 static func pause_button_rect(index: int) -> Rect2:
@@ -268,6 +295,36 @@ static func inventory_close_rect() -> Rect2:
 	return Rect2(195, 218, 90, 20)
 
 
+# Equipment selection grid popup within the inventory overlay.
+const INVENTORY_GRID_RECT := Rect2(104, 54, 272, 158)
+const INVENTORY_GRID_COLS := 2
+
+
+static func inventory_grid_cell_rect(index: int, count: int) -> Rect2:
+	var cell_w := 118.0
+	var cell_h := 48.0
+	var gap_x := 8.0
+	var gap_y := 8.0
+	var col: int = index % INVENTORY_GRID_COLS
+	var row: int = int(index / INVENTORY_GRID_COLS)
+	var items_in_row: int = mini(INVENTORY_GRID_COLS, maxi(0, count - row * INVENTORY_GRID_COLS))
+	var row_width: float = cell_w * float(maxi(1, items_in_row)) + gap_x * float(maxi(0, items_in_row - 1))
+	var start_x: float = INVENTORY_GRID_RECT.position.x + (INVENTORY_GRID_RECT.size.x - row_width) * 0.5
+	return Rect2(
+		start_x + float(col) * (cell_w + gap_x),
+		INVENTORY_GRID_RECT.position.y + 28.0 + float(row) * (cell_h + gap_y),
+		cell_w,
+		cell_h
+	)
+
+
+static func inventory_grid_item_at(pos: Vector2, count: int) -> int:
+	for i in range(count):
+		if inventory_grid_cell_rect(i, count).has_point(pos):
+			return i
+	return -1
+
+
 static func equipment_name(slot: int, item: int) -> String:
 	match slot:
 		EquipSlot.WEAPON:
@@ -277,7 +334,7 @@ static func equipment_name(slot: int, item: int) -> String:
 		EquipSlot.ARMOR:
 			match item:
 				ArmorKind.GARB:
-					return "TRAVELER'S GARB"
+					return "LEATHER SET"
 				ArmorKind.MAIL:
 					return "IRON MAIL"
 				ArmorKind.PLATE:
@@ -289,20 +346,22 @@ static func equipment_desc(slot: int, item: int) -> String:
 	match slot:
 		EquipSlot.WEAPON:
 			if item == WeaponKind.WORN_BLADE:
-				return "DMG 1  REACH 34  -  RELIABLE STEEL"
-			return "DMG 2  REACH 38  -  SHATTERS CRACKED STONE"
+				return "PHYSICAL 1  RANGE 1  -  RELIABLE STEEL"
+			return "PHYS 1 + MAG 1  RANGE 2  -  EMBER EDGE"
 		EquipSlot.SHIELD:
 			if item == ShieldKind.PLAIN_SHIELD:
 				return "BLOCKS FRONT ATTACKS  -  NO REFLECTION"
 			return "REFLECTS BOLTS AND SHATTERS HEX WARDS"
 		EquipSlot.ARMOR:
+			var tier: int = clampi(item, 0, ARMOR_COUNT - 1)
+			var protection: String = str(ARMOR_PROTECTION_LABEL[tier])
 			match item:
 				ArmorKind.GARB:
-					return "MAX HEARTS: 6  -  LIGHT TRAVELER'S WEAVE"
+					return "PROTECTION: %s  -  LIGHT LEATHER ARMOR" % protection
 				ArmorKind.MAIL:
-					return "MAX HEARTS: 7  -  STURDY IRON MAIL"
+					return "PROTECTION: %s  -  STURDY IRON MAIL" % protection
 				ArmorKind.PLATE:
-					return "MAX HEARTS: 8  -  EMBER-FORGED PLATE"
+					return "PROTECTION: %s  -  EMBER-FORGED PLATE" % protection
 	return ""
 
 
@@ -325,28 +384,28 @@ const MAP_ROWS := [
 	"..............................................................................############################",
 	"..............................................................................############################",
 	"..............................................................................##.......................###",
+	"...............======.........................................................##.......................###",
 	"..............................................................................##.......................###",
-	"..............................................................................##.......................###",
 	"....................................##........................................##.......................###",
-	"....................................##........................................##.......................###",
-	"....................................##........................................##.......................###",
-	"....................................##................#############...........##.......................###",
-	"........===.........................##..====..........#############...........##......====...====......###",
-	"....................................##................#############...........##.......................###",
-	"....................................##................#############...........##.......................###",
-	"........===.........................WW..===.............WW.....HH...................====......====.....###",
-	"....................................WW......##..........WW.....HH......................................###",
-	"....................................WW......##..........WW.....HH......................................###",
+	"............====....................##........................................##.......................###",
+	"....................................##............########....................##.......................###",
+	"#######.............................##............##....WW............####....##.......................###",
+	"#######.===.........................##............##....WW............####....##......====...====......###",
+	"#######.............................##............##....WW.........===####....##.......................###",
+	"#######.............................##............##########..........####....##.......................###",
+	"#....WW.===.........................WW..................WW.....HH..==.####..........====......====.....###",
+	"#....WW.............................WW......##..........WW..==.HH.....####.............................###",
+	"#....WW.............................WW......##..........WW.....HH.....###..............................###",
 	"######################....##############################..################################################",
-	"#################......==...........................####......................############################",
-	"#################...................................####==....................############################",
-	"#################...................................####......................############################",
-	"#################......==.................===.......####==....................############################",
-	"#################...................................####......................############################",
-	"#################...................................####.............======...############################",
-	"#################......==.................===.......####==....................############################",
-	"#################.............................##########..........###.........############################",
-	"#################...................^^^.......##########..........###..^^..###############################",
+	"#################......==.#####.....................####......................############################",
+	"#################.........#####.....................####==....................############################",
+	"#################.........#####.....................####................##################################",
+	"#################===...==.#####............===......####==..............WW..H.############################",
+	"#################.............................###..#####................WW..H.############################",
+	"#################.............................##....####.............===WW..H.############################",
+	"#################.====.==.........==...==.==..WW....####==..............##################################",
+	"#################.............................WW....####........==###...##################################",
+	"#################.^^^...............^^^.......WW....####..........###^^^##################################",
 	"##########################################################################################################",
 	"##########################################################################################################",
 ]

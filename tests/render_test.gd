@@ -117,8 +117,9 @@ func run_scenarios() -> void:
 	state.menu_page = Data.MenuPage.MORE
 	await show_scene("menu_more")
 	state = GS.new()
-	state.menu_page = Data.MenuPage.LEVELS
-	await show_scene("menu_levels")
+	state.menu_page = Data.MenuPage.AREAS
+	state.menu_area_expanded = 0
+	await show_scene("menu_areas")
 	state = GS.new()
 	state.start_new_run()
 	state.show_touch_controls = true
@@ -189,15 +190,15 @@ func run_scenarios() -> void:
 	g = _fresh()
 	g.player.sword_upgraded = true
 	g.items[0].collected = true
-	_place(g, 70.0 * 16.0, 640.0, 1)
+	_place(g, 59.0 * 16.0, 640.0, 1)
 	g.bg_zone = Data.Zone.RELIQUARY
 	g.last_zone = Data.Zone.RELIQUARY
-	g.camera = Vector2(880, 402)
+	g.camera = Vector2(840, 402)
 	_sim(g, 4)
 	g.zone_banner_timer = 0.0
 	g.big_banner_timer = 0.0
-	_place(g, 70.0 * 16.0, 640.0, 1)
-	g.camera = Vector2(880, 402)
+	_place(g, 59.0 * 16.0, 640.0, 1)
+	g.camera = Vector2(840, 402)
 	state = g
 	await show_scene("reliquary")
 
@@ -316,7 +317,6 @@ func run_scenarios() -> void:
 	g.player.emberbrand_owned = true
 	g.player.aegis_owned = true
 	g.player.armor = Data.ArmorKind.PLATE
-	g.player.max_hp = Data.ARMOR_MAX_HP[Data.ArmorKind.PLATE]
 	g.player.hp = g.player.max_hp
 	_place(g, 31.0 * 16.0, 640.0)
 	g.screen = Data.ScreenState.INVENTORY
@@ -330,6 +330,20 @@ func run_scenarios() -> void:
 	g.inventory_slot = Data.EquipSlot.WEAPON
 	state = g
 	await show_scene("inventory_worn_blade")
+
+	g = _fresh()
+	g.player.sword_upgraded = true
+	g.player.emberbrand_owned = true
+	g.player.mail_owned = true
+	g.player.plate_owned = true
+	g.player.armor = Data.ArmorKind.PLATE
+	_place(g, 200, 480)
+	g.screen = Data.ScreenState.INVENTORY
+	g.inventory_slot = Data.EquipSlot.ARMOR
+	g.inventory_grid_open = true
+	g.inventory_grid_selection = 2
+	state = g
+	await show_scene("inventory_grid")
 
 	# 14. Ending
 	g = _fresh()

@@ -168,6 +168,7 @@ class Projectile extends RefCounted:
 	var friendly: bool = false
 	var kind: int = 0
 	var damage: int = 1
+	var damage_kind: int = Data.DamageKind.MEDIUM
 	var reflectable: bool = true
 	var life: float = 2.5
 	var age: float = 0.0
@@ -185,7 +186,7 @@ class PlayerData extends RefCounted:
 	var jump_buffer: float = 0.0
 	var drop_timer: float = 0.0
 	var jump_cut_available: bool = false
-	var hp: int = 6
+	var hp: float = 6.0
 	var max_hp: int = 6
 	var guard_meter: float = 100.0
 	var guard_regen_delay: float = 0.0
@@ -213,6 +214,8 @@ class PlayerData extends RefCounted:
 	var shield_upgraded: bool = false
 	var emberbrand_owned: bool = false
 	var aegis_owned: bool = false
+	var mail_owned: bool = false
+	var plate_owned: bool = false
 	var armor: int = Data.ArmorKind.GARB
 	var step_dust_timer: float = 0.0
 	var guard_flash: float = 0.0
@@ -267,6 +270,8 @@ class EnemyData extends RefCounted:
 	var dead_timer: float = 0.0
 	var is_gone: bool = false
 	var state_time: float = 0.0
+	var last_physical_damage: float = 0.0
+	var last_magical_damage: float = 0.0
 
 
 class BossData extends RefCounted:
@@ -296,6 +301,8 @@ class BossData extends RefCounted:
 	var hp_chip: float = 30.0
 	var death_fx_timer: float = 0.0
 	var sweep_sound_played: bool = false
+	var last_physical_damage: float = 0.0
+	var last_magical_damage: float = 0.0
 
 	func box() -> World.RectD:
 		return World.RectD.new(pos.x - 12.0, pos.y - h, 24.0, h)
@@ -328,6 +335,9 @@ var inventory_slot: int = Data.EquipSlot.WEAPON
 var inventory_hover_slot: int = -1
 var inventory_hover_dir: int = 0
 var inventory_hover_close: bool = false
+var inventory_grid_open: bool = false
+var inventory_grid_selection: int = 0
+var inventory_grid_hover: int = -1
 var quit_confirmed: bool = false
 var ui_time: float = 0.0
 var run_time: float = 0.0
@@ -385,13 +395,12 @@ var current_area: int = 0
 var auto_transitions: bool = true
 var transition_active: bool = false
 var transition_t: float = 0.0
-var transition_duration: float = 0.55
+var transition_duration: float = 0.9
 var transition_from_room: int = 0
 var transition_to_room: int = 0
 var transition_dir: Vector2i = Vector2i.ZERO
 var transition_start_camera: Vector2 = Vector2.ZERO
-
-const TRANSITION_WALK_SPEED := 140.0
+var transition_visual_start: float = 0.0
 
 
 func _init() -> void:
@@ -403,29 +412,52 @@ func play(s: int) -> void:
 
 
 func init_setup() -> void:
+	# Safe shrines: each sits on solid ground in a pocket the nearest enemy
+	# patrol/lunge (or sentinel sight line) cannot reach without the knight
+	# first stepping into the encounter.
 	checkpoints = [
-		Checkpoint.new(3.5 * 16.0, 480.0, 4.6 * 16.0, "ASHEN GATE"),
-		Checkpoint.new(28.5 * 16.0, 640.0, 29.6 * 16.0, "CATACOMBS"),
-		Checkpoint.new(52.5 * 16.0, 480.0, 53.4 * 16.0, "RAMPARTS"),
-		Checkpoint.new(74.5 * 16.0, 480.0, 75.4 * 16.0, "KING'S APPROACH"),
+		Checkpoint.new(120.0, 480.0, 136.0, "ASHEN GATE"),
+		Checkpoint.new(440.0, 640.0, 456.0, "CATACOMBS"),
+		Checkpoint.new(624.0, 480.0, 644.0, "RAMPARTS"),
+		Checkpoint.new(936.0, 640.0, 952.0, "RELIQUARY"),
+		Checkpoint.new(1056.0, 480.0, 1072.0, "KING'S APPROACH"),
 	]
 	enemy_spawns = [
-		_make_spawn(EnemyKind.HUSK, 12.5 * 16.0, 480.0, 6.0 * 16.0, 20.5 * 16.0, -1),
-		_make_spawn(EnemyKind.HUSK, 31.0 * 16.0, 480.0, 27.5 * 16.0, 34.5 * 16.0, -1),
-		_make_spawn(EnemyKind.BAT, 32.0 * 16.0, 576.0, 29.0 * 16.0, 35.0 * 16.0, -1),
-		_make_spawn(EnemyKind.BAT, 43.5 * 16.0, 560.0, 39.5 * 16.0, 46.0 * 16.0, -1),
-		_make_spawn(EnemyKind.HUSK, 42.5 * 16.0, 640.0, 40.0 * 16.0, 45.5 * 16.0, -1),
-		_make_spawn(EnemyKind.HUSK, 40.5 * 16.0, 480.0, 38.5 * 16.0, 43.0 * 16.0, -1),
-		_make_spawn(EnemyKind.SENTINEL, 47.5 * 16.0, 480.0, 47.5 * 16.0, 47.5 * 16.0, -1),
-		_make_spawn(EnemyKind.BAT, 62.5 * 16.0, 585.0, 58.0 * 16.0, 65.5 * 16.0, -1),
-		_make_spawn(EnemyKind.SENTINEL, 64.0 * 16.0, 640.0, 64.0 * 16.0, 64.0 * 16.0, -1),
-		_make_spawn(EnemyKind.BAT, 70.5 * 16.0, 550.0, 66.5 * 16.0, 74.0 * 16.0, -1),
-		_make_spawn(EnemyKind.SENTINEL, 67.0 * 16.0, 480.0, 67.0 * 16.0, 67.0 * 16.0, -1),
-		_make_spawn(EnemyKind.HUSK, 71.5 * 16.0, 480.0, 68.5 * 16.0, 73.0 * 16.0, -1),
+		# The Ashen Gate: a floor sentry on each side of the open shaft, and a
+		# Cinder Bat circling the high secret platforms.
+		_make_spawn(EnemyKind.HUSK, 302.0, 480.0, 288.0, 318.0, -1),
+		_make_spawn(EnemyKind.HUSK, 500.0, 480.0, 450.0, 545.0, -1),
+		_make_spawn(EnemyKind.BAT, 260.0, 330.0, 240.0, 290.0, -1),
+		# The Catacombs: a bat roosting over the left spike vault, a husk under
+		# the platforms, a bat guarding the spike crossing, and a Rune
+		# Sentinel perched on the far lip of the Emberbrand vault.
+		_make_spawn(EnemyKind.BAT, 290.0, 528.0, 280.0, 320.0, -1),
+		_make_spawn(EnemyKind.HUSK, 690.0, 640.0, 660.0, 725.0, -1),
+		_make_spawn(EnemyKind.BAT, 610.0, 560.0, 565.0, 635.0, -1),
+		_make_spawn(EnemyKind.SENTINEL, 824.0, 560.0, 824.0, 824.0, -1),
+		# The Broken Ramparts: a husk pacing the low tunnel beneath the hidden
+		# vault, a sentinel guarding the ward, and a bat above the secret ledge.
+		_make_spawn(EnemyKind.HUSK, 836.0, 480.0, 812.0, 858.0, -1),
+		_make_spawn(EnemyKind.SENTINEL, 980.0, 480.0, 980.0, 980.0, -1),
+		_make_spawn(EnemyKind.BAT, 940.0, 336.0, 920.0, 962.0, -1),
+		# The Reliquary: a bat over the spike bridge and a sentinel on the vault
+		# roof, both well clear of the shrine nook by the ladder.
+		_make_spawn(EnemyKind.BAT, 1095.0, 535.0, 1075.0, 1140.0, -1),
+		_make_spawn(EnemyKind.SENTINEL, 1216.0, 528.0, 1216.0, 1216.0, -1),
+		# The King's Approach: a bat and a sentinel hold the far side of the
+		# divider wall; the shrine sits safely on the near side.
+		_make_spawn(EnemyKind.BAT, 1218.0, 404.0, 1195.0, 1238.0, -1),
+		_make_spawn(EnemyKind.SENTINEL, 1224.0, 480.0, 1224.0, 1224.0, -1),
 	]
 	items = [
-		WorldItem.new(Data.ItemKind.SWORD, 792.0, 590.0, false),
-		WorldItem.new(Data.ItemKind.SHIELD, 1232.0, 604.0, false),
+		WorldItem.new(Data.ItemKind.SWORD, 800.0, 604.0, false),
+		WorldItem.new(Data.ItemKind.SHIELD, 1200.0, 566.0, false),
+		WorldItem.new(Data.ItemKind.ARMOR_MAIL, 48.0, 444.0, false),
+		WorldItem.new(Data.ItemKind.ARMOR_PLATE, 1240.0, 566.0, false),
+		WorldItem.new(Data.ItemKind.MOTE, 264.0, 262.0, false),
+		WorldItem.new(Data.ItemKind.MOTE, 288.0, 518.0, false),
+		WorldItem.new(Data.ItemKind.MOTE, 848.0, 390.0, false),
+		WorldItem.new(Data.ItemKind.MOTE, 880.0, 390.0, false),
 	]
 	motes = []
 	reset_new_run()
@@ -523,6 +555,7 @@ func reset_new_run() -> void:
 	transition_active = false
 	transition_t = 0.0
 	transition_dir = Vector2i.ZERO
+	transition_visual_start = 0.0
 	transition_from_room = current_room
 	transition_to_room = current_room
 	reset_boss()
@@ -577,9 +610,6 @@ func return_to_title() -> void:
 
 func step(input: InputState, dt: float) -> void:
 	ui_time += dt
-	if transition_active:
-		update_transition(dt)
-		return
 	match screen:
 		Data.ScreenState.TITLE:
 			title_knight_time += dt
@@ -820,6 +850,9 @@ func _open_inventory() -> void:
 	inventory_hover_slot = -1
 	inventory_hover_dir = 0
 	inventory_hover_close = false
+	inventory_grid_open = false
+	inventory_grid_selection = 0
+	inventory_grid_hover = -1
 	play(SoundEffect.SELECT)
 
 
@@ -828,46 +861,121 @@ func _close_inventory() -> void:
 	inventory_hover_slot = -1
 	inventory_hover_dir = 0
 	inventory_hover_close = false
+	inventory_grid_open = false
+	inventory_grid_selection = 0
+	inventory_grid_hover = -1
 	play(SoundEffect.SELECT)
 
 
+func _open_inventory_grid() -> void:
+	var options: Array = equipment_options(inventory_slot)
+	if options.is_empty():
+		play(SoundEffect.DENY_SOFT)
+		return
+	inventory_grid_open = true
+	inventory_grid_hover = -1
+	var current: int = equipment_current(inventory_slot)
+	var found: int = options.find(current)
+	inventory_grid_selection = found if found >= 0 else 0
+	play(SoundEffect.SELECT)
+
+
+func _close_inventory_grid() -> void:
+	inventory_grid_open = false
+	inventory_grid_hover = -1
+	play(SoundEffect.SELECT)
+
+
+func _inventory_grid_select(index: int) -> void:
+	var options: Array = equipment_options(inventory_slot)
+	if index < 0 or index >= options.size():
+		return
+	_equip_item(inventory_slot, int(options[index]))
+	inventory_grid_open = false
+	inventory_grid_hover = -1
+	play(SoundEffect.SELECT)
+
+
+func _step_inventory_grid(input: InputState) -> void:
+	var options: Array = equipment_options(inventory_slot)
+	var count: int = options.size()
+	if count <= 0:
+		_close_inventory_grid()
+		return
+	inventory_grid_selection = clampi(inventory_grid_selection, 0, count - 1)
+	inventory_grid_hover = Data.inventory_grid_item_at(input.pointer_pos, count)
+	inventory_hover_close = Data.inventory_close_rect().has_point(input.pointer_pos)
+	if input.pointer_pressed:
+		if inventory_grid_hover >= 0:
+			inventory_grid_selection = inventory_grid_hover
+			_inventory_grid_select(inventory_grid_hover)
+			return
+		if inventory_hover_close:
+			_close_inventory()
+			return
+		if not Data.INVENTORY_GRID_RECT.has_point(input.pointer_pos):
+			_close_inventory_grid()
+			return
+	if input.inventory_pressed:
+		_close_inventory()
+		return
+	if input.pause_pressed:
+		_close_inventory_grid()
+		return
+	var cols: int = Data.INVENTORY_GRID_COLS
+	if input.menu_left_pressed:
+		if inventory_grid_selection > 0:
+			inventory_grid_selection -= 1
+			play(SoundEffect.SELECT)
+	elif input.menu_right_pressed:
+		if inventory_grid_selection < count - 1:
+			inventory_grid_selection += 1
+			play(SoundEffect.SELECT)
+	elif input.menu_up_pressed:
+		if inventory_grid_selection >= cols:
+			inventory_grid_selection -= cols
+			play(SoundEffect.SELECT)
+	elif input.menu_down_pressed:
+		var target: int = inventory_grid_selection + cols
+		if target >= count and inventory_grid_selection < cols and count > cols:
+			target = count - 1
+		if target < count and target != inventory_grid_selection:
+			inventory_grid_selection = target
+			play(SoundEffect.SELECT)
+	elif input.confirm_pressed:
+		_inventory_grid_select(inventory_grid_selection)
+
+
 func _step_inventory(input: InputState) -> void:
+	if inventory_grid_open:
+		_step_inventory_grid(input)
+		return
 	inventory_hover_slot = -1
 	inventory_hover_dir = 0
 	inventory_hover_close = false
-	var arrow: Vector2i = Data.inventory_arrow_at(input.pointer_pos)
 	var hovered_slot: int = Data.inventory_slot_at(input.pointer_pos)
-	if arrow.x >= 0:
-		inventory_hover_slot = arrow.x
-		inventory_hover_dir = arrow.y
-	elif hovered_slot >= 0:
+	if hovered_slot >= 0:
 		inventory_hover_slot = hovered_slot
 	inventory_hover_close = Data.inventory_close_rect().has_point(input.pointer_pos)
 	if input.pointer_pressed:
 		if inventory_hover_close:
 			_close_inventory()
 			return
-		if arrow.x >= 0:
-			inventory_slot = arrow.x
-			_cycle_inventory_item(arrow.y)
-			return
 		if hovered_slot >= 0:
 			inventory_slot = hovered_slot
-			play(SoundEffect.SELECT)
+			_open_inventory_grid()
 			return
 	if input.inventory_pressed or input.pause_pressed:
 		_close_inventory()
 		return
-	if input.menu_left_pressed:
+	if input.menu_left_pressed or input.menu_up_pressed:
 		inventory_slot = (inventory_slot + Data.EQUIP_SLOT_COUNT - 1) % Data.EQUIP_SLOT_COUNT
 		play(SoundEffect.SELECT)
-	elif input.menu_right_pressed:
+	elif input.menu_right_pressed or input.menu_down_pressed:
 		inventory_slot = (inventory_slot + 1) % Data.EQUIP_SLOT_COUNT
 		play(SoundEffect.SELECT)
-	elif input.menu_up_pressed:
-		_cycle_inventory_item(-1)
-	elif input.menu_down_pressed or input.confirm_pressed:
-		_cycle_inventory_item(1)
+	elif input.confirm_pressed:
+		_open_inventory_grid()
 
 
 func equipment_current(slot: int) -> int:
@@ -894,7 +1002,12 @@ func equipment_options(slot: int) -> Array:
 				shields.append(Data.ShieldKind.AEGIS_CORE)
 			return shields
 		Data.EquipSlot.ARMOR:
-			return [Data.ArmorKind.GARB, Data.ArmorKind.MAIL, Data.ArmorKind.PLATE]
+			var armors: Array = [Data.ArmorKind.GARB]
+			if player.mail_owned or player.armor == Data.ArmorKind.MAIL:
+				armors.append(Data.ArmorKind.MAIL)
+			if player.plate_owned or player.armor == Data.ArmorKind.PLATE:
+				armors.append(Data.ArmorKind.PLATE)
+			return armors
 	return []
 
 
@@ -930,14 +1043,8 @@ func _equip_armor(index: int) -> void:
 	index = clampi(index, 0, Data.ARMOR_COUNT - 1)
 	if index == player.armor:
 		return
-	var old_max: int = player.max_hp
-	var new_max: int = Data.ARMOR_MAX_HP[index]
+	# Armor changes Protection only; heart capacity stays fixed.
 	player.armor = index
-	player.max_hp = new_max
-	if new_max > old_max:
-		player.hp = mini(new_max, player.hp + (new_max - old_max))
-	else:
-		player.hp = mini(player.hp, new_max)
 
 
 func _wants_quit(input: InputState) -> bool:
@@ -989,9 +1096,13 @@ func step_playing(input: InputState, dt: float) -> void:
 		update_particles(dt)
 		update_shake(dt)
 		return
-	update_camera(dt)
-	if check_room_transition(prev_player_y):
-		return
+	# Room changes never lock input; they only begin a gentle camera/visual
+	# handoff while the knight keeps walking or falling naturally.
+	check_room_transition(prev_player_y)
+	if transition_active:
+		update_transition(dt)
+	else:
+		update_camera(dt)
 	handle_ward_and_hints()
 	handle_pickups()
 	handle_checkpoint(input)
@@ -1138,6 +1249,10 @@ func start_boss_fight() -> void:
 func check_zone_change() -> void:
 	var z: int = Data.zone_for_player(player.pos.x, player.pos.y)
 	bg_zone = z
+	# Hold the zone title until the soft camera/background handoff finishes so
+	# entering a new room feels continuous rather than interrupted.
+	if transition_active:
+		return
 	if last_zone == -1 or last_zone != z:
 		last_zone = z
 		if not boss.active and big_banner_timer <= 0.0 and zone_banner_timer <= 0.0:
@@ -1191,41 +1306,33 @@ func mote_area(m: EmberMote) -> int:
 	return Data.ROOM_AREA[mote_room(m)]
 
 
+func transition_visual_mix() -> float:
+	return clampf(lerpf(transition_visual_start, 1.0, transition_ease(transition_t)), 0.0, 1.0)
+
+
 func start_transition(to_room: int, dir: Vector2i) -> void:
+	# Seamless handoff: the destination room becomes active immediately and the
+	# knight keeps full control. No scripted walk, no input lock, no teleport.
+	# A single gentle camera/background blend absorbs the room change.
+	# If the player doubles back mid-blend, continue from the current visual
+	# mix so the background/covers never pop.
 	if transition_active:
-		return
+		transition_visual_start = clampf(1.0 - transition_visual_mix(), 0.0, 1.0)
+	else:
+		transition_visual_start = 0.0
+	var from_room: int = current_room
 	transition_active = true
 	transition_t = 0.0
-	transition_from_room = current_room
+	transition_from_room = from_room
 	transition_to_room = to_room
 	transition_dir = dir
 	transition_start_camera = camera
-	hitstop = 0.0
+	current_room = to_room
+	current_area = Data.ROOM_AREA[current_room]
 	shake_time = 0.0
 	shake_mag = 0.0
 	shake_offset = Vector2.ZERO
-	# Cancel transient combat states so the knight walks cleanly through the door.
-	player.attack_timer = 0.0
-	player.attack_buffer = 0.0
-	player.blocking = false
-	player.dodge_timer = 0.0
-	player.hurt_timer = 0.0
-	player.jump_buffer = 0.0
-	player.drop_timer = 0.0
-	player.coyote = 0.0
-	player.jump_cut_available = false
-	player.down_drop_latched = false
-	if dir.x != 0:
-		player.facing = dir.x
-		player.vel = Vector2(float(dir.x) * TRANSITION_WALK_SPEED, 0.0)
-	elif dir.y > 0:
-		player.on_ground = false
-		if player.vel.y < 80.0:
-			player.vel.y = 80.0
-	elif dir.y < 0:
-		# Keep the knight's own jump momentum; never force a sideways hop.
-		player.on_ground = false
-	# Enemy projectiles are dismissed when the room changes.
+	# Enemy projectiles from the old room are dismissed softly.
 	var kept: Array = []
 	for pr in projectiles:
 		if pr.friendly:
@@ -1236,53 +1343,10 @@ func start_transition(to_room: int, dir: Vector2i) -> void:
 
 
 func update_transition(dt: float) -> void:
+	# Camera and visual blend only; player physics/input run normally elsewhere.
 	transition_t = minf(1.0, transition_t + dt / maxf(0.01, transition_duration))
-	player.anim_time += dt
-	var dir: Vector2i = transition_dir
-	if dir.x != 0:
-		player.facing = dir.x
-		player.vel.x = float(dir.x) * TRANSITION_WALK_SPEED
-		player.vel.y += GRAVITY * dt
-		if player.vel.y > MAX_FALL:
-			player.vel.y = MAX_FALL
-		var res: World.BodyResult = World.move_body(player.pos, player.vel, player.w, player.h, dt, map, true, false)
-		player.pos = res.pos
-		player.vel = res.vel
-		player.on_ground = res.on_ground
-		if player.on_ground:
-			player.step_dust_timer -= dt
-			if player.step_dust_timer <= 0.0:
-				player.step_dust_timer = 0.18
-				spawn_dust(Vector2(player.pos.x - float(player.facing) * 4.0, player.pos.y), 1, -player.facing)
-	elif dir.y > 0:
-		player.vel.y += GRAVITY * dt
-		if player.vel.y > MAX_FALL:
-			player.vel.y = MAX_FALL
-		player.vel.x *= exp(-8.0 * dt)
-		var res2: World.BodyResult = World.move_body(player.pos, player.vel, player.w, player.h, dt, map, true, false)
-		player.pos = res2.pos
-		player.vel = res2.vel
-		player.on_ground = res2.on_ground
-		if res2.landed:
-			player.air_dodge_used = false
-	elif dir.y < 0:
-		player.vel.y += GRAVITY * dt
-		if player.vel.y > MAX_FALL:
-			player.vel.y = MAX_FALL
-		# No scripted zig-zag: simply bleed off the jump's horizontal momentum
-		# and let gravity land the knight on the solid ledge they jumped onto.
-		player.vel.x = move_toward(player.vel.x, 0.0, AIR_FRICTION * dt)
-		var res3: World.BodyResult = World.move_body(player.pos, player.vel, player.w, player.h, dt, map, true, false)
-		player.pos = res3.pos
-		player.vel = res3.vel
-		player.on_ground = res3.on_ground
-		if res3.landed:
-			player.air_dodge_used = false
-	player.pos.x = clampf(player.pos.x, player.w * 0.5, float(Data.MAP_WIDTH * Data.TILE) - player.w * 0.5)
 	var dest: Vector2 = room_camera_target(transition_to_room, player.pos, player.facing)
 	camera = transition_start_camera.lerp(dest, transition_ease(transition_t))
-	update_particles(dt)
-	update_shake(dt)
 	if transition_t >= 1.0:
 		_complete_transition()
 
@@ -1291,6 +1355,7 @@ func _complete_transition() -> void:
 	transition_active = false
 	transition_t = 0.0
 	transition_dir = Vector2i.ZERO
+	transition_visual_start = 0.0
 	current_room = transition_to_room
 	current_area = Data.ROOM_AREA[current_room]
 	bg_zone = Data.zone_for_player(player.pos.x, player.pos.y)
@@ -1306,14 +1371,14 @@ func surface_floor_under(x: float) -> bool:
 
 
 func check_room_transition(prev_y: float) -> bool:
-	if not auto_transitions or transition_active:
+	if not auto_transitions:
 		return false
 	var p: PlayerData = player
 	var on_surface: bool = p.pos.y <= 486.0
 	if current_room == Data.Room.GATEHOUSE:
 		if on_surface:
 			if gate1_broken():
-				if p.pos.x >= 592.0 and p.pos.x < 700.0:
+				if p.pos.x >= 578.0 and p.pos.x < 700.0:
 					start_transition(Data.Room.RAMPARTS, Vector2i(1, 0))
 					return true
 			elif p.pos.x > 575.0:
@@ -1331,13 +1396,13 @@ func check_room_transition(prev_y: float) -> bool:
 	elif current_room == Data.Room.RAMPARTS:
 		if on_surface:
 			if gate1_broken():
-				if p.pos.x <= 592.0 and p.pos.x > 500.0:
+				if p.pos.x <= 574.0 and p.pos.x > 500.0:
 					start_transition(Data.Room.GATEHOUSE, Vector2i(-1, 0))
 					return true
 			elif p.pos.x < 609.0:
 				p.pos.x = 609.0
 			if gate3_broken():
-				if p.pos.x >= 1024.0 and p.pos.x < 1100.0:
+				if p.pos.x >= 1042.0 and p.pos.x < 1120.0:
 					start_transition(Data.Room.APPROACH, Vector2i(1, 0))
 					return true
 			elif p.pos.x > 1007.0:
@@ -1352,7 +1417,7 @@ func check_room_transition(prev_y: float) -> bool:
 	elif current_room == Data.Room.APPROACH:
 		if on_surface:
 			if gate3_broken():
-				if p.pos.x <= 1024.0 and p.pos.x > 950.0:
+				if p.pos.x <= 1038.0 and p.pos.x > 950.0:
 					start_transition(Data.Room.RAMPARTS, Vector2i(-1, 0))
 					return true
 			elif p.pos.x < 1041.0:
@@ -1562,17 +1627,37 @@ func start_attack() -> void:
 	play(SoundEffect.ATTACK)
 
 
+func weapon_range_level() -> int:
+	var kind: int = Data.WeaponKind.EMBERBRAND if player.sword_upgraded else Data.WeaponKind.WORN_BLADE
+	return int(Data.WEAPON_RANGE[kind])
+
+
+func weapon_range_px() -> float:
+	var kind: int = Data.WeaponKind.EMBERBRAND if player.sword_upgraded else Data.WeaponKind.WORN_BLADE
+	return float(Data.WEAPON_RANGE_PX[kind])
+
+
 func sword_hitbox() -> World.RectD:
-	var reach: float = 38.0 if player.sword_upgraded else 34.0
+	var range_px: float = weapon_range_px()
 	var height: float = 30.0 if player.sword_upgraded else 28.0
 	if player.facing > 0:
-		return World.RectD.new(player.pos.x + player.w * 0.5 - 3.0, player.pos.y - height - 3.0, reach, height)
-	return World.RectD.new(player.pos.x - player.w * 0.5 + 3.0 - reach, player.pos.y - height - 3.0, reach, height)
+		return World.RectD.new(player.pos.x + player.w * 0.5 - 3.0, player.pos.y - height - 3.0, range_px, height)
+	return World.RectD.new(player.pos.x - player.w * 0.5 + 3.0 - range_px, player.pos.y - height - 3.0, range_px, height)
+
+
+func weapon_damage_split() -> Dictionary:
+	var kind: int = Data.WeaponKind.EMBERBRAND if player.sword_upgraded else Data.WeaponKind.WORN_BLADE
+	return {
+		"physical": float(Data.WEAPON_PHYSICAL[kind]),
+		"magical": float(Data.WEAPON_MAGICAL[kind]),
+	}
 
 
 func process_sword_hits() -> void:
 	var hb: World.RectD = sword_hitbox()
-	var damage: int = 2 if player.sword_upgraded else 1
+	var split: Dictionary = weapon_damage_split()
+	var phys: float = float(split["physical"])
+	var mag: float = float(split["magical"])
 	var hit_enemy_or_boss := false
 	for i in range(enemies.size()):
 		var e: EnemyData = enemies[i]
@@ -1582,11 +1667,11 @@ func process_sword_hits() -> void:
 			continue
 		if hb.intersects(enemy_body_box(e)):
 			player.attack_hit_enemies.append(e.id)
-			damage_enemy(i, damage, player.pos.x)
+			damage_enemy_split(i, phys, mag, player.pos.x)
 			hit_enemy_or_boss = true
 	if boss.can_be_hit() and not player.attack_hit_boss and hb.intersects(boss.box().inset(1.0, 1.0)):
 		player.attack_hit_boss = true
-		damage_boss(damage, false)
+		damage_boss_split(phys, mag, false)
 		hit_enemy_or_boss = true
 	var overlapped: Array = map.tiles_overlapping(hb)
 	for t in overlapped:
@@ -1618,20 +1703,32 @@ func process_sword_hits() -> void:
 
 func on_cracked_broken(removed: Array) -> void:
 	var min_col := 9999
+	var min_row := 9999
 	for cr in removed:
 		min_col = mini(min_col, cr.x)
+		min_row = mini(min_row, cr.y)
 	if min_col == 9999:
 		min_col = 0
+	if min_row == 9999:
+		min_row = 0
 	for cr in removed:
 		var center := Vector2(float(cr.x) * 16.0 + 8.0, float(cr.y) * 16.0 + 8.0)
 		burst(center, 5, [Data.rgb(0x8A6A72), Data.rgb(0x5A4350), Data.rgb(0xFFB057)], 25.0, 80.0, 0.3, 0.6, 1, 2, 240.0, ParticleKind.DEBRIS)
 	add_shake(4.5, 0.3)
 	hitstop = maxf(hitstop, 0.06)
 	play(SoundEffect.SHATTER)
-	if min_col < 45:
+	if min_col == 36 or min_col == 37:
 		show_toast("THE CRACKED WALL SHATTERS. THE RAMPARTS LIE BEYOND.", 3.0)
-	else:
+	elif min_col == 56 and min_row >= 27:
 		show_toast("THE GATE CRUMBLES. SOMETHING GLOWS IN THE DEPTHS BELOW.", 3.2)
+	elif min_col == 56:
+		show_toast("THE CRACKED DOOR SHATTERS. A HIDDEN VAULT OPENS.", 2.8)
+	elif min_col >= 72:
+		show_toast("THE CRACKED VAULT DOOR SHATTERS.", 2.8)
+	elif min_col >= 46:
+		show_toast("THE VAULT WALL SHATTERS. A WAY OUT OPENS.", 2.8)
+	else:
+		show_toast("A HIDDEN CRACKED VAULT OPENS.", 2.8)
 
 
 func handle_ward_and_hints() -> void:
@@ -1682,7 +1779,10 @@ func handle_ward_and_hints() -> void:
 				hitstop = maxf(hitstop, 0.08)
 				player.i_frames = maxf(player.i_frames, 0.3)
 				big_banner_timer = 0.0
-				show_toast("THE HEX WARD SHATTERS. THE KING'S APPROACH IS OPEN.", 3.4)
+				if target.y >= 36:
+					show_toast("THE HEX WARD SHATTERS. A HIDDEN VAULT OPENS.", 3.0)
+				else:
+					show_toast("THE HEX WARD SHATTERS. THE KING'S APPROACH IS OPEN.", 3.4)
 				play(SoundEffect.SHATTER)
 	elif p.shield_upgraded and ward_hint_cooldown <= 0.0:
 		ward_hint_cooldown = 3.4
@@ -1701,6 +1801,8 @@ func handle_pickups() -> void:
 			continue
 		var it: WorldItem = items[i]
 		if item_room(it) != current_room:
+			continue
+		if it.kind == Data.ItemKind.MOTE and stats.motes >= MAX_MOTES:
 			continue
 		if c.distance_to(Vector2(it.x, it.y)) < 17.0:
 			items[i].collected = true
@@ -1746,7 +1848,7 @@ func use_ember_mote() -> void:
 		play(SoundEffect.DENY_SOFT)
 		return
 	stats.motes -= 1
-	player.hp = mini(player.max_hp, player.hp + 1)
+	player.hp = minf(float(player.max_hp), player.hp + 1.0)
 	burst(player.center(), 16, [Data.rgb(0xFFE08A), Data.rgb(0xFF9B4A), Data.rgb(0xFFFFFF), Data.rgb(0xFFC9A0)], 18.0, 65.0, 0.3, 0.7, 1, 2, -25.0, ParticleKind.EMBER)
 	show_toast("EMBER MOTE SPENT  -  ONE HEART RESTORED", 1.8)
 	play(SoundEffect.REST)
@@ -1763,7 +1865,7 @@ func collect_item(kind: int, point: Vector2) -> void:
 		hitstop = maxf(hitstop, 0.07)
 		show_big_banner("EMBERBRAND", ["YOUR SWORD TAKES AN EMBER EDGE.", "J SLASHES HARDER AND SHATTERS CRACKED STONE."], Data.rgb(0xFFC857), 4.8)
 		play(SoundEffect.PICKUP)
-	else:
+	elif kind == Data.ItemKind.SHIELD:
 		player.shield_upgraded = true
 		player.aegis_owned = true
 		player.hp = player.max_hp
@@ -1773,6 +1875,28 @@ func collect_item(kind: int, point: Vector2) -> void:
 		hitstop = maxf(hitstop, 0.07)
 		show_big_banner("AEGIS CORE", ["YOUR SHIELD BECOMES A DAWNING WALL.", "HOLD K TO REFLECT BOLTS AND SHATTER HEX WARDS."], Data.rgb(0x8DF4FF), 4.8)
 		play(SoundEffect.PICKUP)
+	elif kind == Data.ItemKind.ARMOR_MAIL:
+		player.mail_owned = true
+		if player.armor == Data.ArmorKind.GARB:
+			_equip_armor(Data.ArmorKind.MAIL)
+		player.hp = player.max_hp
+		burst(point, 28, [Data.rgb(0xB8C8E0), Data.rgb(0xFFFFFF), Data.rgb(0x6A7C99)], 25.0, 120.0, 0.4, 0.9, 1, 3, 20.0, ParticleKind.EMBER)
+		add_shake(4.0, 0.3)
+		show_big_banner("IRON MAIL", ["A HIDDEN ARMOR RELIC.", "PROTECTION: MEDIUM."], Data.rgb(0xA9BEDB), 4.2)
+		play(SoundEffect.PICKUP)
+	elif kind == Data.ItemKind.ARMOR_PLATE:
+		player.plate_owned = true
+		_equip_armor(Data.ArmorKind.PLATE)
+		player.hp = player.max_hp
+		burst(point, 28, [Data.rgb(0xFFB05A), Data.rgb(0xFFE08A), Data.rgb(0xFFFFFF)], 25.0, 120.0, 0.4, 0.9, 1, 3, 20.0, ParticleKind.EMBER)
+		add_shake(4.0, 0.3)
+		show_big_banner("EMBER PLATE", ["A HIDDEN ARMOR RELIC.", "PROTECTION: HIGH."], Data.rgb(0xFFB35C), 4.2)
+		play(SoundEffect.PICKUP)
+	elif kind == Data.ItemKind.MOTE:
+		stats.motes = mini(MAX_MOTES, stats.motes + 1)
+		burst(point, 14, [Data.rgb(0xFFE08A), Data.rgb(0xFF9B4A), Data.rgb(0xFFFFFF)], 20.0, 75.0, 0.3, 0.7, 1, 2, -20.0, ParticleKind.EMBER)
+		show_toast("SECRET EMBER MOTE CLAIMED - PRESS H TO HEAL", 2.2)
+		play(SoundEffect.MOTE)
 
 
 func handle_checkpoint(input: InputState) -> void:
@@ -1833,7 +1957,7 @@ func block_cost(is_projectile: bool, heavy: bool) -> float:
 	return maxf(8.0, round(cost))
 
 
-func resolve_player_hit(amount: int, source_x: float, source_y: float, blockable: bool, heavy: bool, is_projectile: bool = false) -> int:
+func resolve_player_hit(damage_kind: int, source_x: float, source_y: float, blockable: bool, heavy: bool, is_projectile: bool = false, raw_hearts: float = -1.0) -> int:
 	if player.dead:
 		return HitOutcome.IGNORED
 	if player.is_dodge_invulnerable():
@@ -1865,7 +1989,11 @@ func resolve_player_hit(amount: int, source_x: float, source_y: float, blockable
 				show_toast("GUARD BROKEN!", 1.5)
 				play(SoundEffect.GUARD_BREAK)
 			return HitOutcome.BLOCKED
-	player.hp = maxi(0, player.hp - amount)
+	var dmg_hearts: float = raw_hearts
+	if dmg_hearts < 0.0:
+		dmg_hearts = Data.damage_taken_hearts(damage_kind, player.armor)
+	dmg_hearts = maxf(0.5, dmg_hearts)
+	player.hp = maxf(0.0, player.hp - dmg_hearts)
 	player.i_frames = 0.95
 	player.hurt_timer = 0.24
 	player.blocking = false
@@ -1879,7 +2007,7 @@ func resolve_player_hit(amount: int, source_x: float, source_y: float, blockable
 	add_shake(6.0 if heavy else 4.4, 0.28)
 	hitstop = maxf(hitstop, 0.08 if heavy else 0.05)
 	play(SoundEffect.HURT)
-	if player.hp <= 0:
+	if player.hp <= 0.0:
 		start_player_death()
 	return HitOutcome.DAMAGED
 
@@ -1889,7 +2017,7 @@ func start_player_death() -> void:
 		return
 	player.dead = true
 	player.death_timer = 0.0
-	player.hp = 0
+	player.hp = 0.0
 	player.blocking = false
 	stats.deaths += 1
 	burst(player.center(), 32, [Data.rgb(0xFFE08A), Data.rgb(0xFF8A3C), Data.rgb(0xC4453C), Data.rgb(0xFFFFFF)], 20.0, 140.0, 0.4, 1.1, 1, 3, -25.0, ParticleKind.EMBER)
@@ -1899,8 +2027,8 @@ func start_player_death() -> void:
 
 func debug_kill_player_for_test() -> void:
 	player.i_frames = 0.0
-	player.hp = 1
-	resolve_player_hit(5, player.pos.x + 20.0, player.pos.y - 10.0, false, true)
+	player.hp = 0.5
+	resolve_player_hit(Data.DamageKind.MEDIUM, player.pos.x + 20.0, player.pos.y - 10.0, false, true)
 
 
 func perform_respawn(manual: bool) -> void:
@@ -1909,6 +2037,8 @@ func perform_respawn(manual: bool) -> void:
 	var keep_shield: bool = player.shield_upgraded
 	var keep_sword_owned: bool = player.emberbrand_owned or player.sword_upgraded
 	var keep_shield_owned: bool = player.aegis_owned or player.shield_upgraded
+	var keep_mail: bool = player.mail_owned or player.armor == Data.ArmorKind.MAIL
+	var keep_plate: bool = player.plate_owned or player.armor == Data.ArmorKind.PLATE
 	var keep_armor: int = player.armor
 	var keep_max: int = player.max_hp
 	var fresh := PlayerData.new()
@@ -1916,6 +2046,8 @@ func perform_respawn(manual: bool) -> void:
 	fresh.shield_upgraded = keep_shield
 	fresh.emberbrand_owned = keep_sword_owned
 	fresh.aegis_owned = keep_shield_owned
+	fresh.mail_owned = keep_mail
+	fresh.plate_owned = keep_plate
 	fresh.armor = keep_armor
 	fresh.max_hp = keep_max
 	fresh.hp = keep_max
@@ -1928,6 +2060,7 @@ func perform_respawn(manual: bool) -> void:
 	transition_active = false
 	transition_t = 0.0
 	transition_dir = Vector2i.ZERO
+	transition_visual_start = 0.0
 	build_enemies()
 	projectiles.clear()
 	if not boss_defeated:
@@ -1960,7 +2093,7 @@ func check_player_spikes() -> void:
 	var hits: Array = map.tiles_overlapping(probe)
 	for t in hits:
 		if t.tile == Data.Tile.SPIKE:
-			var outcome: int = resolve_player_hit(1, player.pos.x, player.pos.y + 30.0, false, false)
+			var outcome: int = resolve_player_hit(Data.DamageKind.WEAK, player.pos.x, player.pos.y + 30.0, false, false, false, 1.0)
 			if outcome == HitOutcome.DAMAGED:
 				player.vel.y = -260.0
 				player.vel.x = 0.0
@@ -1973,7 +2106,7 @@ func update_spikes() -> void:
 		var probe: World.RectD = player.box().inset(2.0, 0.0).offset(0.0, 2.0)
 		for t in map.tiles_overlapping(probe):
 			if t.tile == Data.Tile.SPIKE:
-				var outcome: int = resolve_player_hit(1, player.pos.x, player.pos.y + 30.0, false, false)
+				var outcome: int = resolve_player_hit(Data.DamageKind.WEAK, player.pos.x, player.pos.y + 30.0, false, false, false, 1.0)
 				if outcome == HitOutcome.DAMAGED:
 					player.vel.y = -260.0
 					player.vel.x = 0.0
@@ -2215,7 +2348,9 @@ func fire_sentinel_bolt(i: int) -> void:
 	var length: float = maxf(0.001, sqrt(dx * dx + dy * dy))
 	var speed := 118.0
 	var v := Vector2(dx / length * speed, dy / length * speed)
-	projectiles.append(make_projectile(muzzle, v, 3.0, false, ProjectileKind.BOLT, 1, true, 3.2))
+	var bolt = make_projectile(muzzle, v, 3.0, false, ProjectileKind.BOLT, 1, true, 3.2)
+	bolt.damage_kind = Data.DamageKind.STRONG
+	projectiles.append(bolt)
 	burst(muzzle, 6, [Data.rgb(0xFF8A4A), Data.rgb(0xFFE08A), Data.rgb(0xFFFFFF)], 25.0, 80.0, 0.12, 0.28, 1, 2, 0.0, ParticleKind.SPARK)
 	play(SoundEffect.BOSS_CAST)
 
@@ -2329,7 +2464,13 @@ func resolve_enemy_contact(i: int) -> void:
 		return
 	var source_x: float = e.pos.x
 	var source_y: float = e.pos.y - (0.0 if e.kind == EnemyKind.BAT else 8.0)
-	var outcome: int = resolve_player_hit(1, source_x, source_y, true, false)
+	# Bat swoops are weak, husk strikes are medium, sentinel contact is strong.
+	var dmg_kind: int = Data.DamageKind.MEDIUM
+	if e.kind == EnemyKind.BAT:
+		dmg_kind = Data.DamageKind.WEAK
+	elif e.kind == EnemyKind.SENTINEL:
+		dmg_kind = Data.DamageKind.STRONG
+	var outcome: int = resolve_player_hit(dmg_kind, source_x, source_y, true, false)
 	if outcome == HitOutcome.BLOCKED:
 		e.contact_cooldown = 0.65
 		var dir: float = 1.0 if e.pos.x >= player.pos.x else -1.0
@@ -2352,10 +2493,19 @@ func resolve_enemy_contact(i: int) -> void:
 
 
 func damage_enemy(i: int, amount: int, from_x: float) -> void:
+	damage_enemy_split(i, float(amount), 0.0, from_x)
+
+
+func damage_enemy_split(i: int, physical: float, magical: float, from_x: float) -> void:
 	if i < 0 or i >= enemies.size():
 		return
 	var e: EnemyData = enemies[i]
 	if e.state == EnemyState.DEAD or e.is_gone:
+		return
+	e.last_physical_damage = physical
+	e.last_magical_damage = magical
+	var amount: int = int(round(physical + magical))
+	if amount <= 0:
 		return
 	e.hp = maxi(0, e.hp - amount)
 	e.flash = 0.13
@@ -2469,7 +2619,7 @@ func update_projectiles(dt: float) -> void:
 			if not pr.friendly:
 				if hit_rect.intersects(player.box().inset(-1.0, -1.0)) and not player.dead:
 					var source_x: float = pr.pos.x if pr.kind == ProjectileKind.SHOCKWAVE else pr.pos.x - pr.vel.x * 0.08
-					var outcome: int = resolve_player_hit(pr.damage, source_x, pr.pos.y, true, true, pr.kind != ProjectileKind.SHOCKWAVE)
+					var outcome: int = resolve_player_hit(pr.damage_kind, source_x, pr.pos.y, true, true, pr.kind != ProjectileKind.SHOCKWAVE)
 					if outcome == HitOutcome.BLOCKED:
 						if player.shield_upgraded and pr.reflectable:
 							pr.friendly = true
@@ -2501,11 +2651,12 @@ func update_projectiles(dt: float) -> void:
 					if enemies[ei].is_gone or enemies[ei].state == EnemyState.DEAD or enemy_room(enemies[ei]) != current_room:
 						continue
 					if hit_rect.intersects(enemy_body_box(enemies[ei])):
-						damage_enemy(ei, pr.damage, pr.pos.x - pr.vel.x * 0.05)
+						# Reflected shield bolts carry magical damage.
+						damage_enemy_split(ei, 0.0, float(pr.damage), pr.pos.x - pr.vel.x * 0.05)
 						did_hit = true
 						break
 				if not did_hit and boss.can_be_hit() and hit_rect.intersects(boss.box().inset(1.0, 1.0)):
-					damage_boss(pr.damage, true)
+					damage_boss_split(0.0, float(pr.damage), true)
 					did_hit = true
 				if did_hit:
 					remove = true
@@ -2722,7 +2873,9 @@ func fire_boss_volley() -> void:
 		var t: float = 0.0 if count == 1 else float(j) / float(count - 1) - 0.5
 		var ang: float = base + t * 2.0 * spread
 		var v := Vector2(cos(ang) * speed, sin(ang) * speed)
-		projectiles.append(make_projectile(origin, v, 4.0, false, ProjectileKind.EMBER, 1, true, 4.2))
+		var ember = make_projectile(origin, v, 4.0, false, ProjectileKind.EMBER, 1, true, 4.2)
+		ember.damage_kind = Data.DamageKind.BOSS
+		projectiles.append(ember)
 	burst(origin, 12, [Data.rgb(0xFFD36A), Data.rgb(0xFF7A2E), Data.rgb(0xFFFFFF)], 30.0, 100.0, 0.15, 0.4, 1, 2, 0.0, ParticleKind.EMBER)
 	add_shake(2.5, 0.2)
 
@@ -2732,8 +2885,12 @@ func on_boss_land() -> void:
 	add_shake(8.0, 0.38)
 	burst(Vector2(bx, ARENA_FLOOR_Y - 4.0), 24, [Data.rgb(0xFFB06A), Data.rgb(0x8E6A7A), Data.rgb(0xFFE08A), Data.rgb(0x4A3552)], 35.0, 160.0, 0.25, 0.6, 1, 3, 260.0, ParticleKind.DUST)
 	var speed: float = 198.0 if boss.phase == 2 else 158.0
-	projectiles.append(make_projectile(Vector2(bx - 16.0, ARENA_FLOOR_Y - 9.0), Vector2(-speed, 0.0), 7.0, false, ProjectileKind.SHOCKWAVE, 1, false, 2.4))
-	projectiles.append(make_projectile(Vector2(bx + 16.0, ARENA_FLOOR_Y - 9.0), Vector2(speed, 0.0), 7.0, false, ProjectileKind.SHOCKWAVE, 1, false, 2.4))
+	var wave_l = make_projectile(Vector2(bx - 16.0, ARENA_FLOOR_Y - 9.0), Vector2(-speed, 0.0), 7.0, false, ProjectileKind.SHOCKWAVE, 1, false, 2.4)
+	wave_l.damage_kind = Data.DamageKind.BOSS
+	projectiles.append(wave_l)
+	var wave_r = make_projectile(Vector2(bx + 16.0, ARENA_FLOOR_Y - 9.0), Vector2(speed, 0.0), 7.0, false, ProjectileKind.SHOCKWAVE, 1, false, 2.4)
+	wave_r.damage_kind = Data.DamageKind.BOSS
+	projectiles.append(wave_r)
 	hitstop = maxf(hitstop, 0.05)
 	play(SoundEffect.BOSS_SLAM)
 
@@ -2799,7 +2956,7 @@ func update_boss(dt: float) -> void:
 				play(SoundEffect.ATTACK)
 			if not boss.swing_hit_player and boss_cleave_hitbox().intersects(player.box().inset(-1.0, -1.0)):
 				boss.swing_hit_player = true
-				resolve_player_hit(1, boss.pos.x + float(boss.facing) * 38.0, boss.pos.y - 22.0, true, true)
+				resolve_player_hit(Data.DamageKind.BOSS, boss.pos.x + float(boss.facing) * 38.0, boss.pos.y - 22.0, true, true)
 			if boss.timer <= 0.0:
 				if boss.phase == 2 and boss.combo_left > 0:
 					boss.combo_left -= 1
@@ -2841,7 +2998,7 @@ func update_boss(dt: float) -> void:
 			var rebounded := false
 			if not boss.swing_hit_player and boss_dash_hitbox().intersects(player.box().inset(-1.0, -1.0)):
 				boss.swing_hit_player = true
-				var result: int = resolve_player_hit(1, boss.pos.x + float(boss.facing) * 24.0, boss.pos.y - 22.0, true, true)
+				var result: int = resolve_player_hit(Data.DamageKind.BOSS, boss.pos.x + float(boss.facing) * 24.0, boss.pos.y - 22.0, true, true)
 				if result == HitOutcome.BLOCKED:
 					rebounded = true
 					boss.vel = Vector2.ZERO
@@ -2888,7 +3045,7 @@ func update_boss(dt: float) -> void:
 			boss.pos.x = clampf(boss.pos.x, ARENA_MIN_X + 12.0, ARENA_MAX_X - 12.0)
 			if not boss.swing_hit_player and boss.vel.y > -80.0 and boss.box().inset(1.0, 1.0).intersects(player.box().inset(1.0, 1.0)):
 				boss.swing_hit_player = true
-				resolve_player_hit(1, boss.pos.x, boss.pos.y - 20.0, true, true)
+				resolve_player_hit(Data.DamageKind.BOSS, boss.pos.x, boss.pos.y - 20.0, true, true)
 			if boss.pos.y >= ARENA_FLOOR_Y and boss.vel.y > 0.0:
 				boss.pos.y = ARENA_FLOOR_Y
 				boss.vel = Vector2.ZERO
@@ -2916,7 +3073,7 @@ func update_boss(dt: float) -> void:
 
 	if boss_contact_damaging() and boss.contact_cooldown <= 0.0 and not player.dead:
 		if boss.box().inset(2.0, 2.0).intersects(player.box().inset(2.0, 2.0)):
-			var outcome: int = resolve_player_hit(1, boss.pos.x, boss.pos.y - 20.0, true, true)
+			var outcome: int = resolve_player_hit(Data.DamageKind.BOSS, boss.pos.x, boss.pos.y - 20.0, true, true)
 			if outcome == HitOutcome.BLOCKED:
 				boss.contact_cooldown = 0.65
 			elif outcome == HitOutcome.DAMAGED:
@@ -2951,7 +3108,16 @@ func boss_dash_hitbox() -> World.RectD:
 
 
 func damage_boss(amount: int, reflected: bool) -> void:
+	damage_boss_split(float(amount), 0.0, reflected)
+
+
+func damage_boss_split(physical: float, magical: float, reflected: bool) -> void:
 	if not boss.can_be_hit():
+		return
+	boss.last_physical_damage = physical
+	boss.last_magical_damage = magical
+	var amount: int = int(round(physical + magical))
+	if amount <= 0:
 		return
 	boss.hp = maxi(0, boss.hp - amount)
 	boss.flash = 0.14
@@ -3011,18 +3177,20 @@ func debug_damage_boss(amount: int, reflected: bool = false) -> void:
 # MARK: HUD helpers
 
 func compute_rank() -> String:
-	var score: int = stats.motes * 2
+	# Ember Motes are purely healing supplies; rank only considers deaths and
+	# clear time, never how many motes are saved at the end of a run.
+	var score: int = 0
 	if stats.deaths == 0:
 		score += 3
 	elif stats.deaths <= 2:
 		score += 1
 	if stats.time < 480.0:
 		score += 1
-	if score >= 9:
+	if score >= 4:
 		return "S"
-	if score >= 7:
+	if score >= 3:
 		return "A"
-	if score >= 5:
+	if score >= 1:
 		return "B"
 	return "C"
 
@@ -3037,7 +3205,7 @@ func current_objective() -> String:
 		return "FIND THE EMBERBRAND IN THE CATACOMBS"
 	if not (player.shield_upgraded or player.aegis_owned):
 		return "CLAIM THE AEGIS CORE FROM THE RELIQUARY"
-	if not ward_broken:
+	if not gate3_broken():
 		return "RAISE THE AEGIS [K] TO SHATTER THE HEX WARD"
 	if not boss_defeated:
 		return "ENTER THE THRONE OF ASH AND DEFEAT THE HOLLOW KING"

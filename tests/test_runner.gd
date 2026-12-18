@@ -186,6 +186,10 @@ func run_all() -> void:
 	test_block_18()
 	test_block_19()
 	test_block_20()
+	test_block_21()
+	test_block_22()
+	test_block_23()
+	test_block_24()
 	test_control_remapping()
 
 func test_control_remapping() -> void:
@@ -264,9 +268,9 @@ func test_block_1() -> void:
 
 func test_block_2() -> void:
 	var g = fresh_run()
-	place_at(g, 96, 480)
+	place_at(g, 160, 480)
 	sim_game(g, 45, ["right"])
-	check(g.player.pos.x > 166.0, "holding right moves the knight")
+	check(g.player.pos.x > 230.0, "holding right moves the knight")
 	check(near(g.player.pos.y, 480), "ground collision keeps feet on the floor")
 	var full: Dictionary = jump_test(g, 200, 480, 0)
 	var fh: float = 480.0 - full.peak
@@ -344,7 +348,7 @@ func test_block_7() -> void:
 	var g = fresh_run()
 	place_at(g, 36.5 * 16.0, 640)
 	sim_game(g, 24)
-	check(g.player.hp == g.player.max_hp - 1, "spikes deal exactly one heart", str(g.player.hp))
+	check(near(g.player.hp, g.player.max_hp - 1, 0.001), "spikes deal exactly one heart", str(g.player.hp))
 	place_at(g, 28.5 * 16.0, 640)
 	sim_game(g, 2, ["interact"], ["interact"])
 	check(g.respawn_index == 1 and g.player.hp == g.player.max_hp, "E rests at the catacomb shrine and heals")
@@ -356,26 +360,28 @@ func test_block_7() -> void:
 	check(g.player.dead and g.stats.deaths == 1, "lethal spikes begin the death state")
 	sim_game(g, 110)
 	check(not g.player.dead and g.screen == Data.ScreenState.PLAYING, "hero respawns after the death fade")
-	check(near(g.player.pos.x, 29.6 * 16.0, 1.5) and near(g.player.pos.y, 640), "respawn uses the rested shrine")
+	check(near(g.player.pos.x, 456.0, 1.5) and near(g.player.pos.y, 640), "respawn uses the rested shrine")
 	check(g.player.hp == g.player.max_hp and g.player.sword_upgraded and g.player.shield_upgraded, "respawn keeps upgrades and heals")
 
 func test_block_8() -> void:
 	var g = fresh_run()
-	place_at(g, 792, 608)
+	place_at(g, 800, 608)
 	sim_game(g, 3)
 	check(g.player.sword_upgraded and g.items[0].collected, "Emberbrand pickup upgrades the sword")
-	place_at(g, 1232, 624)
+	place_at(g, 1200, 592)
 	sim_game(g, 10)
 	check(g.player.shield_upgraded and g.items[1].collected, "Aegis Core pickup upgrades the shield")
 	check(g.player.hp == g.player.max_hp, "pickups restore health")
 
 func test_block_9() -> void:
 	var g = fresh_run(true)
-	filter_enemies(g, func(e): return e.kind == GS.EnemyKind.HUSK and e.home.x < 300.0)
+	filter_enemies(g, func(e): return e.kind == GS.EnemyKind.HUSK and e.home.x < 400.0)
 	place_at(g, 172, 480, 1)
 	sim_game(g, 2)
 	if not g.enemies.is_empty():
 		g.enemies[0].pos = Vector2(198, 480)
+		g.enemies[0].patrol_min_x = 150.0
+		g.enemies[0].patrol_max_x = 250.0
 		g.enemies[0].state = GS.EnemyState.PATROL
 		g.enemies[0].vel = Vector2.ZERO
 		g.enemies[0].cooldown = 5.0
@@ -385,6 +391,8 @@ func test_block_9() -> void:
 	var guard := 0
 	while not g.enemies.is_empty() and g.enemies[0].state != GS.EnemyState.DEAD and guard < 8:
 		g.enemies[0].pos = Vector2(g.player.pos.x + 25.0, 480)
+		g.enemies[0].patrol_min_x = 150.0
+		g.enemies[0].patrol_max_x = 250.0
 		g.enemies[0].cooldown = 5.0
 		g.player.pos = Vector2(172, 480)
 		g.player.vel = Vector2.ZERO
@@ -414,12 +422,14 @@ func test_block_9() -> void:
 				gone = false
 	check(gone, "Emberbrand shatters the entire cracked wall cluster")
 	var g3 = fresh_run(true)
-	filter_enemies(g3, func(e): return e.kind == GS.EnemyKind.HUSK and e.home.x < 300.0)
+	filter_enemies(g3, func(e): return e.kind == GS.EnemyKind.HUSK and e.home.x < 400.0)
 	place_at(g3, 172, 480, 1)
 	sim_game(g3, 2)
 	g3.player.sword_upgraded = true
 	if not g3.enemies.is_empty():
 		g3.enemies[0].pos = Vector2(198, 480)
+		g3.enemies[0].patrol_min_x = 150.0
+		g3.enemies[0].patrol_max_x = 250.0
 		g3.enemies[0].state = GS.EnemyState.PATROL
 		g3.enemies[0].cooldown = 5.0
 	sim_game(g3, 1, [], ["attack"])
@@ -457,7 +467,7 @@ func test_block_10() -> void:
 	sim_game(gback, 6, ["block"], ["block"])
 	gback.projectiles.append(test_bolt(184, 470, 120))
 	sim_game(gback, 10, ["block"])
-	check(gback.player.hp == gback.player.max_hp - 1, "shield only blocks attacks from the front")
+	check(near(gback.player.hp, gback.player.max_hp - 1, 0.001), "shield only blocks attacks from the front")
 	var gg = fresh_run()
 	place_at(gg, 200, 480, 1)
 	sim_game(gg, 6, ["block"], ["block"])
@@ -496,8 +506,8 @@ func test_block_11() -> void:
 
 func test_block_12() -> void:
 	var gh = fresh_run(true)
-	filter_enemies(gh, func(e): return e.kind == GS.EnemyKind.HUSK and e.home.x < 300.0)
-	place_at(gh, 166, 480, 1)
+	filter_enemies(gh, func(e): return e.kind == GS.EnemyKind.HUSK and e.home.x < 400.0)
+	place_at(gh, 260, 480, 1)
 	var sw := false
 	var sl := false
 	var td := false
@@ -512,8 +522,8 @@ func test_block_12() -> void:
 	check(sw and sl, "Ash Husk winds up then lunges at the hero")
 	check(td, "Ash Husk lunge can hurt the hero")
 	var gbat = fresh_run(true)
-	filter_enemies(gbat, func(e): return e.kind == GS.EnemyKind.BAT and e.home.x < 540.0)
-	place_at(gbat, 512, 640)
+	filter_enemies(gbat, func(e): return e.kind == GS.EnemyKind.BAT and absf(e.home.x - 290.0) < 2.0)
+	place_at(gbat, 348, 640)
 	var saw_swoop := false
 	for i in range(70):
 		gbat.step(GS.InputState.new(), 1.0 / 60.0)
@@ -532,9 +542,9 @@ func test_block_12() -> void:
 	sim_game(gbat, 12)
 	check(not gbat.enemies.is_empty() and gbat.enemies[0].state == GS.EnemyState.DEAD, "Cinder Bat can be destroyed by a slash")
 	var gs = fresh_run(true)
-	filter_enemies(gs, func(e): return e.kind == GS.EnemyKind.SENTINEL and absf(e.home.x - 760.0) < 2.0)
+	filter_enemies(gs, func(e): return e.kind == GS.EnemyKind.SENTINEL and absf(e.home.x - 980.0) < 2.0)
 	gs.player.shield_upgraded = true
-	place_at(gs, 745, 480, 1)
+	place_at(gs, 936, 480, 1)
 	var aim := false
 	var bolt := false
 	for i in range(130):
@@ -625,7 +635,7 @@ func test_block_13() -> void:
 	var enter: GS.InputState = GS.InputState.new()
 	enter.confirm_pressed = true
 	g.step(enter, 1.0 / 60.0)
-	check(g.screen == Data.ScreenState.PLAYING and not g.boss_defeated and not g.player.sword_upgraded and near(g.player.pos.x, 4.6 * 16.0, 1.5), "Enter on ending starts a fresh run")
+	check(g.screen == Data.ScreenState.PLAYING and not g.boss_defeated and not g.player.sword_upgraded and near(g.player.pos.x, 136.0, 1.5), "Enter on ending starts a fresh run")
 	var reset := true
 	for it in g.items:
 		if it.collected:
@@ -634,7 +644,7 @@ func test_block_13() -> void:
 		if m.collected:
 			reset = false
 	check(reset and g.stats.motes == 0 and g.stats.kills == 0, "new run restores relics, motes and stats")
-	place_at(g, 792, 608)
+	place_at(g, 800, 608)
 	sim_game(g, 3)
 	check(g.player.sword_upgraded, "Emberbrand can be collected again on a new run")
 
@@ -774,12 +784,15 @@ func test_block_18() -> void:
 	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
 	check(g.screen == Data.ScreenState.TITLE and g.menu_page == Data.MenuPage.PLAY, "Play opens the play screen")
 	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(g.menu_selection == Data.PlayMenuButton.LEVELS, "down selects Levels")
+	check(g.menu_selection == Data.PlayMenuButton.AREAS, "down selects Areas")
 	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
-	check(g.menu_page == Data.MenuPage.LEVELS, "Levels opens the level screen")
+	check(g.menu_page == Data.MenuPage.AREAS, "Areas opens the area screen")
+	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(g.menu_area_expanded == 0, "confirming the area header expands its levels")
 	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
 	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(g.menu_selection == Data.LevelMenuButton.RAMPARTS, "level selection moves through chapters")
+	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
+	check(g.menu_selection == 3, "level selection moves through chapters")
 	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
 	check(g.screen == Data.ScreenState.PLAYING and g.current_room == Data.Room.RAMPARTS and g.respawn_index == 2, "choosing a level starts there")
 	g.step(mk_input([], ["escape"]), 1.0 / 60.0)
@@ -822,11 +835,11 @@ func test_block_19() -> void:
 	place_at(g, drop.x, drop.y + 10.0)
 	sim_game(g, 1)
 	check(g.motes[0].collected and g.stats.motes == 1, "collecting a dropped ember mote stores a healing charge")
-	g.player.hp = 3
+	g.player.hp = 3.0
 	sim_game(g, 1, [], ["heal"])
-	check(g.player.hp == 4 and g.stats.motes == 0, "H spends an ember mote to restore one heart")
+	check(near(g.player.hp, 4.0, 0.001) and g.stats.motes == 0, "H spends an ember mote to restore one heart")
 	sim_game(g, 1, [], ["heal"])
-	check(g.player.hp == 4 and g.stats.motes == 0, "H does nothing without an ember mote")
+	check(near(g.player.hp, 4.0, 0.001) and g.stats.motes == 0, "H does nothing without an ember mote")
 	g.stats.motes = 1
 	g.player.hp = g.player.max_hp
 	sim_game(g, 1, [], ["heal"])
@@ -847,6 +860,20 @@ func test_block_19() -> void:
 		g3.rng.state = 0
 		g3.damage_enemy(i, 1, 0)
 	check(g3.motes.size() == GS.MAX_MOTES and g3.pending_mote_count() == GS.MAX_MOTES, "at most three ember motes can exist and be collected per run")
+	# Ember Motes are healing-only and must not affect the ending rank.
+	var gr = fresh_run()
+	gr.stats.deaths = 0
+	gr.stats.time = 300.0
+	gr.stats.motes = 0
+	check(gr.compute_rank() == "S", "S rank is achievable without hoarding any Ember Motes")
+	gr.stats.motes = GS.MAX_MOTES
+	check(gr.compute_rank() == "S", "hoarding Ember Motes does not change S rank")
+	gr.stats.deaths = 4
+	gr.stats.time = 900.0
+	gr.stats.motes = GS.MAX_MOTES
+	check(gr.compute_rank() == "C", "Ember Motes alone cannot raise a poor run's rank")
+	gr.stats.motes = 0
+	check(gr.compute_rank() == "C", "rank is identical with or without Ember Motes")
 
 
 func test_block_20() -> void:
@@ -854,23 +881,56 @@ func test_block_20() -> void:
 	place_at(g, 200, 480)
 	sim_game(g, 1, [], ["inventory"])
 	check(g.screen == Data.ScreenState.INVENTORY and g.inventory_slot == Data.EquipSlot.WEAPON, "Tab opens the inventory menu")
+	check(not g.inventory_grid_open, "inventory starts on the equipment boxes")
 	var xp: float = g.player.pos.x
 	sim_game(g, 20, ["right"])
 	check(near(g.player.pos.x, xp, 0.01), "gameplay is frozen while the inventory is open")
-	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(not g.player.sword_upgraded and g.equipment_options(Data.EquipSlot.WEAPON).size() == 1, "locked gear cannot be selected before pickup")
-	g.step(press_only("menu_right_pressed"), 1.0 / 60.0)
-	g.step(press_only("menu_right_pressed"), 1.0 / 60.0)
-	check(g.inventory_slot == Data.EquipSlot.ARMOR, "left/right moves between weapon, shield and armor")
-	g.player.hp = 4
-	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(g.player.armor == Data.ArmorKind.MAIL and g.player.max_hp == 7 and g.player.hp == 5, "changing armor updates max hearts")
-	g.player.hp = 7
-	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(g.player.armor == Data.ArmorKind.PLATE and g.player.max_hp == 8 and g.player.hp == 8, "armor can be changed again to heavier plate")
-	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(g.player.armor == Data.ArmorKind.GARB and g.player.max_hp == 6 and g.player.hp == 6, "armor selection wraps and clamps hearts")
 	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(g.inventory_grid_open, "activating a box opens the item grid")
+	check(g.equipment_options(Data.EquipSlot.WEAPON).size() == 1, "locked gear cannot be selected before pickup")
+	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(not g.inventory_grid_open and not g.player.sword_upgraded, "selecting the only weapon closes the grid")
+	g.step(press_only("menu_right_pressed"), 1.0 / 60.0)
+	g.step(press_only("menu_right_pressed"), 1.0 / 60.0)
+	check(g.inventory_slot == Data.EquipSlot.ARMOR, "left/right moves between weapon, shield and armor boxes")
+	check(g.equipment_options(Data.EquipSlot.ARMOR).size() == 1, "hidden armor cannot be selected before it is found")
+	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(g.inventory_grid_open, "armor box opens its grid")
+	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
+	check(g.player.armor == Data.ArmorKind.GARB and g.player.max_hp == 6, "locked armor does not change in the grid")
+	g.step(mk_input([], ["escape"]), 1.0 / 60.0)
+	check(g.screen == Data.ScreenState.INVENTORY and not g.inventory_grid_open, "Esc backs out of the grid to the inventory")
+	g.player.hp = 4.5
+	g.player.mail_owned = true
+	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(g.inventory_grid_open and g.inventory_grid_selection == 0, "grid opens with the equipped item selected")
+	g.step(press_only("menu_right_pressed"), 1.0 / 60.0)
+	check(g.inventory_grid_selection == 1, "grid navigation moves between owned items")
+	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(not g.inventory_grid_open and g.player.armor == Data.ArmorKind.MAIL and g.player.max_hp == 6 and near(g.player.hp, 4.5, 0.001), "selecting Iron Mail equips it without changing hearts or health")
+	g.player.plate_owned = true
+	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(g.inventory_grid_open and g.inventory_grid_selection == 1, "grid opens on the currently equipped armor")
+	g.step(press_only("menu_down_pressed"), 1.0 / 60.0)
+	check(g.inventory_grid_selection == 2, "grid down moves to the next row/item")
+	g.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(g.player.armor == Data.ArmorKind.PLATE and g.player.max_hp == 6 and near(g.player.hp, 4.5, 0.001), "Ember Plate can be equipped from the grid without adding hearts")
+	# Pointer/tap workflow: tap a box to open its grid, then tap an item cell.
+	var tap_box: GS.InputState = GS.InputState.new()
+	tap_box.pointer_pressed = true
+	tap_box.pointer_pos = Data.inventory_slot_rect(Data.EquipSlot.ARMOR).get_center()
+	g.step(tap_box, 1.0 / 60.0)
+	check(g.inventory_slot == Data.EquipSlot.ARMOR and g.inventory_grid_open, "tapping an equipment box opens its item grid")
+	var tap_item: GS.InputState = GS.InputState.new()
+	tap_item.pointer_pressed = true
+	tap_item.pointer_pos = Data.inventory_grid_cell_rect(0, 3).get_center()
+	g.step(tap_item, 1.0 / 60.0)
+	check(not g.inventory_grid_open and g.player.armor == Data.ArmorKind.GARB, "tapping an item in the grid equips it and closes the grid")
+	var tap_shield_box: GS.InputState = GS.InputState.new()
+	tap_shield_box.pointer_pressed = true
+	tap_shield_box.pointer_pos = Data.inventory_slot_rect(Data.EquipSlot.SHIELD).get_center()
+	g.step(tap_shield_box, 1.0 / 60.0)
+	check(g.inventory_slot == Data.EquipSlot.SHIELD and g.inventory_grid_open, "tapping another box switches slots and opens its grid")
 	g.step(mk_input([], ["inventory"]), 1.0 / 60.0)
 	check(g.screen == Data.ScreenState.PLAYING, "Tab closes the inventory menu")
 	var g2 = fresh_run()
@@ -878,27 +938,267 @@ func test_block_20() -> void:
 	g2.player.sword_upgraded = true
 	g2.player.shield_upgraded = true
 	sim_game(g2, 1, [], ["inventory"])
-	g2.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(not g2.player.sword_upgraded and g2.player.emberbrand_owned, "owned Emberbrand can be swapped for the worn blade")
-	g2.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(g2.player.sword_upgraded, "weapon selection cycles back to Emberbrand")
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	g2.step(press_only("menu_left_pressed"), 1.0 / 60.0)
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(not g2.player.sword_upgraded and g2.player.emberbrand_owned, "owned Emberbrand can be swapped for the worn blade from the grid")
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
 	g2.step(press_only("menu_right_pressed"), 1.0 / 60.0)
-	g2.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(not g2.player.shield_upgraded and g2.player.aegis_owned, "owned Aegis Core can be swapped for the plain shield")
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(g2.player.sword_upgraded, "weapon grid can switch back to Emberbrand")
+	g2.step(press_only("menu_right_pressed"), 1.0 / 60.0)
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
 	var click: GS.InputState = GS.InputState.new()
 	click.pointer_pressed = true
-	click.pointer_pos = Data.inventory_arrow_rect(Data.EquipSlot.SHIELD, 1).get_center()
+	click.pointer_pos = Data.inventory_grid_cell_rect(0, 2).get_center()
 	g2.step(click, 1.0 / 60.0)
-	check(g2.player.shield_upgraded, "clicking the shield arrow cycles the equipped shield")
+	check(not g2.player.shield_upgraded and g2.player.aegis_owned, "clicking a grid cell swaps the owned Aegis Core for the plain shield")
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	var click2: GS.InputState = GS.InputState.new()
+	click2.pointer_pressed = true
+	click2.pointer_pos = Data.inventory_grid_cell_rect(1, 2).get_center()
+	g2.step(click2, 1.0 / 60.0)
+	check(g2.player.shield_upgraded, "clicking the Aegis Core grid cell equips it again")
 	g2.step(press_only("menu_right_pressed"), 1.0 / 60.0)
-	g2.step(press_only("menu_down_pressed"), 1.0 / 60.0)
-	check(g2.player.armor == Data.ArmorKind.MAIL and g2.player.max_hp == 7, "changing armor works with upgraded gear")
+	g2.player.mail_owned = true
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	g2.step(press_only("menu_right_pressed"), 1.0 / 60.0)
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	check(g2.player.armor == Data.ArmorKind.MAIL and g2.player.max_hp == 6, "changing armor works with upgraded gear without changing hearts")
 	g2.step(press_only("menu_left_pressed"), 1.0 / 60.0)
 	g2.step(press_only("menu_left_pressed"), 1.0 / 60.0)
-	g2.step(press_only("menu_down_pressed"), 1.0 / 60.0)
+	check(g2.inventory_slot == Data.EquipSlot.WEAPON, "moving left returns to the weapon box")
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
+	g2.step(press_only("menu_left_pressed"), 1.0 / 60.0)
+	g2.step(press_only("confirm_pressed"), 1.0 / 60.0)
 	check(not g2.player.sword_upgraded and g2.player.emberbrand_owned, "unequipping Emberbrand keeps it owned")
 	g2.perform_respawn(true)
-	check(g2.player.armor == Data.ArmorKind.MAIL and g2.player.max_hp == 7 and g2.player.emberbrand_owned and not g2.player.sword_upgraded, "respawn keeps armor and owned gear selection")
+	check(g2.player.armor == Data.ArmorKind.MAIL and g2.player.max_hp == 6 and g2.player.emberbrand_owned and not g2.player.sword_upgraded, "respawn keeps armor and owned gear selection")
+
+
+func test_block_21() -> void:
+	# Every shrine is safe: idling at the respawn point with live enemies must
+	# never cost health.
+	var shrines_safe := true
+	for i in range(GS.new().checkpoints.size()):
+		var gs = fresh_run(true)
+		var cp = gs.checkpoints[i]
+		place_at(gs, cp.respawn_x, cp.floor_y, 1)
+		sim_game(gs, 180)
+		if gs.player.hp != gs.player.max_hp or gs.player.dead:
+			shrines_safe = false
+	check(shrines_safe, "all five checkpoint respawns are safe from nearby enemies")
+	var gc = fresh_run()
+	var cp_mismatch := false
+	for i in range(gc.checkpoints.size()):
+		var cp2 = gc.checkpoints[i]
+		var expect_room: int = -1
+		match i:
+			0: expect_room = Data.Room.GATEHOUSE
+			1: expect_room = Data.Room.CATACOMBS
+			2: expect_room = Data.Room.RAMPARTS
+			3: expect_room = Data.Room.RELIQUARY
+			4: expect_room = Data.Room.APPROACH
+		if gc.checkpoint_room(cp2) != expect_room:
+			cp_mismatch = true
+		if not gc.map.is_solid(int(cp2.respawn_x / 16.0), int(cp2.floor_y / 16.0)):
+			cp_mismatch = true
+	check(not cp_mismatch, "checkpoints live in their own rooms above solid ground")
+	# Emberbrand vault: drop in through the roof hole, claim the blade, then
+	# cut out through the cracked wall.
+	var gv = fresh_run()
+	place_at(gv, 800, 560, 1)
+	gv.player.on_ground = false
+	sim_game(gv, 45)
+	check(gv.player.sword_upgraded and gv.map.raw_tile(46, 38) == Data.Tile.CRACKED, "Emberbrand vault can be entered from above and starts sealed")
+	place_at(gv, 776, 640, -1)
+	sim_game(gv, 1, [], ["attack"])
+	sim_game(gv, 16)
+	check(gv.map.raw_tile(46, 38) == Data.Tile.EMPTY and gv.map.raw_tile(47, 37) == Data.Tile.EMPTY, "Emberbrand shatters the vault's cracked exit wall")
+	# Gatehouse cracked vault hides Iron Mail.
+	var gm = fresh_run()
+	gm.player.sword_upgraded = true
+	place_at(gm, 140, 480, -1)
+	sim_game(gm, 1, [], ["attack"])
+	sim_game(gm, 16)
+	check(gm.map.raw_tile(5, 28) == Data.Tile.EMPTY and gm.map.raw_tile(6, 29) == Data.Tile.EMPTY, "a hidden cracked vault in the Gatehouse needs Emberbrand")
+	place_at(gm, 48, 462, 1)
+	sim_game(gm, 3)
+	check(gm.player.mail_owned and gm.player.armor == Data.ArmorKind.MAIL and gm.player.max_hp == 6, "Iron Mail armor is hidden in the Gatehouse vault")
+	# Ramparts hidden vault: crack the side door, keep the floor gate intact,
+	# and claim the two secret Ember Motes.
+	var gr = fresh_run()
+	gr.player.sword_upgraded = true
+	place_at(gr, 948, 416, -1)
+	sim_game(gr, 1, [], ["attack"])
+	sim_game(gr, 16)
+	check(gr.map.raw_tile(56, 24) == Data.Tile.EMPTY and gr.map.raw_tile(56, 28) == Data.Tile.CRACKED, "Ramparts side vault opens separately from the floor gate")
+	place_at(gr, 848, 416, 1)
+	sim_game(gr, 3)
+	place_at(gr, 880, 416, 1)
+	sim_game(gr, 3)
+	check(gr.stats.motes == 2 and gr.items[6].collected and gr.items[7].collected, "Ramparts hidden vault holds two Ember Motes")
+	# Reliquary vault: break the cracked door, take the Aegis Core, then use it
+	# to shatter the inner hex ward for Ember Plate.
+	var gs = fresh_run()
+	gs.player.sword_upgraded = true
+	place_at(gs, 1140, 576, 1)
+	sim_game(gs, 1, [], ["attack"])
+	sim_game(gs, 16)
+	check(gs.map.raw_tile(72, 35) == Data.Tile.EMPTY and gs.map.raw_tile(73, 35) == Data.Tile.EMPTY, "Reliquary vault cracked door yields to Emberbrand")
+	place_at(gs, 1200, 592, 1)
+	sim_game(gs, 3)
+	check(gs.player.shield_upgraded and gs.map.raw_tile(76, 35) == Data.Tile.WARD, "Aegis Core sits behind the cracked door, sealed off from Ember Plate by a ward")
+	place_at(gs, 1196, 592, 1)
+	sim_game(gs, 12, ["block"], ["block"])
+	check(gs.map.raw_tile(76, 35) == Data.Tile.EMPTY and gs.map.raw_tile(76, 36) == Data.Tile.EMPTY, "Aegis Core shatters the inner vault hex ward")
+	place_at(gs, 1240, 592, 1)
+	sim_game(gs, 3)
+	check(gs.player.plate_owned and gs.player.armor == Data.ArmorKind.PLATE and gs.player.max_hp == 6, "Ember Plate armor is hidden behind the Reliquary ward")
+	# Ember mote caches in the high Gatehouse and low Catacombs secrets.
+	var gsec = fresh_run()
+	place_at(gsec, 264, 280, 1)
+	sim_game(gsec, 3)
+	check(gsec.stats.motes == 1, "Gatehouse high-platform Mote cache can be claimed")
+	place_at(gsec, 288, 536, 1)
+	sim_game(gsec, 3)
+	check(gsec.stats.motes == 2, "Catacombs spike-wing Mote cache can be claimed")
+
+
+func test_block_22() -> void:
+	# Verify the redesigned platform routes are physically climbable.
+	var g = fresh_run()
+	var gh1: Dictionary = jump_test(g, 160, 384, 1, 34)
+	check(gh1.landed and near(gh1.y, 336, 0.5), "gatehouse high secret: row24 -> row21 platform", str(gh1))
+	var gh2: Dictionary = jump_test(g, 220, 336, 1, 34)
+	check(gh2.landed and near(gh2.y, 288, 0.5), "gatehouse high secret: row21 -> row18 cache platform", str(gh2))
+	var cl1: Dictionary = jump_test(g, 344, 640, 0, 34)
+	check(cl1.landed and near(cl1.y, 592, 0.5), "catacombs left wing: floor -> spike-span platform", str(cl1))
+	var cl2: Dictionary = jump_test(g, 340, 592, -1, 34)
+	check(cl2.landed and near(cl2.y, 544, 0.5), "catacombs left wing: platform -> upper Mote ledge", str(cl2))
+	var cr1: Dictionary = jump_test(g, 560, 640, 0, 34)
+	check(cr1.landed and near(cr1.y, 592, 0.5), "catacombs right wing: floor -> first platform", str(cr1))
+	var cr2: Dictionary = jump_test(g, 566, 592, 1, 34)
+	check(cr2.landed and near(cr2.y, 592, 0.5) and cr2.x >= 624.0 and cr2.hp == g.player.max_hp, "catacombs right wing: clear the spikes onto the far platform", str(cr2))
+	var cr3: Dictionary = jump_test(g, 696, 592, 0, 34)
+	check(cr3.landed and near(cr3.y, 544, 0.5), "catacombs right wing: climb to the vault roof route", str(cr3))
+	place_at(g, 720, 544, 1)
+	sim_game(g, 60, ["right"])
+	check(near(g.player.pos.y, 640, 1.0) and g.player.pos.x > 768.0 and g.player.pos.x < 832.0, "catacombs vault roof walk drops cleanly into the Emberbrand vault", str(g.player.pos))
+	var rr1: Dictionary = jump_test(g, 976, 480, 0, 34)
+	check(rr1.landed and near(rr1.y, 448, 0.5), "ramparts secret: floor -> balcony platform", str(rr1))
+	var rr2: Dictionary = jump_test(g, 972, 448, -1, 34)
+	check(rr2.landed and near(rr2.y, 416, 0.5), "ramparts secret: balcony -> cracked vault ledge", str(rr2))
+	var rl1: Dictionary = jump_test(g, 1040, 640, 0, 34)
+	check(rl1.landed and near(rl1.y, 608, 0.5), "reliquary: floor -> step shelf", str(rl1))
+	var rl2: Dictionary = jump_test(g, 1078, 608, 1, 34)
+	check(rl2.landed and near(rl2.y, 576, 0.5), "reliquary: step shelf -> spike-bridge platform", str(rl2))
+	var ap1: Dictionary = jump_test(g, 1090, 480, 0, 34)
+	check(ap1.landed and near(ap1.y, 432, 0.5), "approach: floor -> low platform", str(ap1))
+	var ap2: Dictionary = jump_test(g, 1090, 432, 0, 34)
+	check(ap2.landed and near(ap2.y, 400, 0.5), "approach: low platform -> high platform", str(ap2))
+	var ap3: Dictionary = jump_test(g, 1088, 400, 1, 34)
+	check(ap3.landed and near(ap3.y, 368, 0.5) and ap3.x >= 1120.0, "approach: high platform -> divider wall top", str(ap3))
+
+
+func test_block_23() -> void:
+	# Armor grants Protection, never extra hearts.
+	var hearts_ok := true
+	var g_arm = fresh_run()
+	for tier in range(Data.ARMOR_COUNT):
+		g_arm.player.armor = tier
+		if g_arm.player.max_hp != 6:
+			hearts_ok = false
+	check(hearts_ok and Data.ARMOR_PROTECTION == [0, 1, 2], "armor tiers provide Low/Medium/High Protection without adding hearts")
+	# Damage matrix: Weak / Medium / Strong / Boss across Leather / Iron / Plate.
+	var expected: Array = [
+		[1.0, 0.5, 0.5],
+		[1.0, 1.0, 0.5],
+		[2.0, 1.0, 0.5],
+		[2.0, 2.0, 1.0],
+	]
+	var matrix_ok := true
+	var detail := ""
+	for kind in range(4):
+		for tier in range(Data.ARMOR_COUNT):
+			var gm = fresh_run()
+			place_at(gm, 200, 480, 1)
+			gm.player.armor = tier
+			gm.player.hp = float(gm.player.max_hp)
+			var outcome: int = gm.resolve_player_hit(kind, 230.0, 470.0, false, false)
+			var taken: float = float(gm.player.max_hp) - gm.player.hp
+			if outcome != GS.HitOutcome.DAMAGED or not near(taken, float(expected[kind][tier]), 0.001):
+				matrix_ok = false
+				detail += " kind=%d tier=%d taken=%.2f" % [kind, tier, taken]
+	check(matrix_ok, "weak/medium/strong/boss damage scales correctly across armor tiers", detail)
+	# Boss attack sources deal Boss-tier damage.
+	check(Data.damage_taken_hearts(Data.DamageKind.BOSS, Data.ArmorKind.GARB) == 2.0, "boss damage deals 2 hearts at low armor")
+	check(Data.damage_taken_hearts(Data.DamageKind.BOSS, Data.ArmorKind.MAIL) == 2.0, "boss damage deals 2 hearts at medium armor")
+	check(Data.damage_taken_hearts(Data.DamageKind.BOSS, Data.ArmorKind.PLATE) == 1.0, "boss damage deals 1 heart at high armor")
+	# Safety floor: even stacked/unknown damage never drops below half a heart.
+	var gmin = fresh_run()
+	place_at(gmin, 200, 480, 1)
+	gmin.player.armor = Data.ArmorKind.PLATE
+	var before: float = gmin.player.hp
+	gmin.resolve_player_hit(Data.DamageKind.WEAK, 230.0, 470.0, false, false)
+	check(near(before - gmin.player.hp, 0.5, 0.001), "minimum enemy damage is half a heart")
+	# Spikes remain a flat one-heart hazard regardless of armor.
+	var gsp = fresh_run()
+	gsp.player.armor = Data.ArmorKind.PLATE
+	place_at(gsp, 36.5 * 16.0, 640)
+	sim_game(gsp, 24)
+	check(near(gsp.player.hp, gsp.player.max_hp - 1.0, 0.001), "spikes still deal one heart even in heavy armor")
+	# Armor descriptions now advertise Protection instead of hearts.
+	check(Data.equipment_desc(Data.EquipSlot.ARMOR, Data.ArmorKind.GARB).find("PROTECTION: LOW") >= 0, "Leather Set lists its Protection stat")
+	check(Data.equipment_desc(Data.EquipSlot.ARMOR, Data.ArmorKind.MAIL).find("PROTECTION: MEDIUM") >= 0, "Iron Mail lists its Protection stat")
+	check(Data.equipment_desc(Data.EquipSlot.ARMOR, Data.ArmorKind.PLATE).find("PROTECTION: HIGH") >= 0, "Ember Plate lists its Protection stat")
+
+
+func test_block_24() -> void:
+	# Worn Blade deals physical only; Emberbrand splits 50/50 physical/magical.
+	var gw = fresh_run()
+	var base_split: Dictionary = gw.weapon_damage_split()
+	check(near(float(base_split["physical"]), 1.0, 0.001) and near(float(base_split["magical"]), 0.0, 0.001), "base sword damage is physical only")
+	gw.player.sword_upgraded = true
+	var up_split: Dictionary = gw.weapon_damage_split()
+	check(near(float(up_split["physical"]), 1.0, 0.001) and near(float(up_split["magical"]), 1.0, 0.001), "Emberbrand deals 50/50 physical and magical damage")
+	check(Data.equipment_desc(Data.EquipSlot.WEAPON, Data.WeaponKind.WORN_BLADE).find("PHYSICAL 1") >= 0, "Worn Blade description lists physical damage")
+	check(Data.equipment_desc(Data.EquipSlot.WEAPON, Data.WeaponKind.EMBERBRAND).find("PHYS 1 + MAG 1") >= 0, "Emberbrand description lists its physical/magical split")
+	# Range stat is 1/2 while the underlying hitbox size stays 34/38 pixels.
+	check(gw.player.sword_upgraded and gw.weapon_range_level() == 2 and near(gw.weapon_range_px(), 38.0, 0.001), "upgraded sword displays Range 2 with unchanged 38px hitbox")
+	check(near(gw.sword_hitbox().w, 38.0, 0.001), "upgraded sword hitbox width is unchanged")
+	gw.player.sword_upgraded = false
+	check(gw.weapon_range_level() == 1 and near(gw.weapon_range_px(), 34.0, 0.001), "base sword displays Range 1 with unchanged 34px hitbox")
+	check(near(gw.sword_hitbox().w, 34.0, 0.001), "base sword hitbox width is unchanged")
+	check(Data.equipment_desc(Data.EquipSlot.WEAPON, Data.WeaponKind.WORN_BLADE).find("RANGE 1") >= 0, "Worn Blade description lists Range 1")
+	check(Data.equipment_desc(Data.EquipSlot.WEAPON, Data.WeaponKind.EMBERBRAND).find("RANGE 2") >= 0, "Emberbrand description lists Range 2")
+	check(Data.equipment_desc(Data.EquipSlot.WEAPON, Data.WeaponKind.WORN_BLADE).find("REACH") < 0 and Data.equipment_desc(Data.EquipSlot.WEAPON, Data.WeaponKind.EMBERBRAND).find("REACH") < 0, "weapon descriptions no longer use the word Reach")
+	# Verify real sword hits report the split components on enemies.
+	var gh = fresh_run(true)
+	filter_enemies(gh, func(e): return e.kind == GS.EnemyKind.HUSK and e.home.x < 400.0)
+	place_at(gh, 172, 480, 1)
+	if not gh.enemies.is_empty():
+		gh.enemies[0].pos = Vector2(198, 480)
+		gh.enemies[0].patrol_min_x = 150.0
+		gh.enemies[0].patrol_max_x = 250.0
+		gh.enemies[0].state = GS.EnemyState.PATROL
+		gh.enemies[0].cooldown = 5.0
+	sim_game(gh, 1, [], ["attack"])
+	sim_game(gh, 15)
+	check(not gh.enemies.is_empty() and near(gh.enemies[0].last_physical_damage, 1.0, 0.001) and near(gh.enemies[0].last_magical_damage, 0.0, 0.001), "base sword hit applies only physical damage")
+	var gh2 = fresh_run(true)
+	filter_enemies(gh2, func(e): return e.kind == GS.EnemyKind.HUSK and e.home.x < 400.0)
+	place_at(gh2, 172, 480, 1)
+	gh2.player.sword_upgraded = true
+	if not gh2.enemies.is_empty():
+		gh2.enemies[0].pos = Vector2(198, 480)
+		gh2.enemies[0].patrol_min_x = 150.0
+		gh2.enemies[0].patrol_max_x = 250.0
+		gh2.enemies[0].state = GS.EnemyState.PATROL
+		gh2.enemies[0].cooldown = 5.0
+	sim_game(gh2, 1, [], ["attack"])
+	sim_game(gh2, 15)
+	check(not gh2.enemies.is_empty() and near(gh2.enemies[0].last_physical_damage, 1.0, 0.001) and near(gh2.enemies[0].last_magical_damage, 1.0, 0.001), "Emberbrand hit applies 1 physical + 1 magical damage")
 
 
 func _run_transition(g, frames: int = 120) -> int:
@@ -944,21 +1244,22 @@ func run_transition_tests() -> void:
 	var prev_x: float = g1.player.pos.x
 	var prev_cam: float = g1.camera.x
 	var max_cam_step: float = 0.0
-	var moved_right_against_input := true
+	var kept_control := true
 	var frames_run := 0
 	var max_player_step: float = 0.0
 	while g1.transition_active and frames_run < 90:
-		# Conflicting input must be ignored during the dedicated transition state.
-		g1.step(mk_input(["left"]), 1.0 / 60.0)
+		# Input stays live during the seamless handoff: holding right keeps
+		# walking into the Ramparts while the camera/background blend absorbs it.
+		g1.step(mk_input(["right"]), 1.0 / 60.0)
 		frames_run += 1
 		max_player_step = maxf(max_player_step, absf(g1.player.pos.x - prev_x))
 		if g1.player.pos.x < prev_x - 0.001:
-			moved_right_against_input = false
+			kept_control = false
 		max_cam_step = maxf(max_cam_step, absf(g1.camera.x - prev_cam))
 		prev_x = g1.player.pos.x
 		prev_cam = g1.camera.x
 	check(not g1.transition_active and g1.current_room == Data.Room.RAMPARTS and g1.current_area == 1, "Gatehouse -> Ramparts transition finishes in the new room")
-	check(moved_right_against_input, "player input is locked and the knight visibly walks through the doorway")
+	check(kept_control, "player keeps full control during the room transition")
 	check(max_player_step < 5.0, "player movement through the doorway stays continuous", str(max_player_step))
 	check(g1.camera.x > cam_start + 100.0 and max_cam_step < 26.0, "camera pans smoothly from room to room without snapping", str(max_cam_step))
 	check(g1.camera.x == Data.ROOM_CAMERA[Data.Room.RAMPARTS].min_x, "camera settles on the destination room bounds")
@@ -989,7 +1290,7 @@ func run_transition_tests() -> void:
 	place_at(g3, 1042, 480, -1)
 	check(_step_until_transition(g3, ["left"], 80), "walking back through the hex ward starts the return transition")
 	_run_transition(g3)
-	check(g3.current_room == Data.Room.RAMPARTS and g3.player.pos.x < 1008.0, "the knight returns into the Ramparts through the right doorway")
+	check(g3.current_room == Data.Room.RAMPARTS and g3.player.pos.x < 1040.0, "the knight returns into the Ramparts through the right doorway")
 	# Floor gate: Ramparts -> Reliquary down, then Reliquary -> Ramparts up.
 	var g2 = fresh_run()
 	g2.auto_transitions = true
@@ -1090,11 +1391,11 @@ func run_transition_tests() -> void:
 	var ga = fresh_run()
 	ga.auto_transitions = true
 	ga.map.shatter_cracked(36, 28)
-	place_at(ga, 590, 480, 1)
+	place_at(ga, 565, 480, 1)
 	_step_until_transition(ga, ["right"], 20)
 	ga.step(GS.InputState.new(), 1.0 / 30.0)
 	var frames30: int = 1
 	while ga.transition_active and frames30 < 60:
 		ga.step(GS.InputState.new(), 1.0 / 30.0)
 		frames30 += 1
-	check(not ga.transition_active and frames30 >= 14 and frames30 <= 19, "transition timing is frame-rate independent", str(frames30))
+	check(not ga.transition_active and frames30 >= 24 and frames30 <= 30, "transition timing is frame-rate independent", str(frames30))

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dk73ewvqh3qu4"
-path="res://.godot/imported/reliquary.png-65d3022fbe2931fef354cc93fb2a0a1a.ctex"
+uid="uid://e6lyfoms4pfy"
+path="res://.godot/imported/approach.png-63adf9a0f7fa1f38307897c0867ed2f0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://backgrounds/reliquary.png"
-dest_files=["res://.godot/imported/reliquary.png-65d3022fbe2931fef354cc93fb2a0a1a.ctex"]
+source_file="res://levels/approach/approach.png"
+dest_files=["res://.godot/imported/approach.png-63adf9a0f7fa1f38307897c0867ed2f0.ctex"]
 
 [params]
 

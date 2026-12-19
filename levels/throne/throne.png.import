@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ub5yfuyv310w"
-path="res://.godot/imported/throne_hot.png-b3443b211f9252b0e84a25524606671d.ctex"
+uid="uid://bjul7a5kgokoc"
+path="res://.godot/imported/throne.png-f6bc21008e80e774ac820b991e042a3e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://backgrounds/throne_hot.png"
-dest_files=["res://.godot/imported/throne_hot.png-b3443b211f9252b0e84a25524606671d.ctex"]
+source_file="res://levels/throne/throne.png"
+dest_files=["res://.godot/imported/throne.png-f6bc21008e80e774ac820b991e042a3e.ctex"]
 
 [params]
 

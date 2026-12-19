@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://e6lyfoms4pfy"
-path="res://.godot/imported/approach.png-238590a5b21ffd5d2a8ede16b2ded7e1.ctex"
+uid="uid://chqa5m8d54lx0"
+path="res://.godot/imported/gatehouse.png-8b6a26ed16ae09ded8adfd0423f8d66b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://backgrounds/approach.png"
-dest_files=["res://.godot/imported/approach.png-238590a5b21ffd5d2a8ede16b2ded7e1.ctex"]
+source_file="res://levels/gatehouse/gatehouse.png"
+dest_files=["res://.godot/imported/gatehouse.png-8b6a26ed16ae09ded8adfd0423f8d66b.ctex"]
 
 [params]
 

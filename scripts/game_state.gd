@@ -195,7 +195,7 @@ class PlayerData extends RefCounted:
 	var block_flash: float = 0.0
 	var attack_buffer: float = 0.0
 	var attack_timer: float = 0.0
-	var attack_duration: float = 0.26
+	var attack_duration: float = Data.ATTACK_BASE_DURATION
 	var attack_cooldown: float = 0.0
 	var attack_serial: int = 0
 	var attack_hit_enemies: Array = []
@@ -211,7 +211,9 @@ class PlayerData extends RefCounted:
 	var death_timer: float = 0.0
 	var anim_time: float = 0.0
 	var sword_upgraded: bool = false
+	var fist_equipped: bool = false
 	var shield_upgraded: bool = false
+	var shield_equipped: bool = true
 	var emberbrand_owned: bool = false
 	var aegis_owned: bool = false
 	var mail_owned: bool = false
@@ -331,13 +333,17 @@ var menu_hover: int = -1
 var menu_area_expanded: int = -1
 var pause_selection: int = Data.PauseButton.RESUME
 var pause_hover: int = -1
+var pause_options_open: bool = false
+var inventory_page: int = Data.InventoryPage.CHOICE
+var inventory_menu_selection: int = 0
+var inventory_menu_hover: int = -1
 var inventory_slot: int = Data.EquipSlot.WEAPON
-var inventory_hover_slot: int = -1
-var inventory_hover_dir: int = 0
+var inventory_item: int = Data.WeaponKind.WORN_BLADE
+var inventory_hover_tab: int = -1
+var inventory_hover_item: int = -1
+var inventory_hover_equip: bool = false
+var inventory_hover_back: bool = false
 var inventory_hover_close: bool = false
-var inventory_grid_open: bool = false
-var inventory_grid_selection: int = 0
-var inventory_grid_hover: int = -1
 var quit_confirmed: bool = false
 var ui_time: float = 0.0
 var run_time: float = 0.0
@@ -411,54 +417,60 @@ func play(s: int) -> void:
 	sound_played.emit(s)
 
 
+func _enemy_kind_from_def(kind_name: String) -> int:
+	match kind_name:
+		"BAT":
+			return EnemyKind.BAT
+		"SENTINEL":
+			return EnemyKind.SENTINEL
+	return EnemyKind.HUSK
+
+
+func _item_kind_from_def(kind_name: String) -> int:
+	match kind_name:
+		"SHIELD":
+			return Data.ItemKind.SHIELD
+		"ARMOR_MAIL":
+			return Data.ItemKind.ARMOR_MAIL
+		"ARMOR_PLATE":
+			return Data.ItemKind.ARMOR_PLATE
+		"MOTE":
+			return Data.ItemKind.MOTE
+	return Data.ItemKind.SWORD
+
+
 func init_setup() -> void:
-	# Safe shrines: each sits on solid ground in a pocket the nearest enemy
-	# patrol/lunge (or sentinel sight line) cannot reach without the knight
-	# first stepping into the encounter.
-	checkpoints = [
-		Checkpoint.new(120.0, 480.0, 136.0, "ASHEN GATE"),
-		Checkpoint.new(440.0, 640.0, 456.0, "CATACOMBS"),
-		Checkpoint.new(624.0, 480.0, 644.0, "RAMPARTS"),
-		Checkpoint.new(936.0, 640.0, 952.0, "RELIQUARY"),
-		Checkpoint.new(1056.0, 480.0, 1072.0, "KING'S APPROACH"),
-	]
-	enemy_spawns = [
-		# The Ashen Gate: a floor sentry on each side of the open shaft, and a
-		# Cinder Bat circling the high secret platforms.
-		_make_spawn(EnemyKind.HUSK, 302.0, 480.0, 288.0, 318.0, -1),
-		_make_spawn(EnemyKind.HUSK, 500.0, 480.0, 450.0, 545.0, -1),
-		_make_spawn(EnemyKind.BAT, 260.0, 330.0, 240.0, 290.0, -1),
-		# The Catacombs: a bat roosting over the left spike vault, a husk under
-		# the platforms, a bat guarding the spike crossing, and a Rune
-		# Sentinel perched on the far lip of the Emberbrand vault.
-		_make_spawn(EnemyKind.BAT, 290.0, 528.0, 280.0, 320.0, -1),
-		_make_spawn(EnemyKind.HUSK, 690.0, 640.0, 660.0, 725.0, -1),
-		_make_spawn(EnemyKind.BAT, 610.0, 560.0, 565.0, 635.0, -1),
-		_make_spawn(EnemyKind.SENTINEL, 824.0, 560.0, 824.0, 824.0, -1),
-		# The Broken Ramparts: a husk pacing the low tunnel beneath the hidden
-		# vault, a sentinel guarding the ward, and a bat above the secret ledge.
-		_make_spawn(EnemyKind.HUSK, 836.0, 480.0, 812.0, 858.0, -1),
-		_make_spawn(EnemyKind.SENTINEL, 980.0, 480.0, 980.0, 980.0, -1),
-		_make_spawn(EnemyKind.BAT, 940.0, 336.0, 920.0, 962.0, -1),
-		# The Reliquary: a bat over the spike bridge and a sentinel on the vault
-		# roof, both well clear of the shrine nook by the ladder.
-		_make_spawn(EnemyKind.BAT, 1095.0, 535.0, 1075.0, 1140.0, -1),
-		_make_spawn(EnemyKind.SENTINEL, 1216.0, 528.0, 1216.0, 1216.0, -1),
-		# The King's Approach: a bat and a sentinel hold the far side of the
-		# divider wall; the shrine sits safely on the near side.
-		_make_spawn(EnemyKind.BAT, 1218.0, 404.0, 1195.0, 1238.0, -1),
-		_make_spawn(EnemyKind.SENTINEL, 1224.0, 480.0, 1224.0, 1224.0, -1),
-	]
-	items = [
-		WorldItem.new(Data.ItemKind.SWORD, 800.0, 604.0, false),
-		WorldItem.new(Data.ItemKind.SHIELD, 1200.0, 566.0, false),
-		WorldItem.new(Data.ItemKind.ARMOR_MAIL, 48.0, 444.0, false),
-		WorldItem.new(Data.ItemKind.ARMOR_PLATE, 1240.0, 566.0, false),
-		WorldItem.new(Data.ItemKind.MOTE, 264.0, 262.0, false),
-		WorldItem.new(Data.ItemKind.MOTE, 288.0, 518.0, false),
-		WorldItem.new(Data.ItemKind.MOTE, 848.0, 390.0, false),
-		WorldItem.new(Data.ItemKind.MOTE, 880.0, 390.0, false),
-	]
+	# Safe shrines, enemy spawns and world items come from each level folder's
+	# definition (res://levels/<level>/level.gd).
+	checkpoints = []
+	enemy_spawns = []
+	items = []
+	var raw_items: Array = []
+	for def in Data.level_defs():
+		if def.has("checkpoint"):
+			var cp_def: Dictionary = def["checkpoint"]
+			checkpoints.append(Checkpoint.new(
+				float(cp_def["shrine_x"]),
+				float(cp_def["floor_y"]),
+				float(cp_def["respawn_x"]),
+				str(cp_def["name"])))
+		for sp in def.get("enemies", []):
+			enemy_spawns.append(_make_spawn(
+				_enemy_kind_from_def(str(sp["kind"])),
+				float(sp["x"]),
+				float(sp["y"]),
+				float(sp["min_x"]),
+				float(sp["max_x"]),
+				int(sp["facing"])))
+		for it in def.get("items", []):
+			raw_items.append(it)
+	raw_items.sort_custom(func(a, b): return int(a["order"]) < int(b["order"]))
+	for it in raw_items:
+		items.append(WorldItem.new(
+			_item_kind_from_def(str(it["kind"])),
+			float(it["x"]),
+			float(it["y"]),
+			false))
 	motes = []
 	reset_new_run()
 	screen = Data.ScreenState.TITLE
@@ -533,6 +545,7 @@ func reset_new_run() -> void:
 	ending_timer = 0.0
 	pause_selection = Data.PauseButton.RESUME
 	pause_hover = -1
+	pause_options_open = false
 	quit_confirmed = false
 	respawn_index = 0
 	for it in items:
@@ -572,6 +585,7 @@ func reset_new_run() -> void:
 func reset_title_scene() -> void:
 	reset_new_run()
 	controls.cancel_capture()
+	pause_options_open = false
 	screen = Data.ScreenState.TITLE
 	menu_page = Data.MenuPage.MAIN
 	menu_selection = 0
@@ -656,7 +670,7 @@ func _step_title_menu(input: InputState) -> void:
 		_activate_menu_button(menu_selection)
 
 
-func _step_options_menu(input: InputState) -> void:
+func _step_options_menu(input: InputState, from_pause: bool = false) -> void:
 	if controls.is_capturing():
 		if input.cancel_pressed or input.pointer_pressed:
 			controls.cancel_capture()
@@ -676,10 +690,10 @@ func _step_options_menu(input: InputState) -> void:
 	menu_hover = Data.menu_button_at(Data.MenuPage.MORE, input.pointer_pos)
 	if input.pointer_pressed and menu_hover >= 0:
 		menu_selection = menu_hover
-		_activate_options_item(menu_selection)
+		_activate_options_item(menu_selection, from_pause)
 		return
 	if input.pause_pressed:
-		_back_to_main_menu()
+		_leave_options_menu(from_pause)
 		return
 	if input.menu_left_pressed or input.menu_up_pressed:
 		menu_selection = (menu_selection + count - 1) % count
@@ -688,10 +702,10 @@ func _step_options_menu(input: InputState) -> void:
 		menu_selection = (menu_selection + 1) % count
 		play(SoundEffect.SELECT)
 	elif input.confirm_pressed:
-		_activate_options_item(menu_selection)
+		_activate_options_item(menu_selection, from_pause)
 
 
-func _activate_options_item(index: int) -> void:
+func _activate_options_item(index: int, from_pause: bool = false) -> void:
 	if index >= 0 and index < Data.options_action_count():
 		controls.start_capture(index)
 		play(SoundEffect.SELECT)
@@ -699,6 +713,19 @@ func _activate_options_item(index: int) -> void:
 		controls.reset_defaults()
 		play(SoundEffect.SELECT)
 	elif index == Data.options_back_index():
+		_leave_options_menu(from_pause)
+
+
+func _leave_options_menu(from_pause: bool) -> void:
+	if from_pause or pause_options_open:
+		controls.cancel_capture()
+		pause_options_open = false
+		menu_selection = 0
+		menu_hover = -1
+		pause_selection = Data.PauseButton.OPTIONS
+		pause_hover = -1
+		play(SoundEffect.SELECT)
+	else:
 		_back_to_main_menu()
 
 
@@ -798,6 +825,9 @@ func _activate_areas_menu_item(index: int) -> void:
 
 
 func _step_paused(input: InputState) -> void:
+	if pause_options_open:
+		_step_options_menu(input, true)
+		return
 	pause_hover = Data.pause_button_at(input.pointer_pos)
 	if input.quit_pressed:
 		quit_confirmed = true
@@ -836,8 +866,23 @@ func _activate_pause_selection_at(index: int) -> void:
 		Data.PauseButton.MAIN_MENU:
 			return_to_title()
 			play(SoundEffect.SELECT)
+		Data.PauseButton.OPTIONS:
+			pause_options_open = true
+			controls.cancel_capture()
+			menu_selection = 0
+			menu_hover = -1
+			pause_hover = -1
+			play(SoundEffect.SELECT)
 		Data.PauseButton.QUIT:
 			quit_confirmed = true
+
+
+func _clear_inventory_hover() -> void:
+	inventory_hover_tab = -1
+	inventory_hover_item = -1
+	inventory_hover_equip = false
+	inventory_hover_back = false
+	inventory_hover_close = false
 
 
 func _open_inventory() -> void:
@@ -846,163 +891,209 @@ func _open_inventory() -> void:
 	if player.shield_upgraded:
 		player.aegis_owned = true
 	screen = Data.ScreenState.INVENTORY
+	inventory_page = Data.InventoryPage.CHOICE
+	inventory_menu_selection = 0
+	inventory_menu_hover = -1
 	inventory_slot = Data.EquipSlot.WEAPON
-	inventory_hover_slot = -1
-	inventory_hover_dir = 0
-	inventory_hover_close = false
-	inventory_grid_open = false
-	inventory_grid_selection = 0
-	inventory_grid_hover = -1
+	inventory_item = equipment_current(Data.EquipSlot.WEAPON)
+	_clear_inventory_hover()
 	play(SoundEffect.SELECT)
 
 
 func _close_inventory() -> void:
 	screen = Data.ScreenState.PLAYING
-	inventory_hover_slot = -1
-	inventory_hover_dir = 0
-	inventory_hover_close = false
-	inventory_grid_open = false
-	inventory_grid_selection = 0
-	inventory_grid_hover = -1
+	inventory_menu_hover = -1
+	_clear_inventory_hover()
 	play(SoundEffect.SELECT)
 
 
-func _open_inventory_grid() -> void:
-	var options: Array = equipment_options(inventory_slot)
-	if options.is_empty():
-		play(SoundEffect.DENY_SOFT)
-		return
-	inventory_grid_open = true
-	inventory_grid_hover = -1
-	var current: int = equipment_current(inventory_slot)
-	var found: int = options.find(current)
-	inventory_grid_selection = found if found >= 0 else 0
+func _back_to_inventory_menu() -> void:
+	inventory_page = Data.InventoryPage.CHOICE
+	inventory_menu_selection = 0
+	inventory_menu_hover = -1
+	_clear_inventory_hover()
 	play(SoundEffect.SELECT)
 
 
-func _close_inventory_grid() -> void:
-	inventory_grid_open = false
-	inventory_grid_hover = -1
-	play(SoundEffect.SELECT)
+func _choose_inventory_page(index: int) -> void:
+	if index == 0:
+		inventory_page = Data.InventoryPage.INVENTORY
+		inventory_slot = Data.EquipSlot.WEAPON
+		inventory_item = equipment_current(Data.EquipSlot.WEAPON)
+		_clear_inventory_hover()
+		play(SoundEffect.SELECT)
+	elif index == 1:
+		inventory_page = Data.InventoryPage.STATS
+		inventory_hover_close = false
+		play(SoundEffect.SELECT)
 
 
-func _inventory_grid_select(index: int) -> void:
-	var options: Array = equipment_options(inventory_slot)
-	if index < 0 or index >= options.size():
-		return
-	_equip_item(inventory_slot, int(options[index]))
-	inventory_grid_open = false
-	inventory_grid_hover = -1
-	play(SoundEffect.SELECT)
-
-
-func _step_inventory_grid(input: InputState) -> void:
-	var options: Array = equipment_options(inventory_slot)
-	var count: int = options.size()
-	if count <= 0:
-		_close_inventory_grid()
-		return
-	inventory_grid_selection = clampi(inventory_grid_selection, 0, count - 1)
-	inventory_grid_hover = Data.inventory_grid_item_at(input.pointer_pos, count)
-	inventory_hover_close = Data.inventory_close_rect().has_point(input.pointer_pos)
+func _step_inventory_choice(input: InputState) -> void:
+	var count: int = Data.INVENTORY_MENU_OPTIONS.size()
+	inventory_menu_hover = Data.inventory_menu_at(input.pointer_pos)
 	if input.pointer_pressed:
-		if inventory_grid_hover >= 0:
-			inventory_grid_selection = inventory_grid_hover
-			_inventory_grid_select(inventory_grid_hover)
-			return
-		if inventory_hover_close:
-			_close_inventory()
-			return
-		if not Data.INVENTORY_GRID_RECT.has_point(input.pointer_pos):
-			_close_inventory_grid()
-			return
-	if input.inventory_pressed:
-		_close_inventory()
-		return
-	if input.pause_pressed:
-		_close_inventory_grid()
-		return
-	var cols: int = Data.INVENTORY_GRID_COLS
-	if input.menu_left_pressed:
-		if inventory_grid_selection > 0:
-			inventory_grid_selection -= 1
-			play(SoundEffect.SELECT)
-	elif input.menu_right_pressed:
-		if inventory_grid_selection < count - 1:
-			inventory_grid_selection += 1
-			play(SoundEffect.SELECT)
-	elif input.menu_up_pressed:
-		if inventory_grid_selection >= cols:
-			inventory_grid_selection -= cols
-			play(SoundEffect.SELECT)
-	elif input.menu_down_pressed:
-		var target: int = inventory_grid_selection + cols
-		if target >= count and inventory_grid_selection < cols and count > cols:
-			target = count - 1
-		if target < count and target != inventory_grid_selection:
-			inventory_grid_selection = target
-			play(SoundEffect.SELECT)
-	elif input.confirm_pressed:
-		_inventory_grid_select(inventory_grid_selection)
-
-
-func _step_inventory(input: InputState) -> void:
-	if inventory_grid_open:
-		_step_inventory_grid(input)
-		return
-	inventory_hover_slot = -1
-	inventory_hover_dir = 0
-	inventory_hover_close = false
-	var hovered_slot: int = Data.inventory_slot_at(input.pointer_pos)
-	if hovered_slot >= 0:
-		inventory_hover_slot = hovered_slot
-	inventory_hover_close = Data.inventory_close_rect().has_point(input.pointer_pos)
-	if input.pointer_pressed:
-		if inventory_hover_close:
-			_close_inventory()
-			return
-		if hovered_slot >= 0:
-			inventory_slot = hovered_slot
-			_open_inventory_grid()
+		if inventory_menu_hover >= 0:
+			inventory_menu_selection = inventory_menu_hover
+			_choose_inventory_page(inventory_menu_selection)
 			return
 	if input.inventory_pressed or input.pause_pressed:
 		_close_inventory()
 		return
 	if input.menu_left_pressed or input.menu_up_pressed:
-		inventory_slot = (inventory_slot + Data.EQUIP_SLOT_COUNT - 1) % Data.EQUIP_SLOT_COUNT
+		inventory_menu_selection = (inventory_menu_selection + count - 1) % count
 		play(SoundEffect.SELECT)
 	elif input.menu_right_pressed or input.menu_down_pressed:
-		inventory_slot = (inventory_slot + 1) % Data.EQUIP_SLOT_COUNT
+		inventory_menu_selection = (inventory_menu_selection + 1) % count
 		play(SoundEffect.SELECT)
 	elif input.confirm_pressed:
-		_open_inventory_grid()
+		_choose_inventory_page(inventory_menu_selection)
+
+
+func _step_inventory_stats(input: InputState) -> void:
+	inventory_hover_close = Data.inventory_close_rect().has_point(input.pointer_pos)
+	if input.pointer_pressed and inventory_hover_close:
+		_close_inventory()
+		return
+	if input.inventory_pressed or input.pause_pressed:
+		_close_inventory()
+
+
+func _select_inventory_tab(slot: int) -> void:
+	if slot < 0 or slot >= Data.EQUIP_SLOT_COUNT:
+		return
+	inventory_slot = slot
+	inventory_item = equipment_current(slot)
+	var options: Array = equipment_options(slot)
+	if not options.has(inventory_item) and not options.is_empty():
+		inventory_item = int(options[0])
+
+
+func _equip_inventory_selection() -> bool:
+	if inventory_item == equipment_current(inventory_slot):
+		play(SoundEffect.DENY_SOFT)
+		return false
+	if not equipment_options(inventory_slot).has(inventory_item):
+		play(SoundEffect.DENY_SOFT)
+		return false
+	_equip_item(inventory_slot, inventory_item)
+	play(SoundEffect.SELECT)
+	return true
+
+
+func _cycle_inventory_selection(dir: int) -> void:
+	var options: Array = equipment_options(inventory_slot)
+	if options.size() <= 1:
+		play(SoundEffect.DENY_SOFT)
+		return
+	var idx: int = options.find(inventory_item)
+	if idx < 0:
+		idx = 0
+	else:
+		idx = (idx + dir + options.size()) % options.size()
+	inventory_item = int(options[idx])
+	play(SoundEffect.SELECT)
+
+
+func _step_inventory(input: InputState) -> void:
+	if inventory_page == Data.InventoryPage.CHOICE:
+		_step_inventory_choice(input)
+		return
+	if inventory_page == Data.InventoryPage.STATS:
+		_step_inventory_stats(input)
+		return
+	_clear_inventory_hover()
+	var pos: Vector2 = input.pointer_pos
+	var hovered_tab: int = Data.inventory_tab_at(pos)
+	var hovered_grid: int = Data.inventory_grid_at(pos)
+	var options: Array = equipment_options(inventory_slot)
+	inventory_hover_tab = hovered_tab
+	inventory_hover_equip = Data.inventory_equip_rect().has_point(pos)
+	inventory_hover_back = Data.inventory_back_rect().has_point(pos)
+	inventory_hover_close = Data.inventory_close_rect().has_point(pos)
+	if hovered_grid >= 0 and hovered_grid < options.size():
+		inventory_hover_item = int(options[hovered_grid])
+	if input.pointer_pressed:
+		if inventory_hover_close:
+			_close_inventory()
+			return
+		if inventory_hover_back:
+			_back_to_inventory_menu()
+			return
+		if inventory_hover_equip:
+			_equip_inventory_selection()
+			return
+		if hovered_tab >= 0:
+			if hovered_tab != inventory_slot:
+				_select_inventory_tab(hovered_tab)
+				play(SoundEffect.SELECT)
+			elif inventory_item != equipment_current(hovered_tab):
+				# Clicking the active tab snaps selection back to what is equipped.
+				inventory_item = equipment_current(hovered_tab)
+				play(SoundEffect.SELECT)
+			return
+		if hovered_grid >= 0:
+			if hovered_grid < options.size():
+				var clicked_item: int = int(options[hovered_grid])
+				if clicked_item == inventory_item:
+					# A second click on the selected square equips it.
+					_equip_inventory_selection()
+				else:
+					inventory_item = clicked_item
+					play(SoundEffect.SELECT)
+			else:
+				play(SoundEffect.DENY_SOFT)
+			return
+	if input.inventory_pressed or input.pause_pressed:
+		_close_inventory()
+		return
+	if input.menu_left_pressed:
+		_select_inventory_tab((inventory_slot + Data.EQUIP_SLOT_COUNT - 1) % Data.EQUIP_SLOT_COUNT)
+		play(SoundEffect.SELECT)
+	elif input.menu_right_pressed:
+		_select_inventory_tab((inventory_slot + 1) % Data.EQUIP_SLOT_COUNT)
+		play(SoundEffect.SELECT)
+	elif input.menu_up_pressed:
+		_cycle_inventory_selection(-1)
+	elif input.menu_down_pressed:
+		_cycle_inventory_selection(1)
+	elif input.confirm_pressed:
+		_equip_inventory_selection()
 
 
 func equipment_current(slot: int) -> int:
 	match slot:
 		Data.EquipSlot.WEAPON:
-			return Data.WeaponKind.EMBERBRAND if player.sword_upgraded else Data.WeaponKind.WORN_BLADE
+			return equipped_weapon_kind()
 		Data.EquipSlot.SHIELD:
-			return Data.ShieldKind.AEGIS_CORE if player.shield_upgraded else Data.ShieldKind.PLAIN_SHIELD
+			return equipped_shield_kind()
 		Data.EquipSlot.ARMOR:
 			return player.armor
 	return 0
 
 
+func equipped_shield_kind() -> int:
+	if not player.shield_equipped:
+		return Data.ShieldKind.NO_SHIELD
+	return Data.ShieldKind.AEGIS_CORE if player.shield_upgraded else Data.ShieldKind.PLAIN_SHIELD
+
+
 func equipment_options(slot: int) -> Array:
 	match slot:
 		Data.EquipSlot.WEAPON:
-			var weapons: Array = [Data.WeaponKind.WORN_BLADE]
+			var weapons: Array = [Data.WeaponKind.FIST]
+			weapons.append(Data.WeaponKind.WORN_BLADE)
 			if player.emberbrand_owned or player.sword_upgraded:
 				weapons.append(Data.WeaponKind.EMBERBRAND)
 			return weapons
 		Data.EquipSlot.SHIELD:
-			var shields: Array = [Data.ShieldKind.PLAIN_SHIELD]
+			var shields: Array = [Data.ShieldKind.NO_SHIELD]
+			shields.append(Data.ShieldKind.PLAIN_SHIELD)
 			if player.aegis_owned or player.shield_upgraded:
 				shields.append(Data.ShieldKind.AEGIS_CORE)
 			return shields
 		Data.EquipSlot.ARMOR:
-			var armors: Array = [Data.ArmorKind.GARB]
+			var armors: Array = [Data.ArmorKind.NO_ARMOR]
+			armors.append(Data.ArmorKind.GARB)
 			if player.mail_owned or player.armor == Data.ArmorKind.MAIL:
 				armors.append(Data.ArmorKind.MAIL)
 			if player.plate_owned or player.armor == Data.ArmorKind.PLATE:
@@ -1011,36 +1102,33 @@ func equipment_options(slot: int) -> Array:
 	return []
 
 
-func _cycle_inventory_item(dir: int) -> void:
-	var options: Array = equipment_options(inventory_slot)
-	if options.size() <= 1:
-		play(SoundEffect.DENY_SOFT)
-		return
-	var current: int = equipment_current(inventory_slot)
-	var idx: int = options.find(current)
-	if idx < 0:
-		idx = 0
-	var next_item: int = options[(idx + dir + options.size()) % options.size()]
-	_equip_item(inventory_slot, next_item)
-	play(SoundEffect.SELECT)
-
-
 func _equip_item(slot: int, item: int) -> void:
 	match slot:
 		Data.EquipSlot.WEAPON:
 			player.sword_upgraded = item == Data.WeaponKind.EMBERBRAND
+			player.fist_equipped = item == Data.WeaponKind.FIST
 			if item == Data.WeaponKind.EMBERBRAND:
 				player.emberbrand_owned = true
 		Data.EquipSlot.SHIELD:
-			player.shield_upgraded = item == Data.ShieldKind.AEGIS_CORE
-			if item == Data.ShieldKind.AEGIS_CORE:
-				player.aegis_owned = true
+			match item:
+				Data.ShieldKind.NO_SHIELD:
+					player.shield_upgraded = false
+					player.shield_equipped = false
+					player.blocking = false
+				Data.ShieldKind.AEGIS_CORE:
+					player.shield_upgraded = true
+					player.shield_equipped = true
+					player.aegis_owned = true
+				_:
+					player.shield_upgraded = false
+					player.shield_equipped = true
 		Data.EquipSlot.ARMOR:
 			_equip_armor(item)
 
 
 func _equip_armor(index: int) -> void:
-	index = clampi(index, 0, Data.ARMOR_COUNT - 1)
+	if index != Data.ArmorKind.NO_ARMOR:
+		index = clampi(index, 0, Data.ARMOR_COUNT - 1)
 	if index == player.armor:
 		return
 	# Armor changes Protection only; heart capacity stays fixed.
@@ -1473,7 +1561,7 @@ func update_player(input: InputState, dt: float) -> void:
 		player.dodge_timer = maxf(0.0, player.dodge_timer - dt)
 
 	var dodging: bool = player.dodge_timer > 0.0
-	var want_block: bool = input.block_held and player.on_ground and player.guard_broken <= 0.0 and not dodging and player.hurt_timer <= 0.0
+	var want_block: bool = input.block_held and player.shield_equipped and player.on_ground and player.guard_broken <= 0.0 and not dodging and player.hurt_timer <= 0.0
 	if dodging:
 		player.blocking = false
 		player.attack_buffer = 0.0
@@ -1504,7 +1592,7 @@ func update_player(input: InputState, dt: float) -> void:
 			start_platform_drop()
 			player.down_drop_latched = true
 		else:
-			player.vel.y = -JUMP_SPEED
+			player.vel.y = -player_jump_speed()
 			player.on_ground = false
 			player.coyote = 0.0
 			player.jump_buffer = 0.0
@@ -1525,7 +1613,9 @@ func update_player(input: InputState, dt: float) -> void:
 		if player.hurt_timer > 0.0:
 			player.vel.x *= exp(-3.2 * dt)
 		else:
-			var max_speed: float = 0.0 if player.blocking else float(move_input) * (46.0 if (player.attack_timer > 0.0 and player.on_ground) else MOVE_SPEED)
+			var move_speed: float = player_move_speed()
+			var attack_move_speed: float = move_speed * (46.0 / MOVE_SPEED)
+			var max_speed: float = 0.0 if player.blocking else float(move_input) * (attack_move_speed if (player.attack_timer > 0.0 and player.on_ground) else move_speed)
 			var accel: float
 			if player.on_ground:
 				accel = GROUND_FRICTION if max_speed == 0.0 else GROUND_ACCEL
@@ -1574,7 +1664,8 @@ func update_player(input: InputState, dt: float) -> void:
 	if player.attack_timer > 0.0:
 		player.attack_timer = maxf(0.0, player.attack_timer - dt)
 		var elapsed: float = player.attack_elapsed()
-		if elapsed >= 0.045 and elapsed <= 0.19:
+		var time_scale: float = player.attack_duration / Data.ATTACK_BASE_DURATION
+		if elapsed >= Data.ATTACK_HIT_START * time_scale and elapsed <= Data.ATTACK_HIT_END * time_scale:
 			process_sword_hits()
 	check_player_spikes()
 
@@ -1617,9 +1708,40 @@ func start_dodge(dir: int) -> void:
 	play(SoundEffect.DODGE)
 
 
+func equipped_weapon_kind() -> int:
+	if player.fist_equipped:
+		return Data.WeaponKind.FIST
+	return Data.WeaponKind.EMBERBRAND if player.sword_upgraded else Data.WeaponKind.WORN_BLADE
+
+
+func weapon_attack_speed() -> float:
+	var speed: float = Data.weapon_attack_speed(equipped_weapon_kind())
+	if not player.shield_equipped:
+		speed += Data.NO_SHIELD_ATTACK_SPEED_BONUS
+	if player.armor == Data.ArmorKind.NO_ARMOR:
+		speed += Data.NO_ARMOR_ATTACK_SPEED_BONUS
+	return speed
+
+
+func player_move_speed() -> float:
+	var speed: float = MOVE_SPEED
+	if player.armor == Data.ArmorKind.NO_ARMOR:
+		speed *= Data.NO_ARMOR_MOVE_SPEED_MULT
+	return speed
+
+
+func player_jump_speed() -> float:
+	var speed: float = JUMP_SPEED
+	if player.armor == Data.ArmorKind.NO_ARMOR:
+		speed *= Data.NO_ARMOR_JUMP_SPEED_MULT
+	return speed
+
+
 func start_attack() -> void:
+	var speed: float = maxf(0.01, weapon_attack_speed())
+	player.attack_duration = Data.ATTACK_BASE_DURATION / speed
 	player.attack_timer = player.attack_duration
-	player.attack_cooldown = 0.315
+	player.attack_cooldown = Data.ATTACK_BASE_COOLDOWN / speed
 	player.attack_buffer = 0.0
 	player.attack_hit_enemies.clear()
 	player.attack_hit_boss = false
@@ -1627,26 +1749,25 @@ func start_attack() -> void:
 	play(SoundEffect.ATTACK)
 
 
-func weapon_range_level() -> int:
-	var kind: int = Data.WeaponKind.EMBERBRAND if player.sword_upgraded else Data.WeaponKind.WORN_BLADE
-	return int(Data.WEAPON_RANGE[kind])
+func weapon_range_level() -> float:
+	return float(Data.WEAPON_RANGE[equipped_weapon_kind()])
 
 
 func weapon_range_px() -> float:
-	var kind: int = Data.WeaponKind.EMBERBRAND if player.sword_upgraded else Data.WeaponKind.WORN_BLADE
-	return float(Data.WEAPON_RANGE_PX[kind])
+	return float(Data.WEAPON_RANGE_PX[equipped_weapon_kind()])
 
 
 func sword_hitbox() -> World.RectD:
 	var range_px: float = weapon_range_px()
-	var height: float = 30.0 if player.sword_upgraded else 28.0
+	var kind: int = equipped_weapon_kind()
+	var height: float = 30.0 if kind == Data.WeaponKind.EMBERBRAND else (24.0 if kind == Data.WeaponKind.FIST else 28.0)
 	if player.facing > 0:
 		return World.RectD.new(player.pos.x + player.w * 0.5 - 3.0, player.pos.y - height - 3.0, range_px, height)
 	return World.RectD.new(player.pos.x - player.w * 0.5 + 3.0 - range_px, player.pos.y - height - 3.0, range_px, height)
 
 
 func weapon_damage_split() -> Dictionary:
-	var kind: int = Data.WeaponKind.EMBERBRAND if player.sword_upgraded else Data.WeaponKind.WORN_BLADE
+	var kind: int = equipped_weapon_kind()
 	return {
 		"physical": float(Data.WEAPON_PHYSICAL[kind]),
 		"magical": float(Data.WEAPON_MAGICAL[kind]),
@@ -1702,33 +1823,12 @@ func process_sword_hits() -> void:
 
 
 func on_cracked_broken(removed: Array) -> void:
-	var min_col := 9999
-	var min_row := 9999
-	for cr in removed:
-		min_col = mini(min_col, cr.x)
-		min_row = mini(min_row, cr.y)
-	if min_col == 9999:
-		min_col = 0
-	if min_row == 9999:
-		min_row = 0
 	for cr in removed:
 		var center := Vector2(float(cr.x) * 16.0 + 8.0, float(cr.y) * 16.0 + 8.0)
 		burst(center, 5, [Data.rgb(0x8A6A72), Data.rgb(0x5A4350), Data.rgb(0xFFB057)], 25.0, 80.0, 0.3, 0.6, 1, 2, 240.0, ParticleKind.DEBRIS)
 	add_shake(4.5, 0.3)
 	hitstop = maxf(hitstop, 0.06)
 	play(SoundEffect.SHATTER)
-	if min_col == 36 or min_col == 37:
-		show_toast("THE CRACKED WALL SHATTERS. THE RAMPARTS LIE BEYOND.", 3.0)
-	elif min_col == 56 and min_row >= 27:
-		show_toast("THE GATE CRUMBLES. SOMETHING GLOWS IN THE DEPTHS BELOW.", 3.2)
-	elif min_col == 56:
-		show_toast("THE CRACKED DOOR SHATTERS. A HIDDEN VAULT OPENS.", 2.8)
-	elif min_col >= 72:
-		show_toast("THE CRACKED VAULT DOOR SHATTERS.", 2.8)
-	elif min_col >= 46:
-		show_toast("THE VAULT WALL SHATTERS. A WAY OUT OPENS.", 2.8)
-	else:
-		show_toast("A HIDDEN CRACKED VAULT OPENS.", 2.8)
 
 
 func handle_ward_and_hints() -> void:
@@ -1753,7 +1853,7 @@ func handle_ward_and_hints() -> void:
 		return
 	var wc: int = near_ward.x
 	var wr: int = near_ward.y
-	if p.shield_upgraded and p.blocking and p.guard_broken <= 0.0:
+	if p.shield_equipped and p.shield_upgraded and p.blocking and p.guard_broken <= 0.0:
 		var front_x: float = p.pos.x + float(p.facing) * 12.0
 		var fcol := floori(front_x / T)
 		var frow0 := floori((p.pos.y - 24.0) / T)
@@ -1787,6 +1887,9 @@ func handle_ward_and_hints() -> void:
 	elif p.shield_upgraded and ward_hint_cooldown <= 0.0:
 		ward_hint_cooldown = 3.4
 		show_toast("HOLD K AND FACE THE WARD TO SHATTER IT WITH THE AEGIS.", 3.0)
+	elif not p.shield_equipped and ward_hint_cooldown <= 0.0:
+		ward_hint_cooldown = 3.4
+		show_toast("NO SHIELD. ONLY THE AEGIS CORE CAN UNMAKE THIS WARD.", 3.0)
 	elif not p.shield_upgraded and ward_hint_cooldown <= 0.0 and p.blocking:
 		ward_hint_cooldown = 3.4
 		show_toast("YOUR SHIELD IS TOO PLAIN. THE AEGIS CORE COULD UNMAKE IT.", 3.0)
@@ -1817,7 +1920,7 @@ func handle_pickups() -> void:
 			motes[i].collected = true
 			stats.motes += 1
 			burst(Vector2(m.x, m.y), 14, [Data.rgb(0xFFE08A), Data.rgb(0xFF9B4A), Data.rgb(0xFFFFFF)], 20.0, 75.0, 0.3, 0.7, 1, 2, -20.0, ParticleKind.EMBER)
-			show_toast("EMBER MOTE CLAIMED  -  PRESS H TO HEAL", 2.2)
+			show_toast("EMBER MOTE CLAIMED  -  PRESS H TO HEAL", 1.2)
 			play(SoundEffect.MOTE)
 
 
@@ -1857,23 +1960,25 @@ func use_ember_mote() -> void:
 func collect_item(kind: int, point: Vector2) -> void:
 	if kind == Data.ItemKind.SWORD:
 		player.sword_upgraded = true
+		player.fist_equipped = false
 		player.emberbrand_owned = true
 		player.hp = player.max_hp
 		player.guard_meter = 100.0
 		burst(point, 34, [Data.rgb(0xFFD36A), Data.rgb(0xFF8A2E), Data.rgb(0xFFFFFF), Data.rgb(0xFFE9A8)], 25.0, 135.0, 0.4, 1.0, 1, 3, 20.0, ParticleKind.EMBER)
 		add_shake(5.0, 0.35)
 		hitstop = maxf(hitstop, 0.07)
-		show_big_banner("EMBERBRAND", ["YOUR SWORD TAKES AN EMBER EDGE.", "J SLASHES HARDER AND SHATTERS CRACKED STONE."], Data.rgb(0xFFC857), 4.8)
+		show_big_banner("EMBERBRAND", ["YOUR SWORD TAKES AN EMBER EDGE.", "J SLASHES HARDER AND SHATTERS CRACKED STONE."], Data.rgb(0xFFC857), 2.6)
 		play(SoundEffect.PICKUP)
 	elif kind == Data.ItemKind.SHIELD:
 		player.shield_upgraded = true
+		player.shield_equipped = true
 		player.aegis_owned = true
 		player.hp = player.max_hp
 		player.guard_meter = 100.0
 		burst(point, 34, [Data.rgb(0x8DF4FF), Data.rgb(0xFFE08A), Data.rgb(0xFFFFFF), Data.rgb(0x6FE3D4)], 25.0, 135.0, 0.4, 1.0, 1, 3, 20.0, ParticleKind.EMBER)
 		add_shake(5.0, 0.35)
 		hitstop = maxf(hitstop, 0.07)
-		show_big_banner("AEGIS CORE", ["YOUR SHIELD BECOMES A DAWNING WALL.", "HOLD K TO REFLECT BOLTS AND SHATTER HEX WARDS."], Data.rgb(0x8DF4FF), 4.8)
+		show_big_banner("AEGIS CORE", ["YOUR SHIELD BECOMES A DAWNING WALL.", "HOLD K TO REFLECT BOLTS AND SHATTER HEX WARDS."], Data.rgb(0x8DF4FF), 2.6)
 		play(SoundEffect.PICKUP)
 	elif kind == Data.ItemKind.ARMOR_MAIL:
 		player.mail_owned = true
@@ -1882,7 +1987,7 @@ func collect_item(kind: int, point: Vector2) -> void:
 		player.hp = player.max_hp
 		burst(point, 28, [Data.rgb(0xB8C8E0), Data.rgb(0xFFFFFF), Data.rgb(0x6A7C99)], 25.0, 120.0, 0.4, 0.9, 1, 3, 20.0, ParticleKind.EMBER)
 		add_shake(4.0, 0.3)
-		show_big_banner("IRON MAIL", ["A HIDDEN ARMOR RELIC.", "PROTECTION: MEDIUM."], Data.rgb(0xA9BEDB), 4.2)
+		show_big_banner("IRON MAIL", ["A HIDDEN ARMOR RELIC.", "PROTECTION: MEDIUM."], Data.rgb(0xA9BEDB), 2.2)
 		play(SoundEffect.PICKUP)
 	elif kind == Data.ItemKind.ARMOR_PLATE:
 		player.plate_owned = true
@@ -1890,12 +1995,12 @@ func collect_item(kind: int, point: Vector2) -> void:
 		player.hp = player.max_hp
 		burst(point, 28, [Data.rgb(0xFFB05A), Data.rgb(0xFFE08A), Data.rgb(0xFFFFFF)], 25.0, 120.0, 0.4, 0.9, 1, 3, 20.0, ParticleKind.EMBER)
 		add_shake(4.0, 0.3)
-		show_big_banner("EMBER PLATE", ["A HIDDEN ARMOR RELIC.", "PROTECTION: HIGH."], Data.rgb(0xFFB35C), 4.2)
+		show_big_banner("EMBER PLATE", ["A HIDDEN ARMOR RELIC.", "PROTECTION: HIGH."], Data.rgb(0xFFB35C), 2.2)
 		play(SoundEffect.PICKUP)
 	elif kind == Data.ItemKind.MOTE:
 		stats.motes = mini(MAX_MOTES, stats.motes + 1)
 		burst(point, 14, [Data.rgb(0xFFE08A), Data.rgb(0xFF9B4A), Data.rgb(0xFFFFFF)], 20.0, 75.0, 0.3, 0.7, 1, 2, -20.0, ParticleKind.EMBER)
-		show_toast("SECRET EMBER MOTE CLAIMED - PRESS H TO HEAL", 2.2)
+		show_toast("SECRET EMBER MOTE CLAIMED - PRESS H TO HEAL", 1.2)
 		play(SoundEffect.MOTE)
 
 
@@ -1964,7 +2069,7 @@ func resolve_player_hit(damage_kind: int, source_x: float, source_y: float, bloc
 		return HitOutcome.DODGED
 	if player.i_frames > 0.0:
 		return HitOutcome.IGNORED
-	if blockable and player.blocking and player.guard_broken <= 0.0:
+	if blockable and player.blocking and player.shield_equipped and player.guard_broken <= 0.0:
 		var dx: float = source_x - player.pos.x
 		var facing: float = float(player.facing)
 		if dx * facing >= -5.0:
@@ -2034,7 +2139,9 @@ func debug_kill_player_for_test() -> void:
 func perform_respawn(manual: bool) -> void:
 	var cp: Checkpoint = checkpoints[respawn_index]
 	var keep_sword: bool = player.sword_upgraded
+	var keep_fist: bool = player.fist_equipped
 	var keep_shield: bool = player.shield_upgraded
+	var keep_shield_equipped: bool = player.shield_equipped
 	var keep_sword_owned: bool = player.emberbrand_owned or player.sword_upgraded
 	var keep_shield_owned: bool = player.aegis_owned or player.shield_upgraded
 	var keep_mail: bool = player.mail_owned or player.armor == Data.ArmorKind.MAIL
@@ -2043,7 +2150,9 @@ func perform_respawn(manual: bool) -> void:
 	var keep_max: int = player.max_hp
 	var fresh := PlayerData.new()
 	fresh.sword_upgraded = keep_sword
+	fresh.fist_equipped = keep_fist
 	fresh.shield_upgraded = keep_shield
+	fresh.shield_equipped = keep_shield_equipped
 	fresh.emberbrand_owned = keep_sword_owned
 	fresh.aegis_owned = keep_shield_owned
 	fresh.mail_owned = keep_mail

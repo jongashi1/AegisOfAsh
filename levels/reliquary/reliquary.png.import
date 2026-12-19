@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddx44y6r7bv1w"
-path="res://.godot/imported/catacombs.png-4f4b751e98022c3774252c394eacf43d.ctex"
+uid="uid://dk73ewvqh3qu4"
+path="res://.godot/imported/reliquary.png-84b80cd33e48974ee4c0609cab4d82ff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://backgrounds/catacombs.png"
-dest_files=["res://.godot/imported/catacombs.png-4f4b751e98022c3774252c394eacf43d.ctex"]
+source_file="res://levels/reliquary/reliquary.png"
+dest_files=["res://.godot/imported/reliquary.png-84b80cd33e48974ee4c0609cab4d82ff.ctex"]
 
 [params]
 

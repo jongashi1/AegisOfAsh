@@ -1,5 +1,6 @@
 extends SceneTree
-# Developer tool: pre-renders the static background pictures into res://backgrounds/.
+# Developer tool: pre-renders the static background pictures into each level
+# folder (res://levels/<level>/) and the title screen into res://backgrounds/.
 # Run with a display:
 #   godot --path godot --script res://tests/gen_backgrounds.gd
 
@@ -32,21 +33,20 @@ class Painter extends Node2D:
 
 
 func _initialize() -> void:
-	var out_dir: String = ProjectSettings.globalize_path("res://backgrounds")
-	DirAccess.make_dir_recursive_absolute(out_dir)
 	var names: Array = [
-		["title", "title"],
-		["gatehouse", "gatehouse"],
-		["catacombs", "catacombs"],
-		["ramparts", "ramparts"],
-		["reliquary", "reliquary"],
-		["approach", "approach"],
-		["throne", "throne"],
-		["throne_hot", "throne_hot"],
+		["title", "res://backgrounds/title.png"],
+		["gatehouse", "res://levels/gatehouse/gatehouse.png"],
+		["catacombs", "res://levels/catacombs/catacombs.png"],
+		["ramparts", "res://levels/ramparts/ramparts.png"],
+		["reliquary", "res://levels/reliquary/reliquary.png"],
+		["approach", "res://levels/approach/approach.png"],
+		["throne", "res://levels/throne/throne.png"],
+		["throne_hot", "res://levels/throne/throne_hot.png"],
 	]
 	for entry in names:
 		var bg_name: String = entry[0]
-		var file_name: String = entry[1]
+		var path: String = ProjectSettings.globalize_path(entry[1])
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 		var vp := SubViewport.new()
 		vp.size = Vector2i(480, 270)
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -60,7 +60,6 @@ func _initialize() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var img: Image = vp.get_texture().get_image()
-		var path: String = out_dir + "/" + file_name + ".png"
 		var err: int = img.save_png(path)
 		print("saved ", path, " err=", err)
 		vp.queue_free()

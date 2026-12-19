@@ -28,7 +28,7 @@ fullscreen.
 | Dodge roll | `L` / `C` / `Shift` |
 | Interact / rest at shrine | `E` / `Enter` |
 | Heal (spend an Ember Mote for 1 heart) | `H` |
-| Inventory (weapon / shield / armor) | `Tab` — select a box to open its item grid |
+| Inventory (weapon / shield / armor) | `Tab` |
 | Pause | `Esc` / `P` |
 | Menu buttons | Arrows / `A` `D` to select, `Enter` / click to activate |
 | Back / close a menu screen | `Esc` |
@@ -49,11 +49,11 @@ fullscreen.
 
 ### Remapping controls
 
-Open **Options** from the main menu to rebind controls. Select a row with
+Open **Options** from the main menu or pause menu to rebind controls. Select a row with
 the arrow keys or d-pad (or click it), press `Enter` / `Space` / controller `A`,
 then press the new keyboard key or controller button. `Esc` cancels a pending
 rebind; **Reset Defaults** restores the original bindings and **Back** returns
-to the main menu. Bindings are saved to `user://controls.cfg`.
+to the previous menu. Bindings are saved to `user://controls.cfg`.
 
 Defeated enemies have a small chance to drop an Ember Mote. Carry up to three;
 each one spent with `H` restores one heart.
@@ -69,14 +69,40 @@ deals 2 hearts at Low, 1 at Medium and half at High, and Boss damage deals
 2 hearts at Low/Medium and 1 heart at High, with half a heart as the minimum.
 Weapon damage is split into physical and magical: the Worn Blade deals 1
 physical damage, while Emberbrand deals 1 physical + 1 magical (50/50).
-Weapon Range is shown as 1 for the Worn Blade and 2 for Emberbrand, while
-their actual hitbox lengths remain unchanged.
+Fist is always available as a minimal bare-handed weapon dealing 0.5 physical
+damage at Range 0.5 with a 0.5 Attack Speed and a forward poke animation.
+Weapon Range is shown as 1 for the Worn Blade and Fist and 2 for Emberbrand.
+Attack Speed is 0.7 for the Worn Blade, 1.0 for Emberbrand and 0.5 for Fist;
+the value scales the attack animation, active hit window and recovery cooldown,
+and is listed in each weapon's inventory description. The knight's in-game weapon and shield sprites use the
+equipped artwork (Worn Blade / Emberbrand and Plain Shield / Aegis Core),
+including during attacks and blocking. The shield inventory grid also includes a NO SHIELD
+option; with it selected the knight cannot block, reflect bolts or shatter
+hex wards, and the shield is hidden from the HUD and character sprite.
+Choosing NO SHIELD gives the FREE HAND special ability: a +0.3 Attack Speed
+bonus (Worn Blade 1.0, Emberbrand 1.3). The armor grid similarly includes a
+NO ARMOR option with the LIGHTWEIGHT special ability: a +0.5 Attack Speed
+bonus and improved movement. NO ARMOR
+uses NONE protection and takes 1.5 / 2.0 / 2.5 / 3.0 hearts from Weak /
+Medium / Strong / Boss damage.
 Shrines are placed in safe pockets near the entry of each level, including
 the Reliquary. The final boss room is unchanged.
 
+`Tab` opens the **Menu**, showing the currently equipped weapon, shield
+and armor alongside **Inventory** and **Stats** buttons. **Inventory** opens
+the item screen with category tabs (`weapon`, `shield`, `armour`) above a 6x5
+grid of item squares, with the selected item enlarged on the right alongside
+its stats (only the Aegis Core has a special ability, Reflection). Click a tab or use `A`/`D` to switch category;
+click an owned square or use `W`/`S` to select it; press `Enter` / `Space`,
+click **Equip**, or click the selected square again to equip it. **Back**
+returns to the Tab menu; **Stats** is blank for now. `Tab` or `Esc` closes the
+menu.
+
 The main menu has **Play** (New Game / Areas chapter select), **Options**
-(controls) and **Quit**. The pause menu adds **Main Menu** to abandon the
-current run and return to the title screen.
+(controls) and **Quit**. The pause menu has **Resume**, **Restart**,
+**Main Menu**, **Options** and **Quit**; **Main Menu** abandons the current run
+and returns to the title screen, and **Options** opens the same controls screen
+as the main menu.
 
 ### Touch controls (Android / touchscreen)
 
@@ -127,9 +153,9 @@ the hub connecting Gatehouse, Reliquary and the climb over the King's Approach
 divider wall.
 
 Narrow framed rooms (Ramparts, Reliquary) use solid stone door-jamb borders so
-no screen strip ever shows a neighboring room or a gap. The area backgrounds
-are static pictures in `backgrounds/` anchored to the back of the screen and
-crossfaded during room transitions.
+no screen strip ever shows a neighboring room or a gap. Each level's background
+picture is a static image inside its folder under `levels/`, anchored to the
+back of the screen and crossfaded during room transitions.
 
 ## Project layout
 
@@ -142,20 +168,25 @@ crossfaded during room transitions.
   boss (The Hollow King), projectiles, particles, pickups, checkpoints, zones,
   room boundaries, continuous room transitions and camera easing.
 - `scripts/world.gd` — level map, tile collision and body physics.
-- `scripts/data.gd` — map rows, area/room definitions and camera bounds, zone helpers,
-  palettes, colour utilities.
+- `scripts/data.gd` — shared world constants, zone/room helpers, camera bounds,
+  palettes and colour utilities. It reads level content from `levels/`.
 - `scripts/renderer.gd` — frame composition, room culling, background picture
   crossfades, door-frame borders, world/HUD drawing, banners, overlays, title screen.
 - `scripts/draw.gd`, `pixel_canvas.gd`, `pixel_font.gd` — pixel drawing helpers,
   bitmap font, glows, flames, icons, shrines and relics.
-- `scripts/backgrounds.gd` — procedural painters used to pre-render the
-  background pictures in `backgrounds/`.
+- `scripts/backgrounds.gd`, `background_helpers.gd` — background painter dispatch,
+  shared paint helpers and the title-screen backdrop.
 - `scripts/tiles.gd`, `sprites.gd`, `boss_sprite.gd`, `effects.gd` — tile,
   knight, enemy, boss, particle and projectile artwork.
 - `scripts/audio.gd`, `audio/` — the original synthesized chiptune soundtrack
   and sound effects (pre-rendered to WAV for Godot's audio player).
-- `backgrounds/` — static background pictures for every zone, the title screen
-  and the enraged throne room.
+- `levels/` — one folder per level: `gatehouse`, `catacombs`, `ramparts`,
+  `reliquary`, `approach` and `throne`. Each folder contains its own
+  `level.gd` (title, camera, theme, checkpoint, enemy/item/torch placements),
+  `map.txt` (its slice of the world grid), static background picture(s) and
+  `background_painter.gd`. `levels/levels.gd` registers the folders and
+  assembles the shared world grid.
+- `backgrounds/` — the title-screen backdrop.
 - `tests/` — development checks and tools (not part of the shipped game scene).
 
 ## Tests / developer tools
@@ -168,7 +199,7 @@ godot --headless --path godot --script res://tests/test_runner.gd
 # display to save 1280x720 screenshots)
 godot --path godot res://tests/render_test.tscn
 
-# Regenerate the static background pictures in backgrounds/
+# Regenerate the static background pictures in levels/ and backgrounds/
 godot --path godot --script res://tests/gen_backgrounds.gd
 
 # Rough render benchmark

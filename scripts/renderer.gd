@@ -22,6 +22,7 @@ static var _ember_plate_tex: Texture2D = null
 static var _iron_mail_tex: Texture2D = null
 static var _aegis_core_tex: Texture2D = null
 static var _emberbrand_tex: Texture2D = null
+static var _fist_tex: Texture2D = null
 
 
 static func worn_blade_texture() -> Texture2D:
@@ -105,10 +106,44 @@ static func draw_plain_shield_icon(ci: CanvasItem, x: int, y: int) -> void:
 		D.draw_shield_icon(ci, x, y, false)
 
 
+static func fist_texture() -> Texture2D:
+	if _fist_tex == null:
+		_fist_tex = load("res://assets/icons/fist.png")
+	return _fist_tex
+
+
+static func draw_fist_icon(ci: CanvasItem, x: int, y: int) -> void:
+	var tex: Texture2D = fist_texture()
+	if tex != null:
+		# The supplied 100x100 art has its mirrored 10x15 fist icon at (52, 32).
+		ci.draw_texture_rect(tex, Rect2(x - 52, y - 32, 100, 100), false, Color(1, 1, 1, 1))
+	else:
+		D.draw_sword_icon(ci, x, y, false)
+
+
+static func draw_no_shield_icon(ci: CanvasItem, x: int, y: int) -> void:
+	# Small crossed-out shield slot used when no shield is equipped.
+	var dim: Color = Data.rgb(0x5A4E6E)
+	var dark: Color = Data.rgb(0x1B132A)
+	D.rect(ci, x + 2, y, 7, 8, dark)
+	D.rect(ci, x + 3, y + 8, 5, 1, dark)
+	D.rect(ci, x + 4, y + 9, 3, 1, dark)
+	D.px(ci, x + 5, y + 10, dark)
+	D.v_line(ci, x + 2, y, 8, dim)
+	D.v_line(ci, x + 8, y, 8, dim)
+	D.h_line(ci, x + 2, y, 7, dim)
+	D.h_line(ci, x + 3, y + 8, 5, dim)
+	D.line(ci, x, y + 10, x + 10, y - 1, Data.rgb(0xB0606A))
+	D.line(ci, x + 1, y + 10, x + 11, y - 1, Data.rgb(0x6E3A4A))
+
+
 static func background_texture(name: String) -> Texture2D:
-	if not _bg_textures.has(name):
-		_bg_textures[name] = load("res://backgrounds/%s.png" % name)
-	return _bg_textures[name]
+	# Level backgrounds live in res://levels/<level>/; the title picture stays
+	# in res://backgrounds/ and is addressed by its short name.
+	var path: String = name if name.begins_with("res://") else "res://backgrounds/%s.png" % name
+	if not _bg_textures.has(path):
+		_bg_textures[path] = load(path)
+	return _bg_textures[path]
 
 
 static func draw_background_picture(ci: CanvasItem, name: String, alpha: float = 1.0) -> void:
@@ -122,30 +157,22 @@ static func draw_background_picture(ci: CanvasItem, name: String, alpha: float =
 
 static func room_picture(g, room_id: int) -> String:
 	match room_id:
-		Data.Room.GATEHOUSE: return "gatehouse"
-		Data.Room.CATACOMBS: return "catacombs"
-		Data.Room.RAMPARTS: return "ramparts"
-		Data.Room.RELIQUARY: return "reliquary"
+		Data.Room.GATEHOUSE: return Data.background_path(Data.Zone.GATEHOUSE)
+		Data.Room.CATACOMBS: return Data.background_path(Data.Zone.CATACOMBS)
+		Data.Room.RAMPARTS: return Data.background_path(Data.Zone.RAMPARTS)
+		Data.Room.RELIQUARY: return Data.background_path(Data.Zone.RELIQUARY)
 		Data.Room.APPROACH:
 			if g.player.pos.x >= 80.0 * 16.0:
-				return "throne_hot" if (g.boss.active and g.boss.phase == 2) else "throne"
-			return "approach"
-	return "gatehouse"
+				var hot: bool = g.boss.active and g.boss.phase == 2
+				return Data.background_path(Data.Zone.THRONE, "hot" if hot else "default")
+			return Data.background_path(Data.Zone.APPROACH)
+	return Data.background_path(Data.Zone.GATEHOUSE)
 
 
 static func tile_visible_in_room(col: int, row: int, room: int) -> bool:
-	match room:
-		Data.Room.GATEHOUSE:
-			return row <= 30 and col <= 37
-		Data.Room.CATACOMBS:
-			return row >= 30 and col <= 51
-		Data.Room.RAMPARTS:
-			return row <= 30 and col >= 36 and col <= 64
-		Data.Room.RELIQUARY:
-			return row >= 30 and col >= 52
-		Data.Room.APPROACH:
-			return row <= 30 and col >= 63
-	return false
+	var bounds: Dictionary = Data.room_tile_bounds(room)
+	return col >= int(bounds["min_col"]) and col <= int(bounds["max_col"]) \
+		and row >= int(bounds["min_row"]) and row <= int(bounds["max_row"])
 
 
 static func tile_visible_in_rooms(col: int, row: int, rooms: Array) -> bool:
@@ -177,7 +204,10 @@ static func draw_frame(ci: CanvasItem, g) -> void:
 	if g.screen == Data.ScreenState.PLAYING and g.show_touch_controls:
 		render_touch_controls(ci, g)
 	if g.screen == Data.ScreenState.PAUSED:
-		render_pause_overlay(ci, g)
+		if g.pause_options_open:
+			render_more_menu(ci, g)
+		else:
+			render_pause_overlay(ci, g)
 	if g.screen == Data.ScreenState.INVENTORY:
 		render_inventory_overlay(ci, g)
 	if g.screen == Data.ScreenState.ENDING:
@@ -308,7 +338,7 @@ static func render_world(ci: CanvasItem, g) -> void:
 		if player_sx > -60 and player_sx < Data.WIDTH + 60:
 			var pose: int = current_player_pose(g)
 			var dodge_progress: float = 1.0 - clampf(g.player.dodge_timer / g.player.dodge_duration, 0.0, 1.0)
-			Sprites.draw_player_sprite(ci, player_sx, player_sy, g.player.facing, pose, g.player.anim_time, g.player.attack_elapsed(), g.player.sword_upgraded, g.player.shield_upgraded, g.player.vel.y, g.player.i_frames, dodge_progress, g.player.on_ground and pose != GS.PlayerPose.DODGE)
+			Sprites.draw_player_sprite(ci, player_sx, player_sy, g.player.facing, pose, g.player.anim_time, g.player.attack_elapsed(), g.player.sword_upgraded, g.player.shield_upgraded, g.player.vel.y, g.player.i_frames, dodge_progress, g.player.on_ground and pose != GS.PlayerPose.DODGE, 1, g.player.attack_duration, g.player.shield_equipped, g.player.fist_equipped)
 	for pr in g.projectiles:
 		Effects.draw_projectile(ci, pr, cam, g.ui_time)
 	Effects.draw_particles(ci, g.particles, cam)
@@ -439,13 +469,14 @@ static func draw_underground_top_cover(ci: CanvasItem, g, cam: Vector2, alpha: f
 
 
 static func draw_world_decor(ci: CanvasItem, g, cam: Vector2, rooms: Array) -> void:
-	var surface_torches: Array = [
-		[14.5 * 16.0, 480.0, Data.Zone.GATEHOUSE], [33.0 * 16.0, 480.0, Data.Zone.GATEHOUSE],
-		[41.5 * 16.0, 480.0, Data.Zone.RAMPARTS], [52.5 * 16.0, 480.0, Data.Zone.RAMPARTS],
-		[58.5 * 16.0, 480.0, Data.Zone.RAMPARTS],
-		[65.3 * 16.0, 480.0, Data.Zone.APPROACH], [72.4 * 16.0, 480.0, Data.Zone.APPROACH],
-		[82.6 * 16.0, 480.0, Data.Zone.THRONE], [99.2 * 16.0, 480.0, Data.Zone.THRONE],
-	]
+	var surface_torches: Array = []
+	var wall_torches: Array = []
+	for def in Data.level_defs():
+		var zone: int = int(def["zone"])
+		for t in def.get("surface_torches", []):
+			surface_torches.append([float(t[0]), float(t[1]), zone])
+		for wt in def.get("wall_torches", []):
+			wall_torches.append([float(wt[0]), float(wt[1]), zone])
 	for i in range(surface_torches.size()):
 		var t: Array = surface_torches[i]
 		if not rooms.has(Data.room_for_zone(t[2])):
@@ -464,11 +495,6 @@ static func draw_world_decor(ci: CanvasItem, g, cam: Vector2, rooms: Array) -> v
 		D.h_line(ci, sx - 4, base_y - 30, 9, Data.rgb(0x7C6A8C))
 		D.rect(ci, sx - 3, base_y - 29, 7, 1, theme.flame_outer)
 		D.draw_flame(ci, sx, base_y - 30, g.ui_time, float(i) * 1.37 + 0.4, theme.flame_outer, theme.flame_core, true, theme.glow, 1)
-	var wall_torches: Array = [
-		[19.6 * 16.0, 530.0, Data.Zone.CATACOMBS], [33.4 * 16.0, 530.0, Data.Zone.CATACOMBS], [41.5 * 16.0, 528.0, Data.Zone.CATACOMBS],
-		[48.8 * 16.0, 530.0, Data.Zone.CATACOMBS],
-		[60.4 * 16.0, 532.0, Data.Zone.RELIQUARY], [68.2 * 16.0, 528.0, Data.Zone.RELIQUARY], [70.3 * 16.0, 516.0, Data.Zone.RELIQUARY],
-	]
 	for i in range(wall_torches.size()):
 		var t2: Array = wall_torches[i]
 		if not rooms.has(Data.room_for_zone(t2[2])):
@@ -515,36 +541,44 @@ static func render_hud(ci: CanvasItem, g) -> void:
 	var gy := 20
 	var gw := 64
 	var gh := 5
-	D.rect(ci, gx - 1, gy - 1, gw + 2, gh + 2, Data.rgb(0x08060F))
-	D.rect(ci, gx, gy, gw, gh, Data.rgb(0x261D33))
-	var gf: float = clampf(p.guard_meter / 100.0, 0.0, 1.0)
-	var g_w: int = roundi(float(gw) * gf)
-	if g_w > 0:
-		var blink: bool = p.guard_broken > 0.0 and int(g.ui_time * 20.0) % 2 == 0
-		var c1: Color
-		var c2: Color
+	if p.shield_equipped:
+		D.rect(ci, gx - 1, gy - 1, gw + 2, gh + 2, Data.rgb(0x08060F))
+		D.rect(ci, gx, gy, gw, gh, Data.rgb(0x261D33))
+		var gf: float = clampf(p.guard_meter / 100.0, 0.0, 1.0)
+		var g_w: int = roundi(float(gw) * gf)
+		if g_w > 0:
+			var blink: bool = p.guard_broken > 0.0 and int(g.ui_time * 20.0) % 2 == 0
+			var c1: Color
+			var c2: Color
+			if p.guard_broken > 0.0:
+				c1 = Data.rgb(0xFF5A4A); c2 = Data.rgb(0xFFB06A)
+			elif p.shield_upgraded:
+				c1 = Data.rgb(0x3FB6C4); c2 = Data.rgb(0xB8FFFA)
+			else:
+				c1 = Data.rgb(0x5E7FB0); c2 = Data.rgb(0xC6DDF5)
+			if blink:
+				D.rect(ci, gx, gy, g_w, gh, Data.rgb(0x8A3A3A))
+			elif g_w <= 2:
+				D.rect(ci, gx, gy, g_w, gh, c1)
+			else:
+				D.gradient_rect(ci, gx, gy, g_w, gh, c1, c2)
+				D.h_line(ci, gx, gy, g_w, Data.with_alpha(Data.rgb(0xFFFFFF), 230 if p.guard_flash > 0.0 else 80))
+			if p.guard_flash > 0.0 and g_w > 2:
+				D.blend_rect(ci, gx, gy, g_w, gh, Data.rgb(0xFFFFFF), int(minf(220.0, p.guard_flash * 800.0)))
 		if p.guard_broken > 0.0:
-			c1 = Data.rgb(0xFF5A4A); c2 = Data.rgb(0xFFB06A)
-		elif p.shield_upgraded:
-			c1 = Data.rgb(0x3FB6C4); c2 = Data.rgb(0xB8FFFA)
-		else:
-			c1 = Data.rgb(0x5E7FB0); c2 = Data.rgb(0xC6DDF5)
-		if blink:
-			D.rect(ci, gx, gy, g_w, gh, Data.rgb(0x8A3A3A))
-		elif g_w <= 2:
-			D.rect(ci, gx, gy, g_w, gh, c1)
-		else:
-			D.gradient_rect(ci, gx, gy, g_w, gh, c1, c2)
-			D.h_line(ci, gx, gy, g_w, Data.with_alpha(Data.rgb(0xFFFFFF), 230 if p.guard_flash > 0.0 else 80))
-		if p.guard_flash > 0.0 and g_w > 2:
-			D.blend_rect(ci, gx, gy, g_w, gh, Data.rgb(0xFFFFFF), int(minf(220.0, p.guard_flash * 800.0)))
-	if p.guard_broken > 0.0:
-		PixelFont.draw(ci, "BROKEN", gx + gw + 5, gy - 1, Data.rgb(0xFF8A72), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x08060F))
-	if p.sword_upgraded:
+			PixelFont.draw(ci, "BROKEN", gx + gw + 5, gy - 1, Data.rgb(0xFF8A72), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x08060F))
+	else:
+		PixelFont.draw(ci, "NO SHIELD", gx, gy - 1, Data.rgb(0x8C82A6), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x08060F))
+	var hud_weapon: int = g.equipped_weapon_kind()
+	if hud_weapon == Data.WeaponKind.EMBERBRAND:
 		draw_emberbrand_icon(ci, 5, 26)
+	elif hud_weapon == Data.WeaponKind.FIST:
+		draw_fist_icon(ci, 6, 25)
 	else:
 		draw_worn_blade_icon(ci, 8, 28)
-	if p.shield_upgraded:
+	if not p.shield_equipped:
+		draw_no_shield_icon(ci, 21, 27)
+	elif p.shield_upgraded:
 		draw_aegis_core_icon(ci, 22, 27)
 	else:
 		draw_plain_shield_icon(ci, 21, 28)
@@ -552,7 +586,7 @@ static func render_hud(ci: CanvasItem, g) -> void:
 		var t: int = int(g.ui_time * 4.0) % 2
 		D.px(ci, 4 + t, 25, Data.rgb(0xFFE9A8))
 		D.px(ci, 20, 44 + t, Data.rgb(0xFFE9A8))
-	if p.shield_upgraded:
+	if p.shield_equipped and p.shield_upgraded:
 		var t2: int = int(g.ui_time * 4.0 + 1.0) % 2
 		D.px(ci, 36, 26 + t2, Data.rgb(0x8DF4FF))
 		D.px(ci, 22 + t2, 40, Data.rgb(0xFFE08A))
@@ -681,22 +715,23 @@ static func draw_pause_button(ci: CanvasItem, index: int, label: String, selecte
 		D.rect(ci, bx - 1, by - 1, bw + 2, bh + 2, Data.rgb(0x8D6B45))
 	D.rect(ci, bx, by, bw, bh, Data.rgb(0x2E2046) if selected else Data.rgb(0x1B132A))
 	D.h_line(ci, bx + 2, by + 2, bw - 4, Data.rgb(0x5A4378) if selected else Data.rgb(0x32264A))
+	var ty: int = by + int((bh - PixelFont.height(1)) / 2.0)
 	if selected:
-		D.rect(ci, bx + 5, by + 7, 3, 3, Data.rgb(0xFFE08A))
-		D.rect(ci, bx + 6, by + 8, 1, 1, Data.rgb(0xFFF8E4))
-		PixelFont.draw(ci, label, bx + int(bw / 2.0), by + 5, Data.rgb(0xFFF4D0), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
+		D.rect(ci, bx + 7, by + int((bh - 3) / 2.0), 3, 3, Data.rgb(0xFFE08A))
+		D.rect(ci, bx + 8, by + int((bh - 3) / 2.0) + 1, 1, 1, Data.rgb(0xFFF8E4))
+		PixelFont.draw(ci, label, bx + int(bw / 2.0) + 2, ty, Data.rgb(0xFFF4D0), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
 	elif hovered:
-		PixelFont.draw(ci, label, bx + int(bw / 2.0), by + 5, Data.rgb(0xFFE4B0), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
+		PixelFont.draw(ci, label, bx + int(bw / 2.0), ty, Data.rgb(0xFFE4B0), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
 	else:
-		PixelFont.draw(ci, label, bx + int(bw / 2.0), by + 5, Data.rgb(0xCFC0E0), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
+		PixelFont.draw(ci, label, bx + int(bw / 2.0), ty, Data.rgb(0xCFC0E0), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
 
 
 static func render_pause_overlay(ci: CanvasItem, g) -> void:
 	D.blend_rect(ci, 0, 0, Data.WIDTH, Data.HEIGHT, Data.rgb(0x05030A), 172)
-	var px := 74
-	var py := 20
-	var pw := 332
-	var ph := 224
+	var px := 100
+	var py := 24
+	var pw := 280
+	var ph := 222
 	D.rect(ci, px - 2, py - 2, pw + 4, ph + 4, Data.rgb(0x0D0917))
 	D.rect(ci, px, py, pw, ph, Data.rgb(0x181126))
 	D.rect(ci, px, py, pw, ph, Data.rgb(0x221832))
@@ -710,42 +745,12 @@ static func render_pause_overlay(ci: CanvasItem, g) -> void:
 	for dx in [px + 8, px + pw - 11]:
 		D.rect(ci, dx, py + 8, 3, 3, Data.rgb(0xFFE08A))
 		D.rect(ci, dx, py + ph - 11, 3, 3, Data.rgb(0xFFE08A))
-	PixelFont.draw_outlined(ci, "PAUSED", int(Data.WIDTH / 2.0), py + 11, Data.rgb(0xFFE2A8), Data.rgb(0x1A0F26), Data.rgb(0x08050D), 3, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF8E4))
-	PixelFont.draw(ci, "THE EMBER WAITS", int(Data.WIDTH / 2.0), py + 37, Data.rgb(0xA99BC2), 1, PixelFont.ALIGN_CENTER)
-	var controls = g.controls
-	var rows: Array = [
-		["MOVE", "%s / %s" % [controls.keys_text("left"), controls.keys_text("right")]],
-		["JUMP", "%s  (DOWN DROPS)" % controls.keys_text("jump")],
-		["ATTACK", controls.keys_text("attack")],
-		["BLOCK", "%s  (HOLD)" % controls.keys_text("block")],
-		["DODGE ROLL", controls.keys_text("dodge")],
-		["REST AT SHRINE", controls.keys_text("interact")],
-		["HEAL", "%s  (USE MOTE)" % controls.keys_text("heal")],
-	]
-	var ry: int = py + 55
-	D.h_line(ci, px + 18, ry - 5, pw - 36, Data.rgb(0x3D2E57))
-	for rw in rows:
-		PixelFont.draw(ci, rw[0], px + 24, ry, Data.rgb(0xFFD98A))
-		PixelFont.draw(ci, rw[1], px + 122, ry, Data.rgb(0xE8E0F2))
-		ry += 12
-	D.h_line(ci, px + 18, ry - 2, pw - 36, Data.rgb(0x3D2E57))
-	var gear_y: int = ry + 3
-	if g.player.sword_upgraded:
-		draw_emberbrand_icon(ci, px + 23, gear_y - 5)
-	else:
-		draw_worn_blade_icon(ci, px + 26, gear_y)
-	PixelFont.draw(ci, "EMBERBRAND" if g.player.sword_upgraded else "WORN BLADE", px + 39, gear_y + 2, Data.rgb(0xFFC56A) if g.player.sword_upgraded else Data.rgb(0xA79FB8))
-	if g.player.shield_upgraded:
-		draw_aegis_core_icon(ci, px + 130, gear_y - 1)
-	else:
-		draw_plain_shield_icon(ci, px + 132, gear_y)
-	PixelFont.draw(ci, "AEGIS CORE" if g.player.shield_upgraded else "PLAIN SHIELD", px + 145, gear_y + 2, Data.rgb(0x8DF4FF) if g.player.shield_upgraded else Data.rgb(0xA79FB8))
-	PixelFont.draw(ci, "HEAL %d/%d" % [g.stats.motes, GS.MAX_MOTES], px + pw - 24, gear_y + 2, Data.rgb(0xFFE0A0), 1, PixelFont.ALIGN_RIGHT)
-	PixelFont.draw(ci, "OBJECTIVE", int(Data.WIDTH / 2.0), py + ph - 58, Data.rgb(0x8C82A6), 1, PixelFont.ALIGN_CENTER)
-	PixelFont.draw(ci, g.current_objective(), int(Data.WIDTH / 2.0), py + ph - 47, Data.rgb(0x9BE8E0), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x08050F))
+	PixelFont.draw_outlined(ci, "PAUSED", int(Data.WIDTH / 2.0), py + 20, Data.rgb(0xFFE2A8), Data.rgb(0x1A0F26), Data.rgb(0x08050D), 3, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF8E4))
+	D.h_line(ci, px + 18, py + 56, pw - 36, Data.rgb(0x3D2E57))
 	draw_pause_button(ci, Data.PauseButton.RESUME, "RESUME", g.pause_selection == Data.PauseButton.RESUME, g.pause_hover == Data.PauseButton.RESUME)
 	draw_pause_button(ci, Data.PauseButton.RESTART, "RESTART", g.pause_selection == Data.PauseButton.RESTART, g.pause_hover == Data.PauseButton.RESTART)
 	draw_pause_button(ci, Data.PauseButton.MAIN_MENU, "MAIN MENU", g.pause_selection == Data.PauseButton.MAIN_MENU, g.pause_hover == Data.PauseButton.MAIN_MENU)
+	draw_pause_button(ci, Data.PauseButton.OPTIONS, "OPTIONS", g.pause_selection == Data.PauseButton.OPTIONS, g.pause_hover == Data.PauseButton.OPTIONS)
 	draw_pause_button(ci, Data.PauseButton.QUIT, "QUIT", g.pause_selection == Data.PauseButton.QUIT, g.pause_hover == Data.PauseButton.QUIT)
 
 
@@ -764,6 +769,18 @@ const ARMOR_ICON := [
 
 
 static func draw_armor_icon(ci: CanvasItem, x: int, y: int, tier: int) -> void:
+	if tier == Data.ArmorKind.NO_ARMOR:
+		var dim: Color = Data.rgb(0x5A4E6E)
+		var dark: Color = Data.rgb(0x1B132A)
+		for ry in range(10):
+			var row: String = ARMOR_ICON[ry]
+			for rx in range(9):
+				if row[rx] == ".":
+					continue
+				D.px(ci, x + rx, y + ry, dim if (ry <= 1 or rx == 4) else dark)
+		D.line(ci, x - 1, y + 9, x + 9, y - 1, Data.rgb(0xB0606A))
+		D.line(ci, x, y + 10, x + 10, y, Data.rgb(0x6E3A4A))
+		return
 	if tier == Data.ArmorKind.GARB:
 		var tex: Texture2D = leather_set_texture()
 		if tex != null:
@@ -816,10 +833,14 @@ static func draw_equipment_icon(ci: CanvasItem, slot: int, item: int, center_x: 
 	if slot == Data.EquipSlot.WEAPON:
 		if item == Data.WeaponKind.WORN_BLADE:
 			draw_worn_blade_icon(ci, center_x - 5, center_y - 5)
+		elif item == Data.WeaponKind.FIST:
+			draw_fist_icon(ci, center_x - 5, center_y - 7)
 		else:
 			draw_emberbrand_icon(ci, center_x - 8, center_y - 10)
 	elif slot == Data.EquipSlot.SHIELD:
-		if item == Data.ShieldKind.PLAIN_SHIELD:
+		if item == Data.ShieldKind.NO_SHIELD:
+			draw_no_shield_icon(ci, center_x - 5, center_y - 6)
+		elif item == Data.ShieldKind.PLAIN_SHIELD:
 			draw_plain_shield_icon(ci, center_x - 5, center_y - 6)
 		else:
 			draw_aegis_core_icon(ci, center_x - 6, center_y - 6)
@@ -827,12 +848,353 @@ static func draw_equipment_icon(ci: CanvasItem, slot: int, item: int, center_x: 
 		draw_armor_icon(ci, center_x - 4, center_y - 5, item)
 
 
-static func render_inventory_overlay(ci: CanvasItem, g) -> void:
+static func item_art_bounds(slot: int, item: int) -> Vector2i:
+	match slot:
+		Data.EquipSlot.WEAPON:
+			match item:
+				Data.WeaponKind.WORN_BLADE:
+					return Vector2i(11, 11)
+				Data.WeaponKind.EMBERBRAND:
+					return Vector2i(16, 20)
+				Data.WeaponKind.FIST:
+					return Vector2i(10, 15)
+		Data.EquipSlot.SHIELD:
+			match item:
+				Data.ShieldKind.PLAIN_SHIELD:
+					return Vector2i(11, 13)
+				Data.ShieldKind.AEGIS_CORE:
+					return Vector2i(13, 12)
+				_:
+					return Vector2i(12, 12)
+		Data.EquipSlot.ARMOR:
+			match item:
+				Data.ArmorKind.GARB:
+					return Vector2i(13, 12)
+				Data.ArmorKind.MAIL:
+					return Vector2i(15, 15)
+				Data.ArmorKind.PLATE:
+					return Vector2i(15, 18)
+				_:
+					return Vector2i(12, 12)
+	return Vector2i(12, 12)
+
+
+static func item_preview_scale(slot: int, item: int) -> int:
+	var bounds: Vector2i = item_art_bounds(slot, item)
+	# Integer upscaling keeps every source pixel crisp inside the preview case.
+	return maxi(1, mini(92 / bounds.x, 82 / bounds.y))
+
+
+static func item_grid_scale(slot: int, item: int) -> int:
+	var bounds: Vector2i = item_art_bounds(slot, item)
+	return 2 if maxi(bounds.x, bounds.y) * 2 <= 36 else 1
+
+
+static func item_texture_rect(slot: int, item: int) -> Rect2:
+	match slot:
+		Data.EquipSlot.WEAPON:
+			match item:
+				Data.WeaponKind.WORN_BLADE:
+					return Rect2(52, 18, 11, 11)
+				Data.WeaponKind.EMBERBRAND:
+					return Rect2(39, 34, 16, 20)
+				Data.WeaponKind.FIST:
+					return Rect2(52, 32, 10, 15)
+		Data.EquipSlot.SHIELD:
+			if item == Data.ShieldKind.PLAIN_SHIELD:
+				return Rect2(65, 28, 11, 13)
+			return Rect2(50, 46, 13, 12)
+		Data.EquipSlot.ARMOR:
+			match item:
+				Data.ArmorKind.GARB:
+					return Rect2(25, 37, 13, 12)
+				Data.ArmorKind.MAIL:
+					return Rect2(47, 35, 15, 15)
+				Data.ArmorKind.PLATE:
+					return Rect2(36, 35, 15, 18)
+	return Rect2()
+
+
+static func item_texture(slot: int, item: int) -> Texture2D:
+	if slot == Data.EquipSlot.WEAPON:
+		match item:
+			Data.WeaponKind.WORN_BLADE:
+				return worn_blade_texture()
+			Data.WeaponKind.EMBERBRAND:
+				return emberbrand_texture()
+			Data.WeaponKind.FIST:
+				return fist_texture()
+		return null
+	if slot == Data.EquipSlot.SHIELD:
+		match item:
+			Data.ShieldKind.PLAIN_SHIELD:
+				return plain_shield_texture()
+			Data.ShieldKind.AEGIS_CORE:
+				return aegis_core_texture()
+		return null
+	match item:
+		Data.ArmorKind.GARB:
+			return leather_set_texture()
+		Data.ArmorKind.MAIL:
+			return iron_mail_texture()
+		Data.ArmorKind.PLATE:
+			return ember_plate_texture()
+	return null
+
+
+static func _scaled_px(ci: CanvasItem, ax: int, ay: int, x: int, y: int, s: int, c: Color) -> void:
+	D.rect(ci, ax + x * s, ay + y * s, s, s, c)
+
+
+static func _scaled_rect(ci: CanvasItem, ax: int, ay: int, x: int, y: int, w: int, h: int, s: int, c: Color) -> void:
+	D.rect(ci, ax + x * s, ay + y * s, w * s, h * s, c)
+
+
+static func draw_no_shield_art(ci: CanvasItem, ax: int, ay: int, s: int) -> void:
+	var dim: Color = Data.rgb(0x5A4E6E)
+	var dark: Color = Data.rgb(0x1B132A)
+	_scaled_rect(ci, ax, ay, 2, 0, 7, 8, s, dark)
+	_scaled_rect(ci, ax, ay, 3, 8, 5, 1, s, dark)
+	_scaled_rect(ci, ax, ay, 4, 9, 3, 1, s, dark)
+	_scaled_px(ci, ax, ay, 5, 10, s, dark)
+	_scaled_rect(ci, ax, ay, 2, 0, 1, 8, s, dim)
+	_scaled_rect(ci, ax, ay, 8, 0, 1, 8, s, dim)
+	_scaled_rect(ci, ax, ay, 2, 0, 7, 1, s, dim)
+	_scaled_rect(ci, ax, ay, 3, 8, 5, 1, s, dim)
+	for i in range(11):
+		_scaled_px(ci, ax, ay, i, 10 - i, s, Data.rgb(0xB0606A))
+	for i in range(11):
+		_scaled_px(ci, ax, ay, 1 + i, 10 - i, s, Data.rgb(0x6E3A4A))
+
+
+static func draw_no_armor_art(ci: CanvasItem, ax: int, ay: int, s: int) -> void:
+	var main: Color = Data.rgb(0x5A4E6E)
+	var dark: Color = Data.rgb(0x1B132A)
+	for ry in range(10):
+		var row: String = ARMOR_ICON[ry]
+		for rx in range(9):
+			if row[rx] == ".":
+				continue
+			_scaled_px(ci, ax, ay, 1 + rx, 1 + ry, s, main if (ry <= 1 or rx == 4) else dark)
+	for i in range(11):
+		_scaled_px(ci, ax, ay, i, 10 - i, s, Data.rgb(0xB0606A))
+	for i in range(11):
+		_scaled_px(ci, ax, ay, 1 + i, 11 - i, s, Data.rgb(0x6E3A4A))
+
+
+# Draws an item's pixel art at an exact integer scale, centred on (cx, cy).
+static func draw_item_art_centered(ci: CanvasItem, slot: int, item: int, cx: int, cy: int, scale: int) -> void:
+	var bounds: Vector2i = item_art_bounds(slot, item)
+	var w: int = bounds.x * scale
+	var h: int = bounds.y * scale
+	var ax: int = cx - int(w / 2.0)
+	var ay: int = cy - int(h / 2.0)
+	if slot == Data.EquipSlot.SHIELD and item == Data.ShieldKind.NO_SHIELD:
+		draw_no_shield_art(ci, ax, ay, scale)
+		return
+	if slot == Data.EquipSlot.ARMOR and item == Data.ArmorKind.NO_ARMOR:
+		draw_no_armor_art(ci, ax, ay, scale)
+		return
+	var tex: Texture2D = item_texture(slot, item)
+	if tex != null:
+		ci.draw_texture_rect_region(tex, Rect2(ax, ay, w, h), item_texture_rect(slot, item))
+		return
+	# Fallback to the procedural icons if an image asset is missing.
+	if slot == Data.EquipSlot.WEAPON:
+		if item == Data.WeaponKind.WORN_BLADE:
+			D.draw_sword_icon(ci, ax, ay, false)
+		else:
+			D.draw_sword_icon(ci, ax, ay, true)
+	elif slot == Data.EquipSlot.SHIELD:
+		D.draw_shield_icon(ci, ax, ay, item == Data.ShieldKind.AEGIS_CORE)
+	else:
+		draw_armor_icon(ci, ax + int(w / 2.0) - 4, ay + int(h / 2.0) - 5, item)
+
+
+static func draw_inventory_tab(ci: CanvasItem, slot: int, selected: bool, hovered: bool) -> void:
+	var r: Rect2 = Data.inventory_tab_draw_rect(slot, selected)
+	var x: int = int(r.position.x)
+	var y: int = int(r.position.y)
+	var w: int = int(r.size.x)
+	var h: int = int(r.size.y)
+	var label: String = str(Data.INVENTORY_TAB_LABELS[slot])
+	var label_y: int = y + int((h - PixelFont.height(2)) / 2.0)
+	var cx: int = x + int(w / 2.0)
+	D.rect(ci, x - 1, y - 1, w + 2, h + 2, Data.rgb(0x0D0917))
+	if selected:
+		# Enlarged, gold-lit tab for the active category.
+		D.rect(ci, x, y, w, h, Data.rgb(0xE5B45A))
+		D.rect(ci, x + 1, y + 1, w - 2, h - 2, Data.rgb(0xFFE08A))
+		D.rect(ci, x + 2, y + 2, w - 4, h - 4, Data.rgb(0x3A2848))
+		D.gradient_rect(ci, x + 3, y + 3, w - 6, h - 6, Data.rgb(0x4C3560), Data.rgb(0x2A1D3C))
+		D.h_line(ci, x + 5, y + 5, w - 10, Data.rgb(0xFFF4CC))
+		D.h_line(ci, x + 5, y + h - 6, w - 10, Data.rgb(0xB07A3C))
+		PixelFont.draw(ci, label, cx, label_y, Data.rgb(0xFFF4D0), 2, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
+		# A small notch underlines the active tab and points toward its grid.
+		D.rect(ci, cx - 5, y + h - 1, 11, 1, Data.rgb(0xFFE08A))
+		D.rect(ci, cx - 3, y + h, 7, 1, Data.rgb(0xFFE08A))
+		D.rect(ci, cx - 1, y + h + 1, 3, 1, Data.rgb(0xFFE08A))
+	else:
+		D.rect(ci, x, y, w, h, Data.rgb(0xC99A56) if hovered else Data.rgb(0x4E3E6C))
+		D.rect(ci, x + 1, y + 1, w - 2, h - 2, Data.rgb(0x2A2040) if hovered else Data.rgb(0x1B132A))
+		D.h_line(ci, x + 4, y + 3, w - 8, Data.rgb(0x4A3866) if hovered else Data.rgb(0x30244A))
+		PixelFont.draw(ci, label, cx, label_y, Data.rgb(0xFFF0C8) if hovered else Data.rgb(0xC0B0DA), 2, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
+
+
+static func draw_inventory_preview(ci: CanvasItem, g, slot: int, item: int) -> void:
+	var r: Rect2 = Data.inventory_preview_rect()
+	var rx: int = int(r.position.x)
+	var ry: int = int(r.position.y)
+	var rw: int = int(r.size.x)
+	var rh: int = int(r.size.y)
+	var accent: Color = Data.equipment_accent(slot, item)
+	# Display case frame.
+	D.rect(ci, rx - 2, ry - 2, rw + 4, rh + 4, Data.rgb(0x0D0917))
+	D.rect(ci, rx, ry, rw, rh, Data.rgb(0x1A1226))
+	D.gradient_rect(ci, rx + 2, ry + 2, rw - 4, rh - 4, Data.rgb(0x2C2142), Data.rgb(0x100B1B))
+	D.h_line(ci, rx, ry, rw, Data.rgb(0xE5B45A))
+	D.h_line(ci, rx, ry + rh - 1, rw, Data.rgb(0xB07A3C))
+	D.v_line(ci, rx, ry, rh, Data.rgb(0xE5B45A))
+	D.v_line(ci, rx + rw - 1, ry, rh, Data.rgb(0xE5B45A))
+	D.h_line(ci, rx + 3, ry + 3, rw - 6, Data.rgb(0x6E4E35))
+	D.h_line(ci, rx + 3, ry + rh - 4, rw - 6, Data.rgb(0x6E4E35))
+	for corner in [[rx + 5, ry + 5], [rx + rw - 8, ry + 5], [rx + 5, ry + rh - 8], [rx + rw - 8, ry + rh - 8]]:
+		D.rect(ci, int(corner[0]), int(corner[1]), 3, 3, Data.rgb(0xFFE08A))
+		D.px(ci, int(corner[0]) + 1, int(corner[1]) + 1, Data.rgb(0xFFF8E4))
+	var cx: int = rx + int(rw / 2.0)
+	var cy: int = ry + int(rh / 2.0) - 1
+	# Accent backlight and a small stone plinth for the enlarged item.
+	D.glow(ci, cx, cy, 36, accent, 32)
+	var plinth_y: int = ry + rh - 9
+	D.blend_rect(ci, cx - 38, plinth_y + 5, 76, 3, Data.rgb(0x05030A), 150)
+	D.rect(ci, cx - 42, plinth_y, 84, 5, Data.rgb(0x241A38))
+	D.h_line(ci, cx - 42, plinth_y, 84, Data.rgb(0x9A7650))
+	D.h_line(ci, cx - 40, plinth_y + 1, 80, Data.rgb(0x4A3866))
+	D.h_line(ci, cx - 42, plinth_y + 4, 84, Data.rgb(0x0D0917))
+	draw_item_art_centered(ci, slot, item, cx, cy, item_preview_scale(slot, item))
+	# Animated glints keep the large preview lively while pixels stay on-grid.
+	var glint_offsets: Array = [[-48, -30], [50, -34], [44, 22], [-50, 18]]
+	var phase: int = int(g.ui_time * 4.0) % 4
+	for i in range(glint_offsets.size()):
+		var step: int = (phase + i) % 4
+		if step > 1:
+			continue
+		var gx: int = cx + int(glint_offsets[i][0])
+		var gy: int = cy + int(glint_offsets[i][1])
+		var a: Color = Data.with_alpha(Data.rgb(0xFFFFFF), 235 if step == 0 else 120)
+		var a2: Color = Data.with_alpha(accent, 190 if step == 0 else 90)
+		D.px(ci, gx, gy, a)
+		D.px(ci, gx - 1, gy, a2)
+		D.px(ci, gx + 1, gy, a2)
+		D.px(ci, gx, gy - 1, a2)
+		D.px(ci, gx, gy + 1, a2)
+
+
+static func wrap_inventory_text(text: String, max_chars: int) -> Array:
+	var lines: Array = []
+	var current: String = ""
+	for word in text.split(" ", false):
+		var w: String = str(word)
+		if current == "":
+			current = w
+		elif current.length() + 1 + w.length() <= max_chars:
+			current += " " + w
+		else:
+			lines.append(current)
+			current = w
+	if current != "":
+		lines.append(current)
+	return lines
+
+
+static func draw_inventory_detail(ci: CanvasItem, slot: int, item: int, current_item: int) -> void:
+	var r: Rect2 = Data.inventory_detail_rect()
+	var rx: int = int(r.position.x)
+	var ry: int = int(r.position.y)
+	var rw: int = int(r.size.x)
+	var rh: int = int(r.size.y)
+	D.rect(ci, rx - 2, ry - 2, rw + 4, rh + 4, Data.rgb(0x0D0917))
+	D.rect(ci, rx, ry, rw, rh, Data.rgb(0x1A1226))
+	D.rect(ci, rx + 2, ry + 2, rw - 4, rh - 4, Data.rgb(0x151022))
+	D.h_line(ci, rx, ry, rw, Data.rgb(0xE5B45A))
+	D.h_line(ci, rx, ry + rh - 1, rw, Data.rgb(0xB07A3C))
+	D.v_line(ci, rx, ry, rh, Data.rgb(0xE5B45A))
+	D.v_line(ci, rx + rw - 1, ry, rh, Data.rgb(0xE5B45A))
+	for corner in [[rx + 4, ry + 4], [rx + rw - 7, ry + 4]]:
+		D.rect(ci, int(corner[0]), int(corner[1]), 3, 3, Data.rgb(0xE5B45A))
+	var left: int = rx + 8
+	var right: int = rx + rw - 8
+	var text_w: int = right - left
+	var equipped: bool = item == current_item
+	PixelFont.draw(ci, Data.equipment_name(slot, item), left, ry + 7, Data.rgb(0xFFE2A8), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x0B0714))
+	PixelFont.draw(ci, "EQUIPPED" if equipped else "OWNED", right, ry + 7, Data.rgb(0x9BE8B0) if equipped else Data.rgb(0x9A8CB8), 1, PixelFont.ALIGN_RIGHT, Data.rgb(0x0B0714))
+	D.h_line(ci, left, ry + 16, text_w, Data.rgb(0x3D2E57))
+	# Stats block. Weapons show four rows (physical, magical, range, speed).
+	PixelFont.draw(ci, "STATS", left, ry + 20, Data.rgb(0xE5B45A), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x0B0714))
+	var stats: Array = Data.equipment_stats(slot, item)
+	for i in range(mini(stats.size(), 4)):
+		var row: Array = stats[i]
+		var label_text: String = str(row[0])
+		var value_text: String = str(row[1])
+		var row_y: int = ry + 29 + i * 9
+		PixelFont.draw(ci, label_text, left, row_y, Data.rgb(0xB8ABD0), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x0B0714))
+		PixelFont.draw(ci, value_text, right, row_y, Data.rgb(0xFFF4D0), 1, PixelFont.ALIGN_RIGHT, Data.rgb(0x0B0714))
+		var dot_x: int = left + PixelFont.width(label_text) + 5
+		var dot_end: int = right - PixelFont.width(value_text) - 5
+		while dot_x <= dot_end:
+			D.px(ci, dot_x, row_y + 6, Data.rgb(0x3D2E57))
+			dot_x += 3
+	var ability_name: String = Data.equipment_ability_name(slot, item)
+	var ability_text: String = Data.equipment_ability(slot, item)
+	if ability_name != "" or ability_text != "":
+		D.h_line(ci, left, ry + 65, text_w, Data.rgb(0x3D2E57))
+		# Special ability block.
+		PixelFont.draw(ci, "SPECIAL ABILITY", left, ry + 68, Data.rgb(0xE5B45A), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x0B0714))
+		PixelFont.draw(ci, ability_name, left, ry + 77, Data.rgb(0xFFF0C8), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x0B0714))
+		var ability_lines: Array = wrap_inventory_text(ability_text, 25)
+		for i in range(mini(ability_lines.size(), 3)):
+			PixelFont.draw(ci, str(ability_lines[i]), left, ry + 87 + i * 9, Data.rgb(0xC8E8E4), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x0B0714))
+
+
+static func draw_inventory_primary_button(ci: CanvasItem, rect: Rect2, label: String, hovered: bool) -> void:
+	var bx: int = int(rect.position.x)
+	var by: int = int(rect.position.y)
+	var bw: int = int(rect.size.x)
+	var bh: int = int(rect.size.y)
+	D.rect(ci, bx - 2, by - 2, bw + 4, bh + 4, Data.rgb(0x0D0917))
+	D.rect(ci, bx - 1, by - 1, bw + 2, bh + 2, Data.rgb(0xFFF0C0) if hovered else Data.rgb(0xE5B45A))
+	D.rect(ci, bx, by, bw, bh, Data.rgb(0xE5B45A) if hovered else Data.rgb(0xB98543))
+	D.rect(ci, bx + 1, by + 1, bw - 2, bh - 2, Data.rgb(0x4C3560) if hovered else Data.rgb(0x33234C))
+	D.h_line(ci, bx + 3, by + 2, bw - 6, Data.rgb(0x6B4F7A))
+	D.rect(ci, bx + 5, by + int((bh - 3) / 2.0), 3, 3, Data.rgb(0xFFE08A))
+	PixelFont.draw(ci, label, bx + int(bw / 2.0), by + int((bh - PixelFont.height(1)) / 2.0), Data.rgb(0xFFF8E4) if hovered else Data.rgb(0xFFF0D0), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
+
+
+static func draw_inventory_equipped_button(ci: CanvasItem, rect: Rect2, label: String) -> void:
+	var bx: int = int(rect.position.x)
+	var by: int = int(rect.position.y)
+	var bw: int = int(rect.size.x)
+	var bh: int = int(rect.size.y)
+	D.rect(ci, bx - 2, by - 2, bw + 4, bh + 4, Data.rgb(0x0D0917))
+	D.rect(ci, bx - 1, by - 1, bw + 2, bh + 2, Data.rgb(0x3F6350))
+	D.rect(ci, bx, by, bw, bh, Data.rgb(0x5E9A78))
+	D.rect(ci, bx + 1, by + 1, bw - 2, bh - 2, Data.rgb(0x1D2F28))
+	D.rect(ci, bx + 5, by + int((bh - 3) / 2.0), 3, 3, Data.rgb(0xBFE8CC))
+	PixelFont.draw(ci, label, bx + int(bw / 2.0), by + int((bh - PixelFont.height(1)) / 2.0), Data.rgb(0xC8F2D6), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
+
+
+static func choice_item_scale(slot: int, item: int) -> int:
+	var bounds: Vector2i = item_art_bounds(slot, item)
+	return maxi(1, mini(3, mini(48 / bounds.x, 46 / bounds.y)))
+
+
+static func render_inventory_choice_overlay(ci: CanvasItem, g) -> void:
 	D.blend_rect(ci, 0, 0, Data.WIDTH, Data.HEIGHT, Data.rgb(0x05030A), 176)
-	draw_menu_panel(ci, 50, 24, 380, 222)
+	var pr: Rect2 = Data.INVENTORY_MENU_PANEL
+	draw_menu_panel(ci, int(pr.position.x), int(pr.position.y), int(pr.size.x), int(pr.size.y))
 	var cx: int = int(Data.WIDTH / 2.0)
-	PixelFont.draw_outlined(ci, "INVENTORY", cx, 31, Data.rgb(0xFFE2A8), Data.rgb(0x1A0F26), Data.rgb(0x08050D), 3, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF8E4))
-	PixelFont.draw(ci, "A/D - BOX   TAP/ENTER - OPEN GRID   TAB/ESC - CLOSE", cx, 59, Data.rgb(0xA99BC2), 1, PixelFont.ALIGN_CENTER)
+	PixelFont.draw_outlined(ci, "MENU", cx, 32, Data.rgb(0xFFE2A8), Data.rgb(0x1A0F26), Data.rgb(0x08050D), 3, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF8E4))
+	D.h_line(ci, 100, 64, 280, Data.rgb(0x3D2E57))
 	var slot_labels: Array = ["WEAPON", "SHIELD", "ARMOR"]
 	for i in range(Data.EQUIP_SLOT_COUNT):
 		var r: Rect2 = Data.inventory_slot_rect(i)
@@ -840,66 +1202,124 @@ static func render_inventory_overlay(ci: CanvasItem, g) -> void:
 		var ry: int = int(r.position.y)
 		var rw: int = int(r.size.x)
 		var rh: int = int(r.size.y)
-		var selected: bool = int(g.inventory_slot) == i
-		var hovered: bool = int(g.inventory_hover_slot) == i
-		if selected:
-			D.rect(ci, rx - 1, ry - 1, rw + 2, rh + 2, Data.rgb(0xE5B45A))
-		elif hovered:
-			D.rect(ci, rx - 1, ry - 1, rw + 2, rh + 2, Data.rgb(0x8D6B45))
-		D.rect(ci, rx, ry, rw, rh, Data.rgb(0x2E2046) if selected else Data.rgb(0x1B132A))
-		D.h_line(ci, rx + 2, ry + 2, rw - 4, Data.rgb(0x5A4378) if selected else Data.rgb(0x32264A))
-		PixelFont.draw(ci, slot_labels[i], rx + int(rw / 2.0), ry + 6, Data.rgb(0xFFD98A), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
-		var current: int = g.equipment_current(i)
-		draw_equipment_icon(ci, i, current, rx + 58, ry + 23)
-		var item_name: String = Data.equipment_name(i, current)
-		PixelFont.draw(ci, item_name, rx + int(rw / 2.0), ry + 34, Data.rgb(0xFFF4D0) if selected else Data.rgb(0xD8CCE8), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
-	D.h_line(ci, 64, 170, Data.WIDTH - 128, Data.rgb(0x3D2E57))
-	var detail_id: int = g.equipment_current(g.inventory_slot)
-	PixelFont.draw(ci, Data.equipment_name(g.inventory_slot, detail_id), cx, 176, Data.rgb(0xFFE2A8), 2, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
-	PixelFont.draw(ci, Data.equipment_desc(g.inventory_slot, detail_id), cx, 195, Data.rgb(0xC8E8E4), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x08050F))
-	if g.equipment_options(g.inventory_slot).size() <= 1:
-		var slot_label: String = str(slot_labels[int(g.inventory_slot)])
-		var hint: String = "NO OTHER %s FOUND YET" % slot_label
-		PixelFont.draw(ci, hint, cx, 207, Data.rgb(0x8C82A6), 1, PixelFont.ALIGN_CENTER)
-	if g.inventory_grid_open:
-		var gr: Rect2 = Data.INVENTORY_GRID_RECT
+		var current: int = int(g.equipment_current(i))
+		var accent: Color = Data.equipment_accent(i, current)
+		D.rect(ci, rx - 1, ry - 1, rw + 2, rh + 2, Data.rgb(0x0D0917))
+		D.rect(ci, rx, ry, rw, rh, Data.rgb(0x2E2046))
+		D.rect(ci, rx + 1, ry + 1, rw - 2, rh - 2, Data.rgb(0x1B132A))
+		D.h_line(ci, rx + 3, ry + 3, rw - 6, Data.rgb(0x5A4378))
+		PixelFont.draw(ci, str(slot_labels[i]), rx + int(rw / 2.0), ry + 6, Data.rgb(0xFFD98A), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
+		var icon_cx: int = rx + int(rw / 2.0)
+		var icon_cy: int = ry + 35
+		D.glow(ci, icon_cx, icon_cy, 18, accent, 20)
+		draw_item_art_centered(ci, i, current, icon_cx, icon_cy, choice_item_scale(i, current))
+		PixelFont.draw(ci, Data.equipment_name(i, current), rx + int(rw / 2.0), ry + 64, Data.rgb(0xFFF4D0), 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
+	for i in range(Data.INVENTORY_MENU_OPTIONS.size()):
+		var selected: bool = int(g.inventory_menu_selection) == i
+		var hovered: bool = int(g.inventory_menu_hover) == i
+		draw_menu_button(ci, Data.inventory_menu_rect(i), str(Data.INVENTORY_MENU_OPTIONS[i]), selected, hovered)
+
+
+static func render_stats_overlay(ci: CanvasItem, g) -> void:
+	D.blend_rect(ci, 0, 0, Data.WIDTH, Data.HEIGHT, Data.rgb(0x05030A), 196)
+	var panel: Rect2 = Data.inventory_panel_rect()
+	draw_menu_panel(ci, int(panel.position.x), int(panel.position.y), int(panel.size.x), int(panel.size.y))
+	var cx: int = int(Data.WIDTH / 2.0)
+	PixelFont.draw_outlined(ci, "STATS", cx, 20, Data.rgb(0xFFE2A8), Data.rgb(0x1A0F26), Data.rgb(0x08050D), 3, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF8E4))
+	# Stats content is intentionally blank for now.
+	draw_menu_button(ci, Data.inventory_close_rect(), "CLOSE", false, bool(g.inventory_hover_close))
+
+
+static func render_inventory_overlay(ci: CanvasItem, g) -> void:
+	if g.inventory_page == Data.InventoryPage.CHOICE:
+		render_inventory_choice_overlay(ci, g)
+		return
+	if g.inventory_page == Data.InventoryPage.STATS:
+		render_stats_overlay(ci, g)
+		return
+	D.blend_rect(ci, 0, 0, Data.WIDTH, Data.HEIGHT, Data.rgb(0x05030A), 196)
+	var panel: Rect2 = Data.inventory_panel_rect()
+	draw_menu_panel(ci, int(panel.position.x), int(panel.position.y), int(panel.size.x), int(panel.size.y))
+	var slot: int = clampi(int(g.inventory_slot), 0, Data.EQUIP_SLOT_COUNT - 1)
+	var options: Array = g.equipment_options(slot)
+	var current_item: int = int(g.equipment_current(slot))
+	var selected_item: int = int(g.inventory_item)
+	if not options.has(selected_item):
+		selected_item = current_item
+	if not options.has(selected_item) and not options.is_empty():
+		selected_item = int(options[0])
+	var hovered_item: int = int(g.inventory_hover_item)
+
+	# Divider between the item grid and the detail column.
+	D.v_line(ci, 287, 14, 238, Data.rgb(0x3D2E57))
+	D.v_line(ci, 288, 16, 234, Data.rgb(0x241A38))
+
+	# Category tabs across the top of the left panel.
+	for i in range(Data.EQUIP_SLOT_COUNT):
+		draw_inventory_tab(ci, i, i == slot, int(g.inventory_hover_tab) == i)
+
+	# 6 columns x 5 rows of square item slots. Owned items fill the squares
+	# from the top-left; the remaining squares stay empty.
+	for i in range(Data.INVENTORY_GRID_COUNT):
+		var gr: Rect2 = Data.inventory_grid_rect(i)
 		var gx: int = int(gr.position.x)
 		var gy: int = int(gr.position.y)
-		var gw: int = int(gr.size.x)
-		var gh: int = int(gr.size.y)
-		draw_menu_panel(ci, gx, gy, gw, gh)
-		var slot_title: String = str(slot_labels[int(g.inventory_slot)])
-		PixelFont.draw_outlined(ci, "%s - SELECT ITEM" % slot_title, gx + int(gw / 2.0), gy + 7, Data.rgb(0xFFE2A8), Data.rgb(0x1A0F26), Data.rgb(0x08050D), 2, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF8E4))
-		var options: Array = g.equipment_options(g.inventory_slot)
-		var current_item: int = g.equipment_current(g.inventory_slot)
-		for i in range(options.size()):
-			var item: int = int(options[i])
-			var cr: Rect2 = Data.inventory_grid_cell_rect(i, options.size())
-			var crx: int = int(cr.position.x)
-			var cry: int = int(cr.position.y)
-			var crw: int = int(cr.size.x)
-			var crh: int = int(cr.size.y)
-			var is_selected: bool = i == int(g.inventory_grid_selection)
-			var is_hovered: bool = i == int(g.inventory_grid_hover)
-			var is_equipped: bool = item == current_item
-			if is_selected:
-				D.rect(ci, crx - 1, cry - 1, crw + 2, crh + 2, Data.rgb(0xFFE08A))
-			elif is_hovered:
-				D.rect(ci, crx - 1, cry - 1, crw + 2, crh + 2, Data.rgb(0xC9A45C))
-			elif is_equipped:
-				D.rect(ci, crx - 1, cry - 1, crw + 2, crh + 2, Data.rgb(0x5E9E9A))
-			else:
-				D.rect(ci, crx - 1, cry - 1, crw + 2, crh + 2, Data.rgb(0x3D2E57))
-			D.rect(ci, crx, cry, crw, crh, Data.rgb(0x33234F) if is_selected else (Data.rgb(0x281B3D) if is_hovered else Data.rgb(0x1B132A)))
-			D.h_line(ci, crx + 2, cry + 2, crw - 4, Data.rgb(0x5A4378) if is_selected else Data.rgb(0x32264A))
-			draw_equipment_icon(ci, g.inventory_slot, item, crx + int(crw / 2.0), cry + 16)
-			var name_color: Color = Data.rgb(0xFFE08A) if is_equipped else (Data.rgb(0xFFF8E4) if is_selected else Data.rgb(0xD8CCE8))
-			PixelFont.draw(ci, Data.equipment_name(g.inventory_slot, item), crx + int(crw / 2.0), cry + 36, name_color, 1, PixelFont.ALIGN_CENTER, Data.rgb(0x0B0714))
-			if is_equipped:
-				D.rect(ci, crx + crw - 9, cry + 5, 4, 4, Data.rgb(0xFFE08A))
-				D.px(ci, crx + crw - 8, cry + 5, Data.rgb(0xFFF8E4))
-		PixelFont.draw(ci, "TAP / ENTER - EQUIP    ESC - BACK", gx + int(gw / 2.0), gy + gh - 13, Data.rgb(0x8C82A6), 1, PixelFont.ALIGN_CENTER)
+		var gs: int = int(gr.size.x)
+		var owned: bool = i < options.size()
+		var item_id: int = int(options[i]) if owned else -1
+		var is_selected: bool = owned and item_id == selected_item
+		var is_hovered: bool = owned and item_id == hovered_item
+		var is_equipped: bool = owned and item_id == current_item
+		D.rect(ci, gx - 1, gy - 1, gs + 2, gs + 2, Data.rgb(0x0D0917))
+		if not owned:
+			# Empty slot: dark square with a faint bevelled rim.
+			D.rect(ci, gx, gy, gs, gs, Data.rgb(0x3A2E52))
+			D.rect(ci, gx + 1, gy + 1, gs - 2, gs - 2, Data.rgb(0x161024))
+			D.h_line(ci, gx + 2, gy + 2, gs - 4, Data.rgb(0x241B39))
+			D.v_line(ci, gx + 2, gy + 2, gs - 4, Data.rgb(0x241B39))
+			D.h_line(ci, gx + 2, gy + gs - 3, gs - 4, Data.rgb(0x0E0A18))
+			D.v_line(ci, gx + gs - 3, gy + 2, gs - 4, Data.rgb(0x0E0A18))
+			continue
+		if is_selected:
+			# Gold frame marks the selected square.
+			D.rect(ci, gx - 2, gy - 2, gs + 4, gs + 4, Data.rgb(0xFFD36A))
+			D.rect(ci, gx, gy, gs, gs, Data.rgb(0x6B5232))
+			D.rect(ci, gx + 1, gy + 1, gs - 2, gs - 2, Data.rgb(0x1E1730))
+			D.h_line(ci, gx + 3, gy + 3, gs - 6, Data.rgb(0x5A4378))
+			D.v_line(ci, gx + 3, gy + 3, gs - 6, Data.rgb(0x4A3866))
+		elif is_hovered:
+			D.rect(ci, gx, gy, gs, gs, Data.rgb(0xC99A56))
+			D.rect(ci, gx + 1, gy + 1, gs - 2, gs - 2, Data.rgb(0x2A2040))
+			D.h_line(ci, gx + 3, gy + 3, gs - 6, Data.rgb(0x4A3866))
+		else:
+			D.rect(ci, gx, gy, gs, gs, Data.rgb(0x66528A))
+			D.rect(ci, gx + 1, gy + 1, gs - 2, gs - 2, Data.rgb(0x1E1730))
+			D.h_line(ci, gx + 3, gy + 3, gs - 6, Data.rgb(0x3A2C54))
+		# Inner bevel.
+		D.h_line(ci, gx + 2, gy + gs - 3, gs - 4, Data.rgb(0x0E0A18))
+		D.v_line(ci, gx + gs - 3, gy + 2, gs - 4, Data.rgb(0x0E0A18))
+		var icon_cx: int = gx + int(gs / 2.0)
+		var icon_cy: int = gy + int(gs / 2.0)
+		if is_selected:
+			D.glow(ci, icon_cx, icon_cy, 14, Data.equipment_accent(slot, item_id), 20)
+		draw_item_art_centered(ci, slot, item_id, icon_cx, icon_cy, item_grid_scale(slot, item_id))
+		if is_equipped:
+			# A small gold pip in the corner marks the equipped item.
+			D.rect(ci, gx + gs - 9, gy + 4, 5, 5, Data.rgb(0x0D0917))
+			D.rect(ci, gx + gs - 8, gy + 5, 3, 3, Data.rgb(0xFFE08A))
+			D.px(ci, gx + gs - 7, gy + 6, Data.rgb(0xFFFBE8))
+
+	# Right column: enlarged preview, stats + special ability, actions.
+	draw_inventory_preview(ci, g, slot, selected_item)
+	draw_inventory_detail(ci, slot, selected_item, current_item)
+	var equip_rect: Rect2 = Data.inventory_equip_rect()
+	if selected_item == current_item:
+		draw_inventory_equipped_button(ci, equip_rect, "EQUIPPED")
+	else:
+		draw_inventory_primary_button(ci, equip_rect, "EQUIP", bool(g.inventory_hover_equip))
+	draw_menu_button(ci, Data.inventory_back_rect(), "BACK", false, bool(g.inventory_hover_back))
 	draw_menu_button(ci, Data.inventory_close_rect(), "CLOSE", false, bool(g.inventory_hover_close))
+
 
 
 static func render_ending_overlay(ci: CanvasItem, g) -> void:

@@ -5,45 +5,198 @@ const Data = preload("res://scripts/data.gd")
 const D = preload("res://scripts/draw.gd")
 const PixelCanvas = preload("res://scripts/pixel_canvas.gd")
 const GS = preload("res://scripts/game_state.gd")
+const WornBladeTexture = preload("res://assets/icons/worn_blade.png")
+const EmberbrandTexture = preload("res://assets/icons/emberbrand.png")
+const FistTexture = preload("res://assets/icons/fist.png")
+const PlainShieldTexture = preload("res://assets/icons/plain_shield.png")
+const AegisCoreTexture = preload("res://assets/icons/aegis_core.png")
+
+
+# MARK: Equipped weapon sprites
+
+static func _weapon_sprite_def(weapon_kind: int) -> Dictionary:
+	if weapon_kind == Data.WeaponKind.EMBERBRAND:
+		# Emberbrand art: 16x20 sword inside the 100x100 icon, grip at (43, 49).
+		return {
+			"tex": EmberbrandTexture,
+			"src": Rect2(39.0, 34.0, 16.0, 20.0),
+			"pivot": Vector2(4.0, 15.0),
+			"base_angle": atan2(-12.0, 9.0),
+		}
+	if weapon_kind == Data.WeaponKind.FIST:
+		return {}
+	# Worn Blade art: 11x11 sword inside the 100x100 icon, grip at (54, 26).
+	return {
+		"tex": WornBladeTexture,
+		"src": Rect2(52.0, 18.0, 11.0, 11.0),
+		"pivot": Vector2(2.0, 8.0),
+		"base_angle": atan2(-8.0, 8.0),
+	}
+
+
+static func _draw_textured_quad(cv: PixelCanvas, tex: Texture2D, pts: PackedVector2Array, uvs: PackedVector2Array) -> void:
+	var area: float = 0.0
+	for i in range(pts.size()):
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[(i + 1) % pts.size()]
+		area += a.x * b.y - b.x * a.y
+	if area < 0.0:
+		var rp := PackedVector2Array()
+		var ru := PackedVector2Array()
+		for i in range(pts.size() - 1, -1, -1):
+			rp.append(pts[i])
+			ru.append(uvs[i])
+		pts = rp
+		uvs = ru
+	var col: Color = cv.flash_color if cv.flash else Color(1, 1, 1, 1)
+	cv.ci.draw_polygon(pts, PackedColorArray([col, col, col, col]), uvs, tex)
+
+
+static func _draw_weapon_back(cv: PixelCanvas, weapon_kind: int, grip_local: Vector2) -> void:
+	var def: Dictionary = _weapon_sprite_def(weapon_kind)
+	var tex: Texture2D = def["tex"]
+	if tex == null:
+		return
+	var src: Rect2 = def["src"]
+	var pivot: Vector2 = def["pivot"]
+	var corners: Array = [
+		Vector2(0.0, 0.0),
+		Vector2(src.size.x, 0.0),
+		Vector2(src.size.x, src.size.y),
+		Vector2(0.0, src.size.y),
+	]
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var sc: float = float(cv.scale)
+	var fc: float = float(cv.facing)
+	var tw: float = float(tex.get_width())
+	var th: float = float(tex.get_height())
+	for corner in corners:
+		var rel: Vector2 = corner - pivot
+		var lx: float = grip_local.x - rel.x
+		var ly: float = grip_local.y + rel.y
+		pts.append(Vector2(float(cv.ox) + fc * lx * sc, float(cv.oy) + ly * sc))
+		uvs.append(Vector2((src.position.x + corner.x) / tw, (src.position.y + corner.y) / th))
+	_draw_textured_quad(cv, tex, pts, uvs)
+
+
+static func _draw_weapon_rotated(cv: PixelCanvas, weapon_kind: int, grip_local: Vector2, target_angle: float) -> void:
+	var def: Dictionary = _weapon_sprite_def(weapon_kind)
+	var tex: Texture2D = def["tex"]
+	if tex == null:
+		return
+	var src: Rect2 = def["src"]
+	var pivot: Vector2 = def["pivot"]
+	var delta: float = target_angle - float(def["base_angle"])
+	var cs: float = cos(delta)
+	var sn: float = sin(delta)
+	var corners: Array = [
+		Vector2(0.0, 0.0),
+		Vector2(src.size.x, 0.0),
+		Vector2(src.size.x, src.size.y),
+		Vector2(0.0, src.size.y),
+	]
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var sc: float = float(cv.scale)
+	var fc: float = float(cv.facing)
+	var tw: float = float(tex.get_width())
+	var th: float = float(tex.get_height())
+	for corner in corners:
+		var rel: Vector2 = corner - pivot
+		var rx: float = rel.x * cs - rel.y * sn
+		var ry: float = rel.x * sn + rel.y * cs
+		var lx: float = grip_local.x + rx
+		var ly: float = grip_local.y + ry
+		pts.append(Vector2(float(cv.ox) + fc * lx * sc, float(cv.oy) + ly * sc))
+		uvs.append(Vector2((src.position.x + corner.x) / tw, (src.position.y + corner.y) / th))
+	_draw_textured_quad(cv, tex, pts, uvs)
+
+
+static func _draw_fist_rotated(cv: PixelCanvas, grip_local: Vector2, target_angle: float) -> void:
+	var tex: Texture2D = FistTexture
+	if tex == null:
+		return
+	var src: Rect2 = Rect2(52.0, 32.0, 10.0, 15.0)
+	var pivot: Vector2 = Vector2(5.0, 14.0)
+	var cs: float = cos(target_angle)
+	var sn: float = sin(target_angle)
+	var corners: Array = [
+		Vector2(0.0, 0.0),
+		Vector2(src.size.x, 0.0),
+		Vector2(src.size.x, src.size.y),
+		Vector2(0.0, src.size.y),
+	]
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var sc: float = float(cv.scale)
+	var fc: float = float(cv.facing)
+	var tw: float = float(tex.get_width())
+	var th: float = float(tex.get_height())
+	for corner in corners:
+		var rel: Vector2 = corner - pivot
+		var rx: float = rel.x * cs - rel.y * sn
+		var ry: float = rel.x * sn + rel.y * cs
+		var lx: float = grip_local.x + rx
+		var ly: float = grip_local.y + ry
+		pts.append(Vector2(float(cv.ox) + fc * lx * sc, float(cv.oy) + ly * sc))
+		uvs.append(Vector2((src.position.x + corner.x) / tw, (src.position.y + corner.y) / th))
+	_draw_textured_quad(cv, tex, pts, uvs)
 
 
 # MARK: Shield & knight
 
-static func draw_shield_sprite(cv: PixelCanvas, x: int, y: int, upgraded: bool, bright: bool) -> void:
-	var O: Color = Data.rgb(0x120D1B)
-	var rim: Color = Data.rgb(0xFFD36A) if upgraded else Data.rgb(0x6E87A8)
-	var rim_hi: Color = Data.rgb(0xFFF3C4) if upgraded else Data.rgb(0xC5D9EA)
-	var rim_dark: Color = Data.rgb(0xB5772C) if upgraded else Data.rgb(0x435A78)
-	var face: Color = Data.rgb(0xFFE8A8) if upgraded else Data.rgb(0x4F6C8F)
-	var face_hi: Color = Data.rgb(0xFFF9E2) if upgraded else Data.rgb(0x8EAAC8)
-	var face_dark: Color = Data.rgb(0xDBA748) if upgraded else Data.rgb(0x3A5274)
-	var gem: Color = Data.rgb(0x7CFFF0) if upgraded else Data.rgb(0x9DC0E0)
-	var gem_hi: Color = Data.rgb(0xFFFFFF)
-	cv.rect(x, y, 7, 8, O)
-	cv.rect(x + 1, y + 8, 5, 1, O)
-	cv.rect(x + 2, y + 9, 3, 1, O)
-	cv.rect(x + 3, y + 10, 1, 1, O)
-	cv.rect(x, y, 7, 2, rim)
-	cv.rect(x, y, 7, 1, rim_hi)
-	cv.px(x, y + 1, rim_hi)
-	cv.px(x + 6, y + 1, rim_dark)
-	cv.rect(x, y + 2, 7, 6, face)
-	cv.rect(x + 1, y + 2, 1, 5, face_hi)
-	cv.rect(x + 5, y + 2, 2, 5, face_dark)
-	cv.h_line(x, y + 7, 7, rim_dark)
-	cv.rect(x + 1, y + 8, 5, 1, rim_dark)
-	cv.rect(x + 2, y + 9, 3, 1, rim_dark)
-	cv.rect(x + 3, y + 10, 1, 1, rim)
-	cv.rect(x + 2, y + 4, 3, 3, O)
-	cv.rect(x + 2, y + 5, 3, 1, gem)
-	cv.px(x + 3, y + 4, gem)
-	cv.px(x + 3, y + 5, gem_hi)
+static func _shield_sprite_def(upgraded: bool) -> Dictionary:
 	if upgraded:
-		cv.px(x + 1, y + 1, Data.rgb(0xFFFFFF))
-		cv.px(x + 4, y + 6, Data.rgb(0x8DF4FF))
-		cv.px(x + 1, y + 6, Data.rgb(0xFFE08A))
-	if bright:
-		cv.px(x + 3, y + 8, Data.rgb(0xFFFFFF))
+		# Aegis Core art: 13x12 shield inside the 100x100 icon.
+		return {
+			"tex": AegisCoreTexture,
+			"src": Rect2(50.0, 46.0, 13.0, 12.0),
+			"offset": Vector2(-3.0, -1.0),
+		}
+	# Plain Shield art: 11x13 shield inside the 100x100 icon.
+	return {
+		"tex": PlainShieldTexture,
+		"src": Rect2(65.0, 28.0, 11.0, 13.0),
+		"offset": Vector2(-2.0, -1.0),
+	}
+
+
+static func draw_shield_sprite(cv: PixelCanvas, x: int, y: int, upgraded: bool, bright: bool) -> void:
+	var def: Dictionary = _shield_sprite_def(upgraded)
+	var tex: Texture2D = def["tex"]
+	if tex == null:
+		return
+	var src: Rect2 = def["src"]
+	var offset: Vector2 = def["offset"]
+	var left: float = float(x) + offset.x
+	var top: float = float(y) + offset.y
+	var right: float = left + src.size.x
+	var bottom: float = top + src.size.y
+	var corners: Array = [
+		Vector2(left, top),
+		Vector2(right, top),
+		Vector2(right, bottom),
+		Vector2(left, bottom),
+	]
+	var uv_corners: Array = [
+		Vector2(0.0, 0.0),
+		Vector2(1.0, 0.0),
+		Vector2(1.0, 1.0),
+		Vector2(0.0, 1.0),
+	]
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var sc: float = float(cv.scale)
+	var fc: float = float(cv.facing)
+	var tw: float = float(tex.get_width())
+	var th: float = float(tex.get_height())
+	for i in range(4):
+		var local: Vector2 = corners[i]
+		var uv: Vector2 = uv_corners[i]
+		pts.append(Vector2(float(cv.ox) + fc * local.x * sc, float(cv.oy) + local.y * sc))
+		uvs.append(Vector2((src.position.x + uv.x * src.size.x) / tw, (src.position.y + uv.y * src.size.y) / th))
+	_draw_textured_quad(cv, tex, pts, uvs)
 
 
 static func draw_knight_cape(cv: PixelCanvas, pose: int, anim_time: float, dy: int) -> void:
@@ -130,38 +283,48 @@ static func draw_knight_torso_head(cv: PixelCanvas, dx: int, dy: int, pose: int,
 	cv.px(-3 + dx - (1 if wave > 0 else 0), -24 + dy, crimson)
 
 
-static func draw_knight_shield_arm(cv: PixelCanvas, x: int, y: int, dx: int, dy: int, upgraded: bool) -> void:
+static func draw_knight_shield_arm(cv: PixelCanvas, x: int, y: int, dx: int, dy: int, upgraded: bool, has_shield: bool = true) -> void:
 	var steel: Color = Data.rgb(0x93A4BC)
 	var steel_dark: Color = Data.rgb(0x4E5A73)
 	cv.rect(3 + dx, -14 + dy, 3, 3, steel)
 	cv.px(5 + dx, -12 + dy, steel_dark)
+	if not has_shield:
+		# Bare gauntlet when no shield is equipped.
+		cv.rect(5 + dx, -11 + dy, 2, 3, Data.rgb(0x3B2B36))
+		cv.px(5 + dx, -11 + dy, Data.rgb(0x6B4A46))
+		return
 	draw_shield_sprite(cv, x + dx, y + dy, upgraded, false)
 
 
-static func draw_knight_attack_pose(cv: PixelCanvas, dx: int, dy: int, elapsed: float, upgraded: bool) -> void:
+static func draw_knight_attack_pose(cv: PixelCanvas, dx: int, dy: int, elapsed: float, weapon_kind: int, shield_upgraded: bool, duration: float = Data.ATTACK_BASE_DURATION, has_shield: bool = true) -> void:
 	var outline: Color = Data.rgb(0x0D0A16)
 	var steel: Color = Data.rgb(0x93A4BC)
 	var steel_light: Color = Data.rgb(0xE4EEF3)
-	var steel_white: Color = Data.rgb(0xFFFFFF)
-	var gold: Color = Data.rgb(0xE5A93C)
-	draw_shield_sprite(cv, -1 + dx, -9 + dy, upgraded, false)
-	var reach_phase: float = clampf(elapsed / 0.20, 0.0, 1.0)
+	if has_shield:
+		draw_shield_sprite(cv, -1 + dx, -9 + dy, shield_upgraded, false)
+	var time_scale: float = duration / Data.ATTACK_BASE_DURATION
+	if weapon_kind == Data.WeaponKind.FIST:
+		# Forward poke: extend the arm and fist straight ahead, then pull back.
+		var d: float = clampf(elapsed / maxf(0.001, duration), 0.0, 1.0)
+		var extend: float
+		if d < 0.25:
+			extend = d / 0.25
+		elif d < 0.62:
+			extend = 1.0
+		else:
+			extend = 1.0 - (d - 0.62) / 0.38
+		extend = clampf(extend, 0.0, 1.0)
+		var arm_y: int = -14 + dy
+		var wrist_x: int = 4 + dx + roundi(extend * 7.0)
+		_draw_fist_rotated(cv, Vector2(float(wrist_x), float(arm_y)), PI * 0.5)
+		return
+	var reach_phase: float = clampf(elapsed / maxf(0.001, 0.20 * time_scale), 0.0, 1.0)
 	var arm_y: int = -14 + dy + roundi((1.0 - reach_phase) * 2.0)
 	cv.thick_line(4 + dx, arm_y, 8 + dx, arm_y - 1, 3, outline)
 	cv.thick_line(4 + dx, arm_y, 8 + dx, arm_y - 1, 1, steel_light)
 	cv.rect(7 + dx, arm_y - 3, 2, 2, steel)
-	var blade: Color = Data.rgb(0xFFC56A) if upgraded else steel_light
-	var blade_edge: Color = Data.rgb(0xFFF8DC) if upgraded else steel_white
-	if reach_phase < 0.55:
-		cv.thick_line(8 + dx, arm_y - 1, 15 + dx, arm_y - 8, 3, outline)
-		cv.thick_line(8 + dx, arm_y - 1, 15 + dx, arm_y - 8, 1, blade)
-		cv.rect(7 + dx, arm_y - 2, 3, 2, gold)
-		cv.px(15 + dx, arm_y - 8, blade_edge)
-	else:
-		cv.thick_line(8 + dx, arm_y, 16 + dx, arm_y + 3, 3, outline)
-		cv.thick_line(8 + dx, arm_y, 16 + dx, arm_y + 3, 1, blade)
-		cv.rect(7 + dx, arm_y - 1, 2, 3, gold)
-		cv.px(16 + dx, arm_y + 3, blade_edge)
+	var swing_angle: float = deg_to_rad(lerpf(-65.0, 30.0, reach_phase))
+	_draw_weapon_rotated(cv, weapon_kind, Vector2(8.0 + float(dx), float(arm_y - 1)), swing_angle)
 
 
 static func draw_player_roll(ci: CanvasItem, sx: int, sy: int, facing: int, progress: float) -> void:
@@ -258,9 +421,10 @@ static func draw_shield_ward(ci: CanvasItem, sx: int, sy: int, facing: int, time
 
 
 static func draw_player_slash(ci: CanvasItem, sx: int, sy: int, facing: int, elapsed: float, duration: float, upgraded: bool) -> void:
-	var active_end := 0.19
-	var sweep_start := 0.02
-	var sweep_span := 0.17
+	var time_scale: float = duration / Data.ATTACK_BASE_DURATION
+	var active_end: float = 0.19 * time_scale
+	var sweep_start: float = 0.02 * time_scale
+	var sweep_span: float = 0.17 * time_scale
 	if not (elapsed >= sweep_start and elapsed <= duration):
 		return
 	var p: float = clampf((elapsed - sweep_start) / sweep_span, 0.0, 1.0)
@@ -320,7 +484,28 @@ static func draw_player_slash(ci: CanvasItem, sx: int, sy: int, facing: int, ela
 		D.px(ci, px3, py3, Data.rgb(0xFFFFFF))
 
 
-static func draw_player_sprite(ci: CanvasItem, sx: int, sy: int, facing: int, pose: int, anim_time: float, attack_elapsed: float, sword_upgraded: bool, shield_upgraded: bool, vy: float, i_frames: float, dodge_progress: float = 0.0, draw_shadow: bool = true, scale: int = 1) -> void:
+static func draw_player_poke(ci: CanvasItem, sx: int, sy: int, facing: int, elapsed: float, duration: float) -> void:
+	var time_scale: float = duration / Data.ATTACK_BASE_DURATION
+	var active_end: float = 0.19 * time_scale
+	if elapsed > duration:
+		return
+	var d: float = clampf(elapsed / maxf(0.001, duration), 0.0, 1.0)
+	if d < 0.12 or d > 0.78:
+		return
+	var fade: float = 1.0 - clampf((d - 0.55) / 0.23, 0.0, 1.0)
+	var tip_x: int = sx + facing * 25
+	var y: int = sy - 14
+	var line1_x: int = tip_x - 30 if facing > 0 else tip_x + 30 - 9
+	var line2_x: int = tip_x - 24 if facing > 0 else tip_x + 24 - 7
+	D.blend_h_line(ci, line1_x, y - 5, 9, Data.rgb(0xE4EEF3), int(160.0 * fade))
+	D.blend_h_line(ci, line2_x, y + 5, 7, Data.rgb(0x93A4BC), int(130.0 * fade))
+	if elapsed >= Data.ATTACK_HIT_START * time_scale and elapsed <= active_end:
+		D.px(ci, tip_x, y, Data.rgb(0xFFFFFF))
+		D.px(ci, tip_x + facing, y - 5, Data.rgb(0xFFF3D0))
+		D.px(ci, tip_x + facing, y + 5, Data.rgb(0xFFF3D0))
+
+
+static func draw_player_sprite(ci: CanvasItem, sx: int, sy: int, facing: int, pose: int, anim_time: float, attack_elapsed: float, sword_upgraded: bool, shield_upgraded: bool, vy: float, i_frames: float, dodge_progress: float = 0.0, draw_shadow: bool = true, scale: int = 1, attack_duration: float = Data.ATTACK_BASE_DURATION, has_shield: bool = true, fist_equipped: bool = false) -> void:
 	if i_frames > 0.12 and pose != GS.PlayerPose.BLOCK and pose != GS.PlayerPose.DODGE and int(i_frames * 18.0) % 2 == 0:
 		return
 	if draw_shadow and pose != GS.PlayerPose.JUMP and pose != GS.PlayerPose.FALL:
@@ -332,8 +517,6 @@ static func draw_player_sprite(ci: CanvasItem, sx: int, sy: int, facing: int, po
 	var steel_dark: Color = Data.rgb(0x4E5A73)
 	var steel: Color = Data.rgb(0x93A4BC)
 	var steel_light: Color = Data.rgb(0xE4EEF3)
-	var steel_white: Color = Data.rgb(0xFFFFFF)
-	var gold: Color = Data.rgb(0xE5A93C)
 	var leather: Color = Data.rgb(0x3B2B36)
 	var leather_light: Color = Data.rgb(0x6B4A46)
 	var outline: Color = Data.rgb(0x0D0A16)
@@ -351,20 +534,10 @@ static func draw_player_sprite(ci: CanvasItem, sx: int, sy: int, facing: int, po
 		body_dy = 1
 
 	draw_knight_cape(cv, pose, anim_time, body_dy)
+	var weapon_kind: int = Data.WeaponKind.FIST if fist_equipped else (Data.WeaponKind.EMBERBRAND if sword_upgraded else Data.WeaponKind.WORN_BLADE)
 
-	if pose != GS.PlayerPose.ATTACK:
-		var blade: Color = Data.rgb(0xFFC56A) if sword_upgraded else steel_light
-		var blade_edge: Color = Data.rgb(0xFFF3C4) if sword_upgraded else steel_white
-		cv.thick_line(-4, -13 + body_dy, -9, -25 + body_dy, 3, outline)
-		cv.thick_line(-4, -13 + body_dy, -9, -25 + body_dy, 1, blade)
-		cv.px(-7, -20 + body_dy, blade_edge)
-		cv.px(-5, -14 + body_dy, gold)
-		cv.px(-4, -13 + body_dy, gold)
-		cv.px(-3, -12 + body_dy, leather_light)
-		cv.px(-2, -10 + body_dy, leather)
-		if sword_upgraded:
-			var t: int = int(anim_time * 8.0) % 3
-			cv.px(-9 - (1 if t == 0 else 0), -25 + body_dy - (1 if t == 1 else 0), Data.rgb(0xFFE9A8))
+	if pose != GS.PlayerPose.ATTACK and weapon_kind != Data.WeaponKind.FIST:
+		_draw_weapon_back(cv, weapon_kind, Vector2(-5.0, -14.0 + float(body_dy)))
 
 	if pose == GS.PlayerPose.RUN:
 		var shift: int = roundi(sin(phase) * 3.0)
@@ -421,23 +594,29 @@ static func draw_player_sprite(ci: CanvasItem, sx: int, sy: int, facing: int, po
 	draw_knight_torso_head(cv, body_dx, body_dy, pose, anim_time)
 
 	if pose == GS.PlayerPose.ATTACK:
-		draw_knight_attack_pose(cv, body_dx, body_dy, attack_elapsed, sword_upgraded)
-		draw_player_slash(ci, sx, sy, facing, attack_elapsed, 0.26, sword_upgraded)
-	elif pose == GS.PlayerPose.BLOCK:
-		draw_shield_sprite(cv, 7, -16, shield_upgraded, true)
+		draw_knight_attack_pose(cv, body_dx, body_dy, attack_elapsed, weapon_kind, shield_upgraded, attack_duration, has_shield)
+		if weapon_kind == Data.WeaponKind.FIST:
+			draw_player_poke(ci, sx, sy, facing, attack_elapsed, attack_duration)
+		else:
+			draw_player_slash(ci, sx, sy, facing, attack_elapsed, attack_duration, weapon_kind == Data.WeaponKind.EMBERBRAND)
+	elif pose == GS.PlayerPose.BLOCK and has_shield:
 		cv.rect(3, -14, 4, 3, steel)
 		cv.px(5, -12, steel_light)
 		cv.rect(6, -10, 2, 2, leather)
-		draw_shield_ward(ci, sx, sy, facing, float(sx) * 0.01 + anim_time, shield_upgraded)
+		draw_shield_sprite(cv, 7, -16, shield_upgraded, true)
+		if shield_upgraded:
+			# The glowing ward effect belongs to the Aegis Core only.
+			draw_shield_ward(ci, sx, sy, facing, float(sx) * 0.01 + anim_time, true)
 	elif pose == GS.PlayerPose.HURT:
-		draw_shield_sprite(cv, 1, -11, shield_upgraded, false)
+		if has_shield:
+			draw_shield_sprite(cv, 1, -11, shield_upgraded, false)
 	else:
 		var shield_y := -15
 		if pose == GS.PlayerPose.JUMP:
 			shield_y = -17
 		elif pose == GS.PlayerPose.FALL:
 			shield_y = -15
-		draw_knight_shield_arm(cv, 5, shield_y + body_dy, body_dx, body_dy, shield_upgraded)
+		draw_knight_shield_arm(cv, 5, shield_y + body_dy, body_dx, body_dy, shield_upgraded, has_shield)
 
 
 # MARK: Enemies

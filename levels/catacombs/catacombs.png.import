@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://deymlo4fjnhkx"
-path="res://.godot/imported/ramparts.png-6e60a49011236314fbb13d9c0a9d8597.ctex"
+uid="uid://ddx44y6r7bv1w"
+path="res://.godot/imported/catacombs.png-ddb7fb4b205793b6770d1c4ddef3375f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://backgrounds/ramparts.png"
-dest_files=["res://.godot/imported/ramparts.png-6e60a49011236314fbb13d9c0a9d8597.ctex"]
+source_file="res://levels/catacombs/catacombs.png"
+dest_files=["res://.godot/imported/catacombs.png-ddb7fb4b205793b6770d1c4ddef3375f.ctex"]
 
 [params]
 

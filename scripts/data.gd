@@ -1,39 +1,273 @@
 extends RefCounted
 # Shared constants, map data, zone helpers and palettes for Aegis of Ash.
 
+const Levels = preload("res://levels/levels.gd")
+
 const WIDTH := 480
 const HEIGHT := 270
 const TILE := 16
 const MAP_WIDTH := 106
 const MAP_HEIGHT := 42
+const MAP_PIXEL_WIDTH := MAP_WIDTH * TILE
+const MAP_PIXEL_HEIGHT := MAP_HEIGHT * TILE
 
 enum ScreenState { TITLE, PLAYING, PAUSED, INVENTORY, ENDING }
-enum PauseButton { RESUME, RESTART, MAIN_MENU, QUIT }
-const PAUSE_BUTTON_COUNT := 4
+enum InventoryPage { CHOICE, INVENTORY, STATS }
+enum PauseButton { RESUME, RESTART, MAIN_MENU, OPTIONS, QUIT }
+const PAUSE_BUTTON_COUNT := 5
 enum EquipSlot { WEAPON, SHIELD, ARMOR }
-enum WeaponKind { WORN_BLADE, EMBERBRAND }
-enum ShieldKind { PLAIN_SHIELD, AEGIS_CORE }
-enum ArmorKind { GARB, MAIL, PLATE }
+enum WeaponKind { WORN_BLADE, EMBERBRAND, FIST }
+enum ShieldKind { PLAIN_SHIELD, AEGIS_CORE, NO_SHIELD }
+# GARB is the starting Leather Set (display name); NO_ARMOR means unequipped.
+enum ArmorKind { GARB, MAIL, PLATE, NO_ARMOR }
+
 const EQUIP_SLOT_COUNT := 3
 const ARMOR_COUNT := 3
-const ARMOR_MAX_HP := [6, 7, 8]
+const BASE_MAX_HP := 6
+# Base attack timing in seconds before the equipped weapon's speed multiplier.
+const ATTACK_BASE_DURATION := 0.26
+const ATTACK_BASE_COOLDOWN := 0.315
+const ATTACK_HIT_START := 0.045
+const ATTACK_HIT_END := 0.19
+# Additional attack speed granted while fighting without an equipped shield.
+const NO_SHIELD_ATTACK_SPEED_BONUS := 0.3
+# Bonuses for choosing NO ARMOR. Movement and jump scaling are internal and
+# surfaced qualitatively in the NO ARMOR equipment description.
+const NO_ARMOR_ATTACK_SPEED_BONUS := 0.5
+const NO_ARMOR_MOVE_SPEED_MULT := 1.3
+const NO_ARMOR_JUMP_SPEED_MULT := 1.12
+enum DamageKind { WEAK, MEDIUM, STRONG, BOSS }
+# Damage taken with NONE protection (NO ARMOR), indexed by
+# DamageKind (weak, medium, strong, boss) in hearts.
+const ARMOR_NONE_DAMAGE_HEARTS := [1.5, 2.0, 2.5, 3.0]
+# Rows = damage kind (weak/medium/strong/boss), columns = armor tier (low/medium/high).
+# Values are hearts of damage taken; the minimum is always half a heart.
+const ARMOR_DAMAGE_HEARTS := [
+	[1.0, 0.5, 0.5],
+	[1.0, 1.0, 0.5],
+	[2.0, 1.0, 0.5],
+	[2.0, 2.0, 1.0],
+]
+
+# Single metadata catalog for every equipment item, keyed by EquipSlot then item
+# kind. Display text, accents, abilities and weapon numeric stats live here so
+# descriptions, stat rows and runtime weapon helpers stay in sync.
+const EQUIPMENT_CATALOG := {
+	EquipSlot.WEAPON: {
+		WeaponKind.WORN_BLADE: {
+			"name": "WORN BLADE",
+			"accent": 0xA7B6CB,
+			"description": "PHYSICAL {physical}  RANGE {range}  ATTACK SPEED {speed}  -  RELIABLE STEEL",
+			"ability_name": "",
+			"ability": "",
+			"physical": 1.0,
+			"magical": 0.0,
+			"range": 1,
+			"range_px": 34.0,
+			"attack_speed": 0.7,
+			"hitbox_height": 28.0,
+		},
+		WeaponKind.EMBERBRAND: {
+			"name": "EMBERBRAND",
+			"accent": 0xFF8A3D,
+			"description": "PHYS {physical} + MAG {magical}  RANGE {range}  ATTACK SPEED {speed}  -  EMBER EDGE",
+			"ability_name": "",
+			"ability": "",
+			"physical": 1.0,
+			"magical": 1.0,
+			"range": 2,
+			"range_px": 38.0,
+			"attack_speed": 1.0,
+			"hitbox_height": 30.0,
+		},
+		WeaponKind.FIST: {
+			"name": "FIST",
+			"accent": 0xE2A06A,
+			"description": "PHYSICAL {physical}  RANGE {range}  ATTACK SPEED {speed}  -  BARE-KNUCKLE POKE",
+			"ability_name": "",
+			"ability": "",
+			"physical": 0.5,
+			"magical": 0.0,
+			"range": 0.5,
+			"range_px": 17.0,
+			"attack_speed": 0.5,
+			"hitbox_height": 24.0,
+		},
+	},
+	EquipSlot.SHIELD: {
+		ShieldKind.PLAIN_SHIELD: {
+			"name": "PLAIN SHIELD",
+			"accent": 0x7F97B8,
+			"description": "BLOCKS FRONT ATTACKS  -  NO REFLECTION",
+			"ability_name": "",
+			"ability": "",
+			"block": "FRONT",
+			"guard_cost_pct": 100,
+			"reflects_bolts": false,
+		},
+		ShieldKind.AEGIS_CORE: {
+			"name": "AEGIS CORE",
+			"accent": 0x7CFFF0,
+			"description": "REFLECTS BOLTS AND SHATTERS HEX WARDS",
+			"ability_name": "REFLECTION",
+			"ability": "REFLECTS ENEMY BOLTS AND SHATTERS HEX WARDS.",
+			"block": "FRONT",
+			"guard_cost_pct": 55,
+			"reflects_bolts": true,
+		},
+		ShieldKind.NO_SHIELD: {
+			"name": "NO SHIELD",
+			"accent": 0xB0606A,
+			"description": "NO SHIELD  -  CANNOT BLOCK OR REFLECT",
+			"ability_name": "FREE HAND",
+			"ability": "ADDS {bonus} ATTACK SPEED.",
+			"block": "NONE",
+			"reflects_bolts": false,
+		},
+	},
+	EquipSlot.ARMOR: {
+		ArmorKind.GARB: {
+			"name": "LEATHER SET",
+			"accent": 0xE2C29C,
+			"description": "PROTECTION: {protection}  -  LIGHT LEATHER ARMOR",
+			"ability_name": "",
+			"ability": "",
+			"protection": "LOW",
+			"protection_tier": 0,
+		},
+		ArmorKind.MAIL: {
+			"name": "IRON MAIL",
+			"accent": 0xA9C4DE,
+			"description": "PROTECTION: {protection}  -  STURDY IRON MAIL",
+			"ability_name": "",
+			"ability": "",
+			"protection": "MEDIUM",
+			"protection_tier": 1,
+		},
+		ArmorKind.PLATE: {
+			"name": "EMBER PLATE",
+			"accent": 0xFF8A4A,
+			"description": "PROTECTION: {protection}  -  EMBER-FORGED PLATE",
+			"ability_name": "",
+			"ability": "",
+			"protection": "HIGH",
+			"protection_tier": 2,
+		},
+		ArmorKind.NO_ARMOR: {
+			"name": "NO ARMOR",
+			"accent": 0x9A8CB8,
+			"description": "NO ARMOR  -  PROTECTION: NONE",
+			"ability_name": "LIGHTWEIGHT",
+			"ability": "ADDS {bonus} ATTACK SPEED AND IMPROVES MOVEMENT.",
+			"protection": "NONE",
+		},
+	},
+}
+
+# Compatibility arrays derived from the catalog so existing public names keep
+# working without duplicating weapon or protection values.
+const WEAPON_PHYSICAL := [
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.WORN_BLADE]["physical"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.EMBERBRAND]["physical"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.FIST]["physical"],
+]
+const WEAPON_MAGICAL := [
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.WORN_BLADE]["magical"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.EMBERBRAND]["magical"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.FIST]["magical"],
+]
+const WEAPON_RANGE := [
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.WORN_BLADE]["range"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.EMBERBRAND]["range"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.FIST]["range"],
+]
+const WEAPON_RANGE_PX := [
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.WORN_BLADE]["range_px"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.EMBERBRAND]["range_px"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.FIST]["range_px"],
+]
+const WEAPON_ATTACK_SPEED := [
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.WORN_BLADE]["attack_speed"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.EMBERBRAND]["attack_speed"],
+	EQUIPMENT_CATALOG[EquipSlot.WEAPON][WeaponKind.FIST]["attack_speed"],
+]
+const ARMOR_PROTECTION := [
+	EQUIPMENT_CATALOG[EquipSlot.ARMOR][ArmorKind.GARB]["protection_tier"],
+	EQUIPMENT_CATALOG[EquipSlot.ARMOR][ArmorKind.MAIL]["protection_tier"],
+	EQUIPMENT_CATALOG[EquipSlot.ARMOR][ArmorKind.PLATE]["protection_tier"],
+]
+const ARMOR_PROTECTION_LABEL := [
+	EQUIPMENT_CATALOG[EquipSlot.ARMOR][ArmorKind.GARB]["protection"],
+	EQUIPMENT_CATALOG[EquipSlot.ARMOR][ArmorKind.MAIL]["protection"],
+	EQUIPMENT_CATALOG[EquipSlot.ARMOR][ArmorKind.PLATE]["protection"],
+]
+
+static func damage_taken_hearts(kind: int, armor: int) -> float:
+	var dmg_kind: int = clampi(kind, DamageKind.WEAK, DamageKind.BOSS)
+	if armor == ArmorKind.NO_ARMOR:
+		return maxf(0.5, float(ARMOR_NONE_DAMAGE_HEARTS[dmg_kind]))
+	var tier: int = clampi(armor, 0, ARMOR_COUNT - 1)
+	return maxf(0.5, float(ARMOR_DAMAGE_HEARTS[dmg_kind][tier]))
+
+static func equipment_def(slot: int, item: int) -> Dictionary:
+	if not EQUIPMENT_CATALOG.has(slot):
+		return {}
+	var slot_defs: Dictionary = EQUIPMENT_CATALOG[slot]
+	return slot_defs.get(item, {})
+
+static func weapon_attack_speed(kind: int) -> float:
+	var i: int = clampi(kind, 0, WeaponKind.size() - 1)
+	return float(equipment_def(EquipSlot.WEAPON, i).get("attack_speed", 0.0))
+
+static func attack_speed_label(kind: int) -> String:
+	var text: String = "%.2f" % weapon_attack_speed(kind)
+	if text.ends_with("0"):
+		text = text.substr(0, text.length() - 1)
+	return text
+
+static func stat_number_label(value: float) -> String:
+	var text: String = "%.2f" % value
+	if text.ends_with("0"):
+		text = text.substr(0, text.length() - 1)
+	if text.ends_with(".0"):
+		text = text.substr(0, text.length() - 2)
+	return text
+
+static func weapon_physical(kind: int) -> float:
+	return float(equipment_def(EquipSlot.WEAPON, kind).get("physical", 0.0))
+
+static func weapon_magical(kind: int) -> float:
+	return float(equipment_def(EquipSlot.WEAPON, kind).get("magical", 0.0))
+
+static func weapon_range(kind: int) -> float:
+	return float(equipment_def(EquipSlot.WEAPON, kind).get("range", 0.0))
+
+static func weapon_range_px(kind: int) -> float:
+	return float(equipment_def(EquipSlot.WEAPON, kind).get("range_px", 0.0))
+
+static func weapon_hitbox_height(kind: int) -> float:
+	return float(equipment_def(EquipSlot.WEAPON, kind).get("hitbox_height", 0.0))
 enum MenuPage { MAIN, PLAY, MORE, AREAS }
 enum MainMenuButton { PLAY, MORE, QUIT }
 enum PlayMenuButton { NEW_GAME, AREAS, BACK }
 enum MoreMenuButton { BACK }
 
-# Areas shown in the Areas menu. Each area expands to reveal its levels.
-const AREA_DEFS := [
-	{
-		"name": "AREA I - THE ASHEN GATE",
-		"levels": [
-			{"label": "ASHEN GATE", "checkpoint": 0},
-			{"label": "CATACOMBS", "checkpoint": 1},
-			{"label": "RAMPARTS", "checkpoint": 2},
-			{"label": "KING'S APPROACH", "checkpoint": 3},
-		],
-	},
-]
+# Areas shown in the Areas menu. The current chapter-select UI intentionally
+# groups every checkpointed level from Levels.menu_levels() under one AREA I
+# header. The world still tracks three macro areas via AREA_COUNT / ROOM_AREA
+# and each level's "area" field; splitting the menu into three headers would
+# change the existing menu flow and tests.
+static var AREA_DEFS: Array = []
+static var _areas_menu_cache: Dictionary = {}
+
+
+static func _ensure_area_defs() -> void:
+	if AREA_DEFS.is_empty():
+		AREA_DEFS.append({
+			"name": "AREA I - THE ASHEN GATE",
+			"levels": Levels.menu_levels(),
+		})
+		_areas_menu_cache.clear()
 
 # Remappable actions shown in the options screen. Each entry carries the
 # default keyboard keys and controller buttons for that action.
@@ -108,19 +342,23 @@ static func options_row_rect(index: int) -> Rect2:
 	return Rect2(OPTIONS_ROW_X, OPTIONS_ROW_Y + index * OPTIONS_ROW_H, OPTIONS_ROW_W, OPTIONS_ROW_H)
 enum Zone { GATEHOUSE, CATACOMBS, RAMPARTS, RELIQUARY, APPROACH, THRONE }
 enum Tile { EMPTY, SOLID, PLATFORM, SPIKE, CRACKED, WARD, GATE }
-enum ItemKind { SWORD, SHIELD }
+# SWORD is the legacy serialized ItemKind name for the Emberbrand pickup; both
+# the enum value and the "SWORD" level-data string are kept for compatibility.
+enum ItemKind { SWORD, SHIELD, ARMOR_MAIL, ARMOR_PLATE, MOTE }
 
 # Pause menu button hitboxes in logical 480x270 canvas coordinates.
 static func pause_button_rect(index: int) -> Rect2:
 	match index:
 		PauseButton.RESUME:
-			return Rect2(90, 214, 62, 18)
+			return Rect2(160, 96, 160, 20)
 		PauseButton.RESTART:
-			return Rect2(160, 214, 74, 18)
+			return Rect2(160, 122, 160, 20)
 		PauseButton.MAIN_MENU:
-			return Rect2(242, 214, 84, 18)
+			return Rect2(160, 148, 160, 20)
+		PauseButton.OPTIONS:
+			return Rect2(160, 174, 160, 20)
 		PauseButton.QUIT:
-			return Rect2(334, 214, 56, 18)
+			return Rect2(160, 200, 160, 20)
 	return Rect2()
 
 
@@ -183,6 +421,9 @@ static func menu_button_at(page: int, pos: Vector2, expanded_area: int = -1) -> 
 
 
 static func areas_menu_items(expanded_area: int) -> Array:
+	_ensure_area_defs()
+	if _areas_menu_cache.has(expanded_area):
+		return _areas_menu_cache[expanded_area]
 	var items: Array = []
 	for area_index in range(AREA_DEFS.size()):
 		var area_def: Dictionary = AREA_DEFS[area_index]
@@ -196,6 +437,7 @@ static func areas_menu_items(expanded_area: int) -> Array:
 					"checkpoint": int(level_def["checkpoint"]),
 				})
 	items.append({"type": "back", "label": "BACK"})
+	_areas_menu_cache[expanded_area] = items
 	return items
 
 
@@ -229,7 +471,11 @@ static func areas_menu_item_at(pos: Vector2, expanded_area: int) -> int:
 	return -1
 
 
-# Inventory menu geometry in logical 480x270 canvas coordinates.
+# Tab menu geometry: currently equipped gear above Inventory/Stats buttons.
+const INVENTORY_MENU_OPTIONS := ["INVENTORY", "STATS"]
+const INVENTORY_MENU_PANEL := Rect2(50, 24, 380, 222)
+
+
 static func inventory_slot_rect(slot: int) -> Rect2:
 	match slot:
 		EquipSlot.WEAPON:
@@ -241,115 +487,203 @@ static func inventory_slot_rect(slot: int) -> Rect2:
 	return Rect2()
 
 
-static func inventory_slot_at(pos: Vector2) -> int:
-	for i in range(EQUIP_SLOT_COUNT):
-		if inventory_slot_rect(i).has_point(pos):
+static func inventory_menu_rect(index: int) -> Rect2:
+	match index:
+		0:
+			return Rect2(160, 174, 160, 24)
+		1:
+			return Rect2(160, 206, 160, 24)
+	return Rect2()
+
+
+static func inventory_menu_at(pos: Vector2) -> int:
+	for i in range(INVENTORY_MENU_OPTIONS.size()):
+		if inventory_menu_rect(i).has_point(pos):
 			return i
 	return -1
 
 
-static func inventory_arrow_rect(slot: int, dir: int) -> Rect2:
-	var r: Rect2 = inventory_slot_rect(slot)
-	if dir < 0:
-		return Rect2(r.position.x + 4, r.position.y + 30, 20, 20)
-	return Rect2(r.position.x + r.size.x - 24, r.position.y + 30, 20, 20)
+# Inventory menu geometry in logical 480x270 canvas coordinates.
+# Left panel: 3 category tabs above a 6x5 grid of 37x37 item squares.
+# Right panel: large item preview above the stats and special ability.
+const INVENTORY_COLS := 6
+const INVENTORY_ROWS := 5
+const INVENTORY_GRID_COUNT := 30
+# Inventory category display labels use US "ARMOR", matching code identifiers.
+const INVENTORY_TAB_LABELS := ["WEAPON", "SHIELD", "ARMOR"]
+const INVENTORY_TAB_W := 84
+const INVENTORY_TAB_H := 28
+const INVENTORY_TAB_GAP := 6
+const INVENTORY_TAB_X := 17
+const INVENTORY_TAB_Y := 15
+const INVENTORY_GRID_X := 32
+const INVENTORY_GRID_Y := 50
+const INVENTORY_SLOT_SIZE := 37
+const INVENTORY_SLOT_GAP := 3
 
 
-static func inventory_arrow_at(pos: Vector2) -> Vector2i:
-	for i in range(EQUIP_SLOT_COUNT):
-		if inventory_arrow_rect(i, -1).has_point(pos):
-			return Vector2i(i, -1)
-		if inventory_arrow_rect(i, 1).has_point(pos):
-			return Vector2i(i, 1)
-	return Vector2i(-1, 0)
+static func inventory_panel_rect() -> Rect2:
+	return Rect2(6, 4, 468, 262)
+
+
+# Reserved layout helpers; current inventory rendering uses the explicit
+# preview/detail/grid rectangles above instead.
+static func inventory_left_rect() -> Rect2:
+	return Rect2(16, 12, 268, 244)
+
+
+static func inventory_right_rect() -> Rect2:
+	return Rect2(290, 12, 168, 242)
+
+
+static func inventory_preview_rect() -> Rect2:
+	return Rect2(290, 14, 168, 94)
+
+
+static func inventory_detail_rect() -> Rect2:
+	return Rect2(290, 114, 168, 120)
+
+
+static func inventory_equip_rect() -> Rect2:
+	return Rect2(290, 239, 72, 15)
+
+
+static func inventory_back_rect() -> Rect2:
+	return Rect2(366, 239, 44, 15)
 
 
 static func inventory_close_rect() -> Rect2:
-	return Rect2(195, 218, 90, 20)
+	return Rect2(414, 239, 44, 15)
+
+
+static func inventory_tab_rect(slot: int) -> Rect2:
+	if slot < 0 or slot >= EQUIP_SLOT_COUNT:
+		return Rect2()
+	return Rect2(INVENTORY_TAB_X + slot * (INVENTORY_TAB_W + INVENTORY_TAB_GAP), INVENTORY_TAB_Y, INVENTORY_TAB_W, INVENTORY_TAB_H)
+
+
+# The active tab is drawn enlarged around its hit rectangle.
+static func inventory_tab_draw_rect(slot: int, selected: bool) -> Rect2:
+	var r: Rect2 = inventory_tab_rect(slot)
+	if not selected:
+		return r
+	return Rect2(r.position.x - 3.0, r.position.y - 4.0, r.size.x + 6.0, r.size.y + 8.0)
+
+
+static func inventory_tab_at(pos: Vector2) -> int:
+	for i in range(EQUIP_SLOT_COUNT):
+		if inventory_tab_rect(i).has_point(pos):
+			return i
+	return -1
+
+
+static func inventory_grid_rect(index: int) -> Rect2:
+	if index < 0 or index >= INVENTORY_GRID_COUNT:
+		return Rect2()
+	var col: int = index % INVENTORY_COLS
+	var row: int = index / INVENTORY_COLS
+	return Rect2(INVENTORY_GRID_X + col * (INVENTORY_SLOT_SIZE + INVENTORY_SLOT_GAP), INVENTORY_GRID_Y + row * (INVENTORY_SLOT_SIZE + INVENTORY_SLOT_GAP), INVENTORY_SLOT_SIZE, INVENTORY_SLOT_SIZE)
+
+
+static func inventory_grid_at(pos: Vector2) -> int:
+	for i in range(INVENTORY_GRID_COUNT):
+		if inventory_grid_rect(i).has_point(pos):
+			return i
+	return -1
 
 
 static func equipment_name(slot: int, item: int) -> String:
-	match slot:
-		EquipSlot.WEAPON:
-			return "WORN BLADE" if item == WeaponKind.WORN_BLADE else "EMBERBRAND"
-		EquipSlot.SHIELD:
-			return "PLAIN SHIELD" if item == ShieldKind.PLAIN_SHIELD else "AEGIS CORE"
-		EquipSlot.ARMOR:
-			match item:
-				ArmorKind.GARB:
-					return "TRAVELER'S GARB"
-				ArmorKind.MAIL:
-					return "IRON MAIL"
-				ArmorKind.PLATE:
-					return "EMBER PLATE"
-	return ""
+	var def: Dictionary = equipment_def(slot, item)
+	return str(def.get("name", ""))
+
+
+static func _equipment_template_values(slot: int, item: int, def: Dictionary) -> Dictionary:
+	var speed_text: String = ""
+	if slot == EquipSlot.WEAPON:
+		speed_text = attack_speed_label(item)
+	var values: Dictionary = {
+		"name": str(def.get("name", "")),
+		"physical": stat_number_label(float(def.get("physical", 0.0))),
+		"magical": stat_number_label(float(def.get("magical", 0.0))),
+		"range": stat_number_label(float(def.get("range", 0.0))),
+		"speed": speed_text,
+		"protection": str(def.get("protection", "")),
+		"bonus": "",
+	}
+	if slot == EquipSlot.SHIELD:
+		values["bonus"] = stat_number_label(NO_SHIELD_ATTACK_SPEED_BONUS)
+	elif slot == EquipSlot.ARMOR:
+		values["bonus"] = stat_number_label(NO_ARMOR_ATTACK_SPEED_BONUS)
+	return values
+
+
+static func _format_template(template: String, values: Dictionary) -> String:
+	var result: String = template
+	for key in values.keys():
+		result = result.replace("{" + str(key) + "}", str(values[key]))
+	return result
 
 
 static func equipment_desc(slot: int, item: int) -> String:
+	var def: Dictionary = equipment_def(slot, item)
+	if def.is_empty():
+		return ""
+	var template: String = str(def.get("description", ""))
+	return _format_template(template, _equipment_template_values(slot, item, def))
+
+
+# Inventory detail entries: [stat label, value] rows for every equipment item.
+static func equipment_stats(slot: int, item: int) -> Array:
+	var def: Dictionary = equipment_def(slot, item)
+	if def.is_empty():
+		return []
 	match slot:
 		EquipSlot.WEAPON:
-			if item == WeaponKind.WORN_BLADE:
-				return "DMG 1  REACH 34  -  RELIABLE STEEL"
-			return "DMG 2  REACH 38  -  SHATTERS CRACKED STONE"
+			return [
+				["PHYSICAL DAMAGE", stat_number_label(float(def.get("physical", 0.0)))],
+				["MAGICAL DAMAGE", stat_number_label(float(def.get("magical", 0.0)))],
+				["RANGE", stat_number_label(float(def.get("range", 0.0)))],
+				["ATTACK SPEED", attack_speed_label(item)],
+			]
 		EquipSlot.SHIELD:
-			if item == ShieldKind.PLAIN_SHIELD:
-				return "BLOCKS FRONT ATTACKS  -  NO REFLECTION"
-			return "REFLECTS BOLTS AND SHATTERS HEX WARDS"
+			var shield_rows: Array = [["BLOCK", str(def.get("block", "NONE"))]]
+			if def.has("guard_cost_pct"):
+				shield_rows.append(["GUARD COST", "%d%%" % int(def["guard_cost_pct"])])
+			shield_rows.append(["REFLECT BOLTS", "YES" if bool(def.get("reflects_bolts", false)) else "NO"])
+			return shield_rows
 		EquipSlot.ARMOR:
-			match item:
-				ArmorKind.GARB:
-					return "MAX HEARTS: 6  -  LIGHT TRAVELER'S WEAVE"
-				ArmorKind.MAIL:
-					return "MAX HEARTS: 7  -  STURDY IRON MAIL"
-				ArmorKind.PLATE:
-					return "MAX HEARTS: 8  -  EMBER-FORGED PLATE"
-	return ""
+			var armor_rows: Array = [["PROTECTION", str(def.get("protection", "NONE"))]]
+			if def.has("protection_tier"):
+				var tier: int = clampi(int(def["protection_tier"]), 0, ARMOR_COUNT - 1)
+				armor_rows.append(["STRONG DAMAGE", stat_number_label(float(ARMOR_DAMAGE_HEARTS[DamageKind.STRONG][tier]))])
+				armor_rows.append(["BOSS DAMAGE", stat_number_label(float(ARMOR_DAMAGE_HEARTS[DamageKind.BOSS][tier]))])
+			return armor_rows
+	return []
 
 
-const MAP_ROWS := [
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................############################",
-	"..............................................................................##.......................###",
-	"..............................................................................##.......................###",
-	"..............................................................................##.......................###",
-	"....................................##........................................##.......................###",
-	"....................................##........................................##.......................###",
-	"....................................##........................................##.......................###",
-	"....................................##................#############...........##.......................###",
-	"........===.........................##..====..........#############...........##......====...====......###",
-	"....................................##................#############...........##.......................###",
-	"....................................##................#############...........##.......................###",
-	"........===.........................WW..===.............WW.....HH...................====......====.....###",
-	"....................................WW......##..........WW.....HH......................................###",
-	"....................................WW......##..........WW.....HH......................................###",
-	"######################....##############################..################################################",
-	"#################......==...........................####......................############################",
-	"#################...................................####==....................############################",
-	"#################...................................####......................############################",
-	"#################......==.................===.......####==....................############################",
-	"#################...................................####......................############################",
-	"#################...................................####.............======...############################",
-	"#################......==.................===.......####==....................############################",
-	"#################.............................##########..........###.........############################",
-	"#################...................^^^.......##########..........###..^^..###############################",
-	"##########################################################################################################",
-	"##########################################################################################################",
-]
+static func equipment_ability_name(slot: int, item: int) -> String:
+	var def: Dictionary = equipment_def(slot, item)
+	return str(def.get("ability_name", ""))
+
+
+static func equipment_ability(slot: int, item: int) -> String:
+	var def: Dictionary = equipment_def(slot, item)
+	if def.is_empty():
+		return ""
+	var template: String = str(def.get("ability", ""))
+	if template == "":
+		return ""
+	return _format_template(template, _equipment_template_values(slot, item, def))
+
+
+static func equipment_accent(slot: int, item: int) -> Color:
+	var def: Dictionary = equipment_def(slot, item)
+	if def.is_empty():
+		return Color.WHITE
+	return rgb(int(def.get("accent", 0xFFFFFF)))
+
+
+static var MAP_ROWS: Array = Levels.map_rows()
 
 static func rgb(hex: int, alpha: int = 255) -> Color:
 	return Color8((hex >> 16) & 0xFF, (hex >> 8) & 0xFF, hex & 0xFF, alpha)
@@ -362,51 +696,31 @@ static func mix_color(a: Color, b: Color, t: float) -> Color:
 	return Color(a.r + (b.r - a.r) * tt, a.g + (b.g - a.g) * tt, a.b + (b.b - a.b) * tt, 1.0)
 
 static func zone_title(z: int) -> String:
-	match z:
-		Zone.GATEHOUSE: return "THE ASHEN GATE"
-		Zone.CATACOMBS: return "THE CATACOMBS"
-		Zone.RAMPARTS: return "THE BROKEN RAMPARTS"
-		Zone.RELIQUARY: return "THE RELIQUARY"
-		Zone.APPROACH: return "THE KING'S APPROACH"
-		Zone.THRONE: return "THE THRONE OF ASH"
-	return ""
+	return str(Levels.for_zone(z).get("title", ""))
 
 static func zone_subtitle(z: int) -> String:
-	match z:
-		Zone.GATEHOUSE: return "WHERE THE LAST EMBER WAKES"
-		Zone.CATACOMBS: return "OLD FIRES STIR BENEATH THE KEEP"
-		Zone.RAMPARTS: return "A WHETTED BLADE MAY CLEAVE THE WAY"
-		Zone.RELIQUARY: return "A WARD SLEEPS AROUND THE AEGIS CORE"
-		Zone.APPROACH: return "ONLY THE HOLLOW KING REMAINS"
-		Zone.THRONE: return "THE EMBER CROWN REMEMBERS ITS LORD"
-	return ""
+	return str(Levels.for_zone(z).get("subtitle", ""))
 
+# Public zone/area helper retained for callers; current systems use Level
+# definitions and ROOM_SURFACE/ROOM_AREA directly.
 static func zone_is_underground(z: int) -> bool:
-	return z == Zone.CATACOMBS or z == Zone.RELIQUARY
+	return not bool(Levels.for_zone(z).get("surface", true))
 
 const AREA_COUNT := 3
 
 # The keep is split into three separate areas. Each area gathers one surface
-# zone with its underground counterpart and has its own camera bounds.
+# zone with its underground counterpart.
 #   Area 0: The Ashen Gate + The Catacombs
 #   Area 1: The Broken Ramparts + The Reliquary
 #   Area 2: The King's Approach + The Throne of Ash
-const AREA_CAMERA := [
-	{"min_x": 0.0, "max_x": 352.0, "min_y": 0.0, "max_y": 402.0},
-	{"min_x": 576.0, "max_x": 784.0, "min_y": 0.0, "max_y": 402.0},
-	{"min_x": 1024.0, "max_x": 1216.0, "min_y": 0.0, "max_y": 402.0},
-]
-
 static func area_for_zone(z: int) -> int:
-	match z:
-		Zone.GATEHOUSE, Zone.CATACOMBS:
-			return 0
-		Zone.RAMPARTS, Zone.RELIQUARY:
-			return 1
-		Zone.APPROACH, Zone.THRONE:
-			return 2
-	return 0
+	var def: Dictionary = Levels.for_zone(z)
+	if def.is_empty():
+		return 0
+	return int(def.get("area", 0))
 
+# Retained public helper; current gameplay tracks room/area through
+# ROOM_AREA and current_room rather than position-to-area queries.
 static func area_for_position(x: float, y: float) -> int:
 	return area_for_zone(zone_for_player(x, y))
 
@@ -417,24 +731,54 @@ enum Room { GATEHOUSE, CATACOMBS, RAMPARTS, RELIQUARY, APPROACH }
 const ROOM_AREA := [0, 0, 1, 1, 2]
 const ROOM_SURFACE := [true, false, true, false, true]
 
+static func _fallback_room_camera() -> Dictionary:
+	return {
+		"min_x": 0.0,
+		"max_x": maxf(0.0, float(MAP_PIXEL_WIDTH - WIDTH)),
+		"min_y": 0.0,
+		"max_y": maxf(0.0, float(MAP_PIXEL_HEIGHT - HEIGHT)),
+	}
+
+static func _is_valid_room_camera(camera) -> bool:
+	if not (camera is Dictionary):
+		return false
+	var cam: Dictionary = camera
+	for key in ["min_x", "max_x", "min_y", "max_y"]:
+		if not cam.has(key):
+			return false
+	return float(cam["min_x"]) <= float(cam["max_x"]) and float(cam["min_y"]) <= float(cam["max_y"])
+
+static func _build_room_cameras() -> Array:
+	var cams: Array = Levels.room_cameras()
+	while cams.size() < Room.size():
+		cams.append({})
+	for room in range(cams.size()):
+		if not _is_valid_room_camera(cams[room]):
+			push_error("Room %d is missing valid camera bounds; using fallback bounds." % room)
+			cams[room] = _fallback_room_camera()
+	return cams
+
 # Camera bounds are kept inside the room so the next room can never leak into
-# view before the player walks through its doorway.
-const ROOM_CAMERA := [
-	{"min_x": 0.0, "max_x": 128.0, "min_y": 0.0, "max_y": 322.0},      # GATEHOUSE
-	{"min_x": 0.0, "max_x": 352.0, "min_y": 300.0, "max_y": 402.0},    # CATACOMBS
-	{"min_x": 568.0, "max_x": 568.0, "min_y": 0.0, "max_y": 322.0},    # RAMPARTS (narrow room: fixed framing)
-	{"min_x": 840.0, "max_x": 840.0, "min_y": 402.0, "max_y": 402.0},  # RELIQUARY (single framed cave)
-	{"min_x": 1008.0, "max_x": 1216.0, "min_y": 0.0, "max_y": 322.0},  # APPROACH + THRONE
-]
+# view before the player walks through its doorway. Missing/invalid entries
+# are replaced with safe fallback bounds with an error above.
+static var ROOM_CAMERA: Array = _build_room_cameras()
+
+static func room_camera(room_id: int) -> Dictionary:
+	if room_id < 0 or room_id >= ROOM_CAMERA.size() or not _is_valid_room_camera(ROOM_CAMERA[room_id]):
+		push_error("Invalid room id %d for camera lookup; using fallback bounds." % room_id)
+		return _fallback_room_camera()
+	return ROOM_CAMERA[room_id]
 
 static func room_for_zone(z: int) -> int:
-	match z:
-		Zone.GATEHOUSE: return Room.GATEHOUSE
-		Zone.CATACOMBS: return Room.CATACOMBS
-		Zone.RAMPARTS: return Room.RAMPARTS
-		Zone.RELIQUARY: return Room.RELIQUARY
-		Zone.APPROACH, Zone.THRONE: return Room.APPROACH
-	return Room.GATEHOUSE
+	var def: Dictionary = Levels.for_zone(z)
+	if def.is_empty():
+		push_error("Unknown zone for room lookup: %d" % z)
+		return Room.GATEHOUSE
+	var room: int = int(def.get("room", -1))
+	if room < 0 or room >= Room.size():
+		push_error("Zone %d has invalid room %d" % [z, room])
+		return Room.GATEHOUSE
+	return room
 
 static func room_for_position(x: float, y: float) -> int:
 	return room_for_zone(zone_for_player(x, y))
@@ -442,34 +786,220 @@ static func room_for_position(x: float, y: float) -> int:
 static func room_is_surface(room: int) -> bool:
 	return room == Room.GATEHOUSE or room == Room.RAMPARTS or room == Room.APPROACH
 
+# Retained public predicate; renderer currently uses ROOM_SURFACE through the
+# surface/underground transition cover logic.
 static func room_is_underground(room: int) -> bool:
 	return room == Room.CATACOMBS or room == Room.RELIQUARY
 
+# Authoritative zone partition thresholds. Player coordinates are continuous
+# world pixels (feet position), while tile coordinates are discrete columns
+# and rows; the edge values differ slightly to preserve existing transitions
+# and tile rendering behavior.
+const ZONE_UNDERGROUND_PLAYER_Y := 486.0
+const ZONE_CATACOMBS_PLAYER_MAX_X := 54.0 * TILE
+const ZONE_GATEHOUSE_PLAYER_MAX_X := 36.0 * TILE
+const ZONE_RAMPARTS_PLAYER_MAX_X := 65.0 * TILE
+const ZONE_APPROACH_PLAYER_MAX_X := 80.0 * TILE
+const ZONE_UNDERGROUND_ROW := 31
+const ZONE_CATACOMBS_MAX_COL := 51
+const ZONE_RELIQUARY_MAX_COL := 78
+const ZONE_GATEHOUSE_MAX_COL := 36
+const ZONE_RAMPARTS_MAX_COL := 65
+const ZONE_APPROACH_MAX_COL := 78
+
 static func zone_for_player(x: float, y: float) -> int:
-	if y > 486.0:
-		return Zone.CATACOMBS if x < 54.0 * 16.0 else Zone.RELIQUARY
-	if x < 36.0 * 16.0:
+	if y > ZONE_UNDERGROUND_PLAYER_Y:
+		return Zone.CATACOMBS if x < ZONE_CATACOMBS_PLAYER_MAX_X else Zone.RELIQUARY
+	if x < ZONE_GATEHOUSE_PLAYER_MAX_X:
 		return Zone.GATEHOUSE
-	if x < 65.0 * 16.0:
+	if x < ZONE_RAMPARTS_PLAYER_MAX_X:
 		return Zone.RAMPARTS
-	if x < 80.0 * 16.0:
+	if x < ZONE_APPROACH_PLAYER_MAX_X:
 		return Zone.APPROACH
 	return Zone.THRONE
 
 static func zone_for_tile(col: int, row: int) -> int:
-	if row >= 31:
-		if col <= 51:
+	if row >= ZONE_UNDERGROUND_ROW:
+		if col <= ZONE_CATACOMBS_MAX_COL:
 			return Zone.CATACOMBS
-		if col <= 78:
+		if col <= ZONE_RELIQUARY_MAX_COL:
 			return Zone.RELIQUARY
 		return Zone.THRONE
-	if col < 36:
+	if col < ZONE_GATEHOUSE_MAX_COL:
 		return Zone.GATEHOUSE
-	if col < 65:
+	if col < ZONE_RAMPARTS_MAX_COL:
 		return Zone.RAMPARTS
-	if col < 78:
+	if col < ZONE_APPROACH_MAX_COL:
 		return Zone.APPROACH
 	return Zone.THRONE
+
+static var _levels_validated: bool = false
+static var _levels_valid: bool = false
+
+# Validates all level registry metadata and map geometry. Errors are reported
+# with push_error and cached so repeated GameState construction stays cheap.
+static func validate_levels(force: bool = false) -> bool:
+	if _levels_validated and not force:
+		return _levels_valid
+	_levels_validated = true
+	var ok: bool = true
+	if Levels.MAP_WIDTH != MAP_WIDTH or Levels.MAP_HEIGHT != MAP_HEIGHT:
+		push_error("Level validation: registry map size %dx%d does not match Data map size %dx%d" % [Levels.MAP_WIDTH, Levels.MAP_HEIGHT, MAP_WIDTH, MAP_HEIGHT])
+		ok = false
+	var defs: Array = Levels.all()
+	if defs.is_empty():
+		push_error("Level validation: no level definitions registered")
+		_levels_valid = false
+		return false
+	var seen_zones: Dictionary = {}
+	var entered_rooms: Dictionary = {}
+	var checkpoint_count: int = 0
+	for def in defs:
+		var level_id: String = str(def.get("id", "<unknown>"))
+		var zone: int = -1
+		if not def.has("zone"):
+			push_error("Level validation: %s is missing zone" % level_id)
+			ok = false
+		else:
+			zone = int(def["zone"])
+			if zone < 0 or zone >= Zone.size():
+				push_error("Level validation: %s zone %d is not a Data.Zone entry" % [level_id, zone])
+				ok = false
+			elif seen_zones.has(zone):
+				push_error("Level validation: %s zone %d duplicates %s" % [level_id, zone, str(seen_zones[zone])])
+				ok = false
+			else:
+				seen_zones[zone] = level_id
+		var room: int = -1
+		if not def.has("room"):
+			push_error("Level validation: %s is missing room" % level_id)
+			ok = false
+		else:
+			room = int(def["room"])
+			if room < 0 or room >= Room.size():
+				push_error("Level validation: %s room %d is not a Data.Room entry" % [level_id, room])
+				ok = false
+				room = -1
+			else:
+				entered_rooms[room] = true
+		if not def.has("area"):
+			push_error("Level validation: %s is missing area" % level_id)
+			ok = false
+		else:
+			var area: int = int(def["area"])
+			if area < 0 or area >= AREA_COUNT:
+				push_error("Level validation: %s area %d is outside 0..%d" % [level_id, area, AREA_COUNT - 1])
+				ok = false
+			elif room >= 0 and area != int(ROOM_AREA[room]):
+				push_error("Level validation: %s room %d area %d does not match ROOM_AREA[%d] = %d" % [level_id, room, area, room, int(ROOM_AREA[room])])
+				ok = false
+		if def.has("surface") and room >= 0 and bool(def["surface"]) != bool(ROOM_SURFACE[room]):
+			push_error("Level validation: %s surface %s does not match ROOM_SURFACE[%d]" % [level_id, str(def["surface"]), room])
+			ok = false
+		if not def.has("map_rect") or not (def["map_rect"] is Dictionary):
+			push_error("Level validation: %s is missing a valid map_rect dictionary" % level_id)
+			ok = false
+		else:
+			var rect: Dictionary = def["map_rect"]
+			var rect_keys_ok: bool = true
+			for key in ["col", "row", "cols", "rows"]:
+				if not rect.has(key):
+					push_error("Level validation: %s map_rect is missing '%s'" % [level_id, key])
+					ok = false
+					rect_keys_ok = false
+			if rect_keys_ok:
+				var col0: int = int(rect["col"])
+				var row0: int = int(rect["row"])
+				var cols: int = int(rect["cols"])
+				var rows_count: int = int(rect["rows"])
+				if cols <= 0 or rows_count <= 0:
+					push_error("Level validation: %s map_rect has non-positive size %dx%d" % [level_id, cols, rows_count])
+					ok = false
+				if col0 < 0 or row0 < 0 or col0 + cols > MAP_WIDTH or row0 + rows_count > MAP_HEIGHT:
+					push_error("Level validation: %s map_rect (%d,%d %dx%d) does not fit within %dx%d" % [level_id, col0, row0, cols, rows_count, MAP_WIDTH, MAP_HEIGHT])
+					ok = false
+				var map_path: String = str(def.get("map_path", ""))
+				var lines: Array = []
+				if map_path != "":
+					lines = Levels.read_map_lines(map_path)
+				if lines.is_empty():
+					push_error("Level validation: %s map file is missing or empty: %s" % [level_id, map_path])
+					ok = false
+				else:
+					if lines.size() != rows_count:
+						push_error("Level validation: %s map file %s has %d rows, map_rect expects %d" % [level_id, map_path, lines.size(), rows_count])
+						ok = false
+					for i in range(lines.size()):
+						var src: String = str(lines[i])
+						if cols > 0 and src.length() != cols:
+							push_error("Level validation: %s map file %s row %d has %d columns, map_rect expects %d" % [level_id, map_path, i, src.length(), cols])
+							ok = false
+		if def.has("tile_bounds"):
+			var tb: Dictionary = def["tile_bounds"]
+			var tb_keys_ok: bool = true
+			for key in ["min_col", "max_col", "min_row", "max_row"]:
+				if not tb.has(key):
+					push_error("Level validation: %s tile_bounds is missing '%s'" % [level_id, key])
+					ok = false
+					tb_keys_ok = false
+			if tb_keys_ok:
+				if int(tb["min_col"]) > int(tb["max_col"]) or int(tb["min_row"]) > int(tb["max_row"]):
+					push_error("Level validation: %s tile_bounds has min > max" % level_id)
+					ok = false
+				if int(tb["min_col"]) < 0 or int(tb["min_row"]) < 0 or int(tb["max_col"]) >= MAP_WIDTH or int(tb["max_row"]) >= MAP_HEIGHT:
+					push_error("Level validation: %s tile_bounds lies outside %dx%d" % [level_id, MAP_WIDTH, MAP_HEIGHT])
+					ok = false
+		if def.has("checkpoint"):
+			checkpoint_count += 1
+			if not (def["checkpoint"] is Dictionary):
+				push_error("Level validation: %s checkpoint must be a dictionary" % level_id)
+				ok = false
+			else:
+				var cp: Dictionary = def["checkpoint"]
+				var cp_keys_ok: bool = true
+				for key in ["shrine_x", "floor_y", "respawn_x", "name"]:
+					if not cp.has(key):
+						push_error("Level validation: %s checkpoint is missing '%s'" % [level_id, key])
+						ok = false
+						cp_keys_ok = false
+				if cp_keys_ok:
+					var shrine_x: float = float(cp["shrine_x"])
+					var floor_y: float = float(cp["floor_y"])
+					var respawn_x: float = float(cp["respawn_x"])
+					if not def.has("tile_bounds"):
+						push_error("Level validation: %s has a checkpoint but no tile_bounds" % level_id)
+						ok = false
+					else:
+						var bounds: Dictionary = def["tile_bounds"]
+						if bounds.has("min_col") and bounds.has("max_col") and bounds.has("min_row") and bounds.has("max_row"):
+							var world_min_x: float = float(int(bounds["min_col"])) * float(TILE)
+							var world_max_x: float = float(int(bounds["max_col"]) + 1) * float(TILE)
+							var world_min_y: float = float(int(bounds["min_row"])) * float(TILE)
+							var world_max_y: float = float(int(bounds["max_row"]) + 1) * float(TILE)
+							for point in [[shrine_x, floor_y], [respawn_x, floor_y]]:
+								var px: float = float(point[0])
+								var py: float = float(point[1])
+								if px < world_min_x or px > world_max_x or py < world_min_y or py > world_max_y:
+									push_error("Level validation: %s checkpoint point (%.1f, %.1f) is outside room %d tile bounds" % [level_id, px, py, room])
+									ok = false
+					if room >= 0:
+						if room_for_position(shrine_x, floor_y - 1.0) != room:
+							push_error("Level validation: %s checkpoint shrine is not in its declared room %d" % [level_id, room])
+							ok = false
+						if room_for_position(respawn_x, floor_y - 1.0) != room:
+							push_error("Level validation: %s checkpoint respawn is not in its declared room %d" % [level_id, room])
+							ok = false
+	if checkpoint_count == 0:
+		push_error("Level validation: no checkpoints defined")
+		ok = false
+	var raw_cameras: Array = Levels.room_cameras()
+	for room_key in entered_rooms.keys():
+		var room_id: int = int(room_key)
+		if room_id < 0 or room_id >= raw_cameras.size() or not _is_valid_room_camera(raw_cameras[room_id]):
+			push_error("Level validation: entered room %d has missing or invalid ROOM_CAMERA bounds" % room_id)
+			ok = false
+	_levels_valid = ok
+	return ok
 
 static var _themes: Dictionary = {}
 
@@ -484,25 +1014,36 @@ static func _theme(tile: Array, platform: Array, fo: int, fc: int, glow: int) ->
 
 static func zone_theme(zone: int) -> Dictionary:
 	if _themes.is_empty():
-		_themes[Zone.GATEHOUSE] = _theme(
-			[rgb(0x3B3552), rgb(0x342F4A), rgb(0x625B80), rgb(0x8B82A6), rgb(0x262238), rgb(0x2C2840)],
-			[rgb(0x9A6A45), rgb(0xD3A16A), rgb(0x5A3A2B), rgb(0xE8BC72)], 0xFF8A3C, 0xFFE39A, 0xFF9B4A)
-		_themes[Zone.CATACOMBS] = _theme(
-			[rgb(0x2B2B46), rgb(0x252540), rgb(0x4B4B6C), rgb(0x6E6E91), rgb(0x18182A), rgb(0x202036)],
-			[rgb(0x7D6350), rgb(0xBC9C76), rgb(0x46352D), rgb(0x6EC6B8)], 0xFF9B3D, 0xFFE7A6, 0xF2A24A)
-		_themes[Zone.RAMPARTS] = _theme(
-			[rgb(0x4B3A49), rgb(0x433342), rgb(0x765F6D), rgb(0x9D8188), rgb(0x2C202D), rgb(0x382A37)],
-			[rgb(0x8E6346), rgb(0xC99A64), rgb(0x523528), rgb(0xE8AE5E)], 0xFF8438, 0xFFE08A, 0xFF9A4D)
-		_themes[Zone.RELIQUARY] = _theme(
-			[rgb(0x27414C), rgb(0x213842), rgb(0x456976), rgb(0x6B96A0), rgb(0x14252F), rgb(0x1B303A)],
-			[rgb(0x4A7B83), rgb(0x8BC8C5), rgb(0x27444D), rgb(0xA7F4E6)], 0x63E3DA, 0xE4FFFA, 0x6DEBE0)
-		_themes[Zone.APPROACH] = _theme(
-			[rgb(0x3E2D44), rgb(0x37283D), rgb(0x6A4E6E), rgb(0x927098), rgb(0x241729), rgb(0x2F2135)],
-			[rgb(0x7D5450), rgb(0xC18D7A), rgb(0x472E32), rgb(0xF0A05A)], 0xFF7E3A, 0xFFE08A, 0xFF8E4D)
-		_themes[Zone.THRONE] = _theme(
-			[rgb(0x30233A), rgb(0x291E33), rgb(0x553D61), rgb(0x7D5B85), rgb(0x190F21), rgb(0x22172B)],
-			[rgb(0x4E3E65), rgb(0x8B72A6), rgb(0x2A2038), rgb(0xF08A4B)], 0xFF6B35, 0xFFE08A, 0xF0763A)
-	return _themes.get(zone, _themes[Zone.GATEHOUSE])
+		for def in Levels.all():
+			var src: Dictionary = def["theme"]
+			var tile_cols: Array = []
+			for c in src["tile"]:
+				tile_cols.append(rgb(int(c)))
+			var plat_cols: Array = []
+			for c in src["platform"]:
+				plat_cols.append(rgb(int(c)))
+			_themes[int(def["zone"])] = _theme(
+				tile_cols,
+				plat_cols,
+				int(src["flame_outer"]),
+				int(src["flame_core"]),
+				int(src["glow"]))
+	return _themes.get(zone, _themes.get(Zone.GATEHOUSE, {}))
+
+
+static func level_defs() -> Array:
+	return Levels.all()
+
+
+static func background_path(zone: int, variant: String = "default") -> String:
+	var def: Dictionary = Levels.for_zone(zone)
+	var backgrounds: Dictionary = def.get("backgrounds", {})
+	return str(backgrounds.get(variant, backgrounds.get("default", "")))
+
+
+static func room_tile_bounds(room: int) -> Dictionary:
+	return Levels.room_tile_bounds(room)
+
 
 static func hash2(a: int, b: int) -> int:
 	var n: int = ((a * 374761393) + (b * 668265263)) & 0xFFFFFFFF

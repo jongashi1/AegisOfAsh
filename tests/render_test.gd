@@ -6,6 +6,7 @@ extends Node2D
 const Data = preload("res://scripts/data.gd")
 const GS = preload("res://scripts/game_state.gd")
 const Renderer = preload("res://scripts/renderer.gd")
+const TestHelpers = preload("res://tests/test_helpers.gd")
 
 var state
 var shot_dir: String = ""
@@ -27,33 +28,8 @@ func _draw() -> void:
 	Renderer.draw_frame(self, state)
 
 
-func _new_input(held: Array = [], press: Array = []) -> GS.InputState:
-	var inp: GS.InputState = GS.InputState.new()
-	inp.left = held.has("left")
-	inp.right = held.has("right")
-	inp.down = held.has("down")
-	inp.up = held.has("up")
-	inp.jump_held = held.has("jump")
-	inp.attack_held = held.has("attack")
-	inp.block_held = held.has("block")
-	inp.dodge_held = held.has("dodge")
-	inp.jump_pressed = press.has("jump")
-	inp.attack_pressed = press.has("attack")
-	inp.block_pressed = press.has("block")
-	inp.dodge_pressed = press.has("dodge")
-	inp.interact_pressed = press.has("interact") or press.has("enter")
-	inp.pause_pressed = press.has("escape")
-	inp.confirm_pressed = press.has("enter") or press.has("jump")
-	inp.restart_pressed = press.has("restart")
-	inp.inventory_pressed = press.has("inventory")
-	return inp
-
-
 func _sim(g, frames: int, held: Array = [], press: Array = []) -> void:
-	for f in range(frames):
-		if g.screen == Data.ScreenState.ENDING or g.screen == Data.ScreenState.TITLE:
-			break
-		g.step(_new_input(held, press if f == 0 else []), 1.0 / 60.0)
+	TestHelpers.sim_game(g, frames, held, press)
 
 
 func _place(g, x: float, y: float, facing: int = 1) -> void:
@@ -81,16 +57,7 @@ func _place(g, x: float, y: float, facing: int = 1) -> void:
 
 
 func _fresh(enemies: bool = true):
-	var g = GS.new()
-	g.auto_transitions = false
-	g.start_new_run()
-	if not enemies:
-		g.enemies.clear()
-	g.last_zone = Data.zone_for_player(g.player.pos.x, g.player.pos.y)
-	g.zone_banner_timer = 0.0
-	g.big_banner_timer = 0.0
-	g.toast_timer = 0.0
-	return g
+	return TestHelpers.fresh_run(enemies)
 
 
 func show_scene(name: String) -> void:
@@ -117,8 +84,9 @@ func run_scenarios() -> void:
 	state.menu_page = Data.MenuPage.MORE
 	await show_scene("menu_more")
 	state = GS.new()
-	state.menu_page = Data.MenuPage.LEVELS
-	await show_scene("menu_levels")
+	state.menu_page = Data.MenuPage.AREAS
+	state.menu_area_expanded = 0
+	await show_scene("menu_areas")
 	state = GS.new()
 	state.start_new_run()
 	state.show_touch_controls = true
@@ -189,15 +157,15 @@ func run_scenarios() -> void:
 	g = _fresh()
 	g.player.sword_upgraded = true
 	g.items[0].collected = true
-	_place(g, 70.0 * 16.0, 640.0, 1)
+	_place(g, 59.0 * 16.0, 640.0, 1)
 	g.bg_zone = Data.Zone.RELIQUARY
 	g.last_zone = Data.Zone.RELIQUARY
-	g.camera = Vector2(880, 402)
+	g.camera = Vector2(840, 402)
 	_sim(g, 4)
 	g.zone_banner_timer = 0.0
 	g.big_banner_timer = 0.0
-	_place(g, 70.0 * 16.0, 640.0, 1)
-	g.camera = Vector2(880, 402)
+	_place(g, 59.0 * 16.0, 640.0, 1)
+	g.camera = Vector2(840, 402)
 	state = g
 	await show_scene("reliquary")
 
@@ -309,27 +277,99 @@ func run_scenarios() -> void:
 	state = g
 	await show_scene("pause")
 
-	# 13b. Inventory
+	# 13a. Pause Options (same screen as main-menu Options)
+	g.pause_selection = Data.PauseButton.OPTIONS
+	g.step(GS.InputState.new(), 1.0 / 60.0)
+	var pause_confirm: GS.InputState = GS.InputState.new()
+	pause_confirm.confirm_pressed = true
+	g.step(pause_confirm, 1.0 / 60.0)
+	state = g
+	await show_scene("pause_options")
+
+	# 13b. Tab equipment menu and Stats screen
 	g = _fresh()
 	g.player.sword_upgraded = true
 	g.player.shield_upgraded = true
 	g.player.emberbrand_owned = true
 	g.player.aegis_owned = true
+	g.player.mail_owned = true
+	g.player.plate_owned = true
 	g.player.armor = Data.ArmorKind.PLATE
-	g.player.max_hp = Data.ARMOR_MAX_HP[Data.ArmorKind.PLATE]
+	g.player.hp = g.player.max_hp
+	_place(g, 200, 480)
+	g.screen = Data.ScreenState.INVENTORY
+	g.inventory_page = Data.InventoryPage.CHOICE
+	g.inventory_menu_selection = 0
+	state = g
+	await show_scene("equipment_menu")
+
+	g.inventory_page = Data.InventoryPage.STATS
+	g.inventory_menu_selection = 1
+	state = g
+	await show_scene("stats")
+
+	# 13c. Inventory
+	g = _fresh()
+	g.player.sword_upgraded = true
+	g.player.shield_upgraded = true
+	g.player.emberbrand_owned = true
+	g.player.aegis_owned = true
+	g.player.mail_owned = true
+	g.player.plate_owned = true
+	g.player.armor = Data.ArmorKind.PLATE
 	g.player.hp = g.player.max_hp
 	_place(g, 31.0 * 16.0, 640.0)
 	g.screen = Data.ScreenState.INVENTORY
+	g.inventory_page = Data.InventoryPage.INVENTORY
 	g.inventory_slot = Data.EquipSlot.ARMOR
+	g.inventory_item = Data.ArmorKind.PLATE
 	state = g
 	await show_scene("inventory")
 
 	g = _fresh()
 	_place(g, 200, 480)
 	g.screen = Data.ScreenState.INVENTORY
+	g.inventory_page = Data.InventoryPage.INVENTORY
 	g.inventory_slot = Data.EquipSlot.WEAPON
+	g.inventory_item = Data.WeaponKind.WORN_BLADE
 	state = g
 	await show_scene("inventory_worn_blade")
+
+	g = _fresh()
+	g.player.sword_upgraded = true
+	g.player.emberbrand_owned = true
+	g.player.mail_owned = true
+	g.player.plate_owned = true
+	g.player.armor = Data.ArmorKind.MAIL
+	g.player.hp = g.player.max_hp
+	_place(g, 200, 480)
+	g.screen = Data.ScreenState.INVENTORY
+	g.inventory_page = Data.InventoryPage.INVENTORY
+	g.inventory_slot = Data.EquipSlot.WEAPON
+	g.inventory_item = Data.WeaponKind.WORN_BLADE
+	state = g
+	await show_scene("inventory_emberbrand")
+
+	g = _fresh()
+	g.player.shield_upgraded = true
+	g.player.aegis_owned = true
+	_place(g, 200, 480)
+	g.screen = Data.ScreenState.INVENTORY
+	g.inventory_page = Data.InventoryPage.INVENTORY
+	g.inventory_slot = Data.EquipSlot.SHIELD
+	g.inventory_item = Data.ShieldKind.AEGIS_CORE
+	state = g
+	await show_scene("inventory_shield")
+
+	g = _fresh()
+	g.player.fist_equipped = true
+	_place(g, 200, 480)
+	g.screen = Data.ScreenState.INVENTORY
+	g.inventory_page = Data.InventoryPage.INVENTORY
+	g.inventory_slot = Data.EquipSlot.WEAPON
+	g.inventory_item = Data.WeaponKind.FIST
+	state = g
+	await show_scene("inventory_fist")
 
 	# 14. Ending
 	g = _fresh()
@@ -367,11 +407,23 @@ func run_scenarios() -> void:
 	_place(g, 200, 480, 1)
 	g.zone_banner_timer = 0.0
 	g.big_banner_timer = 0.0
-	g.step(_new_input([], ["attack"]), 1.0 / 60.0)
+	g.step(TestHelpers.mk_input([], ["attack"]), 1.0 / 60.0)
 	for i in range(7):
 		g.step(GS.InputState.new(), 1.0 / 60.0)
 	state = g
 	await show_scene("player_attack")
+
+	g = _fresh()
+	g.player.fist_equipped = true
+	g.player.shield_upgraded = true
+	_place(g, 200, 480, 1)
+	g.zone_banner_timer = 0.0
+	g.big_banner_timer = 0.0
+	g.step(TestHelpers.mk_input([], ["attack"]), 1.0 / 60.0)
+	for i in range(7):
+		g.step(GS.InputState.new(), 1.0 / 60.0)
+	state = g
+	await show_scene("player_fist_attack")
 
 	# 16. Catacombs motes / platforms / bat
 	g = _fresh()

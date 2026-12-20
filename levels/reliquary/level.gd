@@ -2,6 +2,8 @@ extends RefCounted
 # Level definition for The Reliquary.
 # Numeric IDs match Data.Zone, Data.Room and the macro-area index.
 
+const TILE_PX := 16.0
+
 const DATA := {
 	"id": "reliquary",
 	"zone": 3,
@@ -18,7 +20,6 @@ const DATA := {
 	},
 	"tile_bounds": {"min_col": 52, "max_col": 105, "min_row": 30, "max_row": 41},
 	"room_camera": {"min_x": 840.0, "max_x": 840.0, "min_y": 402.0, "max_y": 402.0},
-	"area_camera": {"min_x": 576.0, "max_x": 784.0, "min_y": 0.0, "max_y": 402.0},
 	"theme": {
 		"tile": [0x27414C, 0x213842, 0x456976, 0x6B96A0, 0x14252F, 0x1B303A],
 		"platform": [0x4A7B83, 0x8BC8C5, 0x27444D, 0xA7F4E6],
@@ -42,6 +43,6 @@ const DATA := {
 	],
 	"surface_torches": [],
 	"wall_torches": [
-		[60.4 * 16.0, 532.0], [68.2 * 16.0, 528.0], [70.3 * 16.0, 516.0],
+		[60.4 * TILE_PX, 532.0], [68.2 * TILE_PX, 528.0], [70.3 * TILE_PX, 516.0],
 	],
 }

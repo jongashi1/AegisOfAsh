@@ -83,30 +83,54 @@ static func height(scale: int = 1) -> int:
 	return 7 * scale
 
 
+static var _upper_cache: Dictionary = {}
+static var _glyph_pixel_cache: Dictionary = {}
+
+
 static func _glyph(ch: String) -> Array:
 	return GLYPHS.get(ch, GLYPHS[" "])
+
+
+static func _upper(text: String) -> String:
+	if _upper_cache.has(text):
+		return _upper_cache[text]
+	var up: String = text.to_upper()
+	_upper_cache[text] = up
+	return up
+
+
+static func _glyph_pixels(ch: String) -> Array:
+	if _glyph_pixel_cache.has(ch):
+		return _glyph_pixel_cache[ch]
+	var bits: Array = _glyph(ch)
+	var pixels: Array = []
+	for ri in range(7):
+		var row_bits: int = bits[ri]
+		if row_bits == 0:
+			continue
+		for ci2 in range(5):
+			if (row_bits & (1 << (4 - ci2))) != 0:
+				pixels.append(Vector2i(ci2, ri))
+	_glyph_pixel_cache[ch] = pixels
+	return pixels
 
 
 static func draw_raw(ci: CanvasItem, text: String, x: int, y: int, color: Color, scale: int) -> void:
 	var cursor: int = x
 	for i in range(text.length()):
 		var ch: String = text[i]
-		var bits: Array = _glyph(ch)
-		for ri in range(7):
-			var row_bits: int = bits[ri]
-			if row_bits == 0:
-				continue
-			for ci2 in range(5):
-				if (row_bits & (1 << (4 - ci2))) != 0:
-					if scale == 1:
-						ci.draw_rect(Rect2(cursor + ci2, y + ri, 1, 1), color)
-					else:
-						ci.draw_rect(Rect2(cursor + ci2 * scale, y + ri * scale, scale, scale), color)
+		var pixels: Array = _glyph_pixels(ch)
+		if scale == 1:
+			for p in pixels:
+				ci.draw_rect(Rect2(cursor + p.x, y + p.y, 1, 1), color)
+		else:
+			for p in pixels:
+				ci.draw_rect(Rect2(cursor + p.x * scale, y + p.y * scale, scale, scale), color)
 		cursor += 6 * scale
 
 
 static func draw(ci: CanvasItem, text: String, x: int, y: int, color: Color, scale: int = 1, align: int = 0, shadow = null, shadow_offset = null) -> void:
-	var up: String = text.to_upper()
+	var up: String = _upper(text)
 	var w: int = width(up, scale)
 	var start_x: int = x
 	if align == ALIGN_CENTER:
@@ -120,7 +144,7 @@ static func draw(ci: CanvasItem, text: String, x: int, y: int, color: Color, sca
 
 
 static func draw_outlined(ci: CanvasItem, text: String, x: int, y: int, color: Color, outline: Color, shadow, scale: int = 5, align: int = 0, dither_highlight = null) -> void:
-	var up: String = text.to_upper()
+	var up: String = _upper(text)
 	var w: int = width(up, scale)
 	var start_x: int = x
 	if align == ALIGN_CENTER:
@@ -151,6 +175,7 @@ static func draw_outlined(ci: CanvasItem, text: String, x: int, y: int, color: C
 			cursor += 6 * scale
 
 
+# Unused by current screens; retained as a public multi-line drawing helper.
 static func draw_wrapped(ci: CanvasItem, lines: Array, x: int, y: int, line_height: int, color: Color, scale: int = 1, align: int = 0, shadow = null) -> void:
 	for i in range(lines.size()):
 		draw(ci, str(lines[i]), x, y + i * line_height, color, scale, align, shadow)

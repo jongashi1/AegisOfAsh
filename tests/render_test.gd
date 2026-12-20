@@ -6,6 +6,7 @@ extends Node2D
 const Data = preload("res://scripts/data.gd")
 const GS = preload("res://scripts/game_state.gd")
 const Renderer = preload("res://scripts/renderer.gd")
+const TestHelpers = preload("res://tests/test_helpers.gd")
 
 var state
 var shot_dir: String = ""
@@ -27,33 +28,8 @@ func _draw() -> void:
 	Renderer.draw_frame(self, state)
 
 
-func _new_input(held: Array = [], press: Array = []) -> GS.InputState:
-	var inp: GS.InputState = GS.InputState.new()
-	inp.left = held.has("left")
-	inp.right = held.has("right")
-	inp.down = held.has("down")
-	inp.up = held.has("up")
-	inp.jump_held = held.has("jump")
-	inp.attack_held = held.has("attack")
-	inp.block_held = held.has("block")
-	inp.dodge_held = held.has("dodge")
-	inp.jump_pressed = press.has("jump")
-	inp.attack_pressed = press.has("attack")
-	inp.block_pressed = press.has("block")
-	inp.dodge_pressed = press.has("dodge")
-	inp.interact_pressed = press.has("interact") or press.has("enter")
-	inp.pause_pressed = press.has("escape")
-	inp.confirm_pressed = press.has("enter") or press.has("jump")
-	inp.restart_pressed = press.has("restart")
-	inp.inventory_pressed = press.has("inventory")
-	return inp
-
-
 func _sim(g, frames: int, held: Array = [], press: Array = []) -> void:
-	for f in range(frames):
-		if g.screen == Data.ScreenState.ENDING or g.screen == Data.ScreenState.TITLE:
-			break
-		g.step(_new_input(held, press if f == 0 else []), 1.0 / 60.0)
+	TestHelpers.sim_game(g, frames, held, press)
 
 
 func _place(g, x: float, y: float, facing: int = 1) -> void:
@@ -81,16 +57,7 @@ func _place(g, x: float, y: float, facing: int = 1) -> void:
 
 
 func _fresh(enemies: bool = true):
-	var g = GS.new()
-	g.auto_transitions = false
-	g.start_new_run()
-	if not enemies:
-		g.enemies.clear()
-	g.last_zone = Data.zone_for_player(g.player.pos.x, g.player.pos.y)
-	g.zone_banner_timer = 0.0
-	g.big_banner_timer = 0.0
-	g.toast_timer = 0.0
-	return g
+	return TestHelpers.fresh_run(enemies)
 
 
 func show_scene(name: String) -> void:
@@ -440,7 +407,7 @@ func run_scenarios() -> void:
 	_place(g, 200, 480, 1)
 	g.zone_banner_timer = 0.0
 	g.big_banner_timer = 0.0
-	g.step(_new_input([], ["attack"]), 1.0 / 60.0)
+	g.step(TestHelpers.mk_input([], ["attack"]), 1.0 / 60.0)
 	for i in range(7):
 		g.step(GS.InputState.new(), 1.0 / 60.0)
 	state = g
@@ -452,7 +419,7 @@ func run_scenarios() -> void:
 	_place(g, 200, 480, 1)
 	g.zone_banner_timer = 0.0
 	g.big_banner_timer = 0.0
-	g.step(_new_input([], ["attack"]), 1.0 / 60.0)
+	g.step(TestHelpers.mk_input([], ["attack"]), 1.0 / 60.0)
 	for i in range(7):
 		g.step(GS.InputState.new(), 1.0 / 60.0)
 	state = g

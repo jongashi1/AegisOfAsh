@@ -2,6 +2,8 @@ extends RefCounted
 # Level definition for The King's Approach.
 # Numeric IDs match Data.Zone, Data.Room and the macro-area index.
 
+const TILE_PX := 16.0
+
 const DATA := {
 	"id": "approach",
 	"zone": 4,
@@ -18,7 +20,6 @@ const DATA := {
 	},
 	"tile_bounds": {"min_col": 63, "max_col": 105, "min_row": 0, "max_row": 30},
 	"room_camera": {"min_x": 1008.0, "max_x": 1216.0, "min_y": 0.0, "max_y": 322.0},
-	"area_camera": {"min_x": 1024.0, "max_x": 1216.0, "min_y": 0.0, "max_y": 402.0},
 	"theme": {
 		"tile": [0x3E2D44, 0x37283D, 0x6A4E6E, 0x927098, 0x241729, 0x2F2135],
 		"platform": [0x7D5450, 0xC18D7A, 0x472E32, 0xF0A05A],
@@ -37,6 +38,6 @@ const DATA := {
 		{"kind": "SENTINEL", "x": 1224.0, "y": 480.0, "min_x": 1224.0, "max_x": 1224.0, "facing": -1},
 	],
 	"items": [],
-	"surface_torches": [[65.3 * 16.0, 480.0], [72.4 * 16.0, 480.0]],
+	"surface_torches": [[65.3 * TILE_PX, 480.0], [72.4 * TILE_PX, 480.0]],
 	"wall_torches": [],
 }

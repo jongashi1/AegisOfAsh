@@ -2,8 +2,7 @@ extends RefCounted
 # Shared pixel drawing helpers: primitives, glows, flames, torches, icons and relics.
 
 const Data = preload("res://scripts/data.gd")
-const PixelFont = preload("res://scripts/pixel_font.gd")
-const PixelCanvas = preload("res://scripts/pixel_canvas.gd")
+const Assets = preload("res://scripts/assets.gd")
 
 
 static func rect(ci: CanvasItem, x: int, y: int, w: int, h: int, c: Color) -> void:
@@ -379,34 +378,20 @@ static func draw_mote(ci: CanvasItem, screen_x: int, screen_y: int, time: float,
 	px(ci, screen_x + ox, y + oy, Data.rgb(0xFFF6D0))
 
 
-static var _ember_plate_tex: Texture2D = null
-static var _iron_mail_tex: Texture2D = null
-static var _aegis_core_tex: Texture2D = null
-static var _emberbrand_tex: Texture2D = null
-
-
 static func ember_plate_texture() -> Texture2D:
-	if _ember_plate_tex == null:
-		_ember_plate_tex = load("res://assets/icons/ember_plate.png")
-	return _ember_plate_tex
+	return Assets.ember_plate_texture()
 
 
 static func iron_mail_texture() -> Texture2D:
-	if _iron_mail_tex == null:
-		_iron_mail_tex = load("res://assets/icons/iron_mail.png")
-	return _iron_mail_tex
+	return Assets.iron_mail_texture()
 
 
 static func aegis_core_texture() -> Texture2D:
-	if _aegis_core_tex == null:
-		_aegis_core_tex = load("res://assets/icons/aegis_core.png")
-	return _aegis_core_tex
+	return Assets.aegis_core_texture()
 
 
 static func emberbrand_texture() -> Texture2D:
-	if _emberbrand_tex == null:
-		_emberbrand_tex = load("res://assets/icons/emberbrand.png")
-	return _emberbrand_tex
+	return Assets.emberbrand_texture()
 
 
 static func draw_world_item(ci: CanvasItem, kind: int, screen_x: int, screen_y: int, time: float) -> void:

@@ -15,6 +15,7 @@ const Throne = preload("res://levels/throne/level.gd")
 
 static var _defs: Array = []
 static var _map_rows: Array = []
+static var _room_tile_bounds_cache: Dictionary = {}
 
 
 static func all() -> Array:
@@ -32,9 +33,21 @@ static func all() -> Array:
 
 static func for_zone(zone: int) -> Dictionary:
 	for def in all():
-		if int(def["zone"]) == zone:
+		if def.has("zone") and int(def["zone"]) == zone:
 			return def
 	return {}
+
+
+static func read_map_lines(path: String) -> Array:
+	var text: String = FileAccess.get_file_as_string(path)
+	if text == "":
+		return []
+	var lines: Array = []
+	for raw_line in text.split("\n"):
+		var line: String = str(raw_line).strip_edges()
+		if line != "":
+			lines.append(line)
+	return lines
 
 
 static func map_rows() -> Array:
@@ -50,15 +63,10 @@ static func map_rows() -> Array:
 		var cols: int = int(rect["cols"])
 		var rows_count: int = int(rect["rows"])
 		var path: String = str(def["map_path"])
-		var text: String = FileAccess.get_file_as_string(path)
-		if text == "":
+		var lines: Array = read_map_lines(path)
+		if lines.is_empty():
 			push_error("Level map is missing or empty: %s" % path)
 			continue
-		var lines: Array = []
-		for raw_line in text.split("\n"):
-			var line: String = str(raw_line).strip_edges()
-			if line != "":
-				lines.append(line)
 		if lines.size() != rows_count:
 			push_error("Level map %s has %d rows, expected %d" % [path, lines.size(), rows_count])
 			continue
@@ -95,27 +103,27 @@ static func room_cameras() -> Array:
 	for def in all():
 		if not def.has("room_camera"):
 			continue
-		var room: int = int(def["room"])
+		var room: int = int(def.get("room", -1))
+		if room < 0:
+			push_error("Level %s has room_camera but invalid room %d" % [str(def.get("id", "<unknown>")), room])
+			continue
 		while cams.size() <= room:
 			cams.append({})
+		if not cams[room].is_empty():
+			if str(cams[room]) != str(def["room_camera"]):
+				push_error("Level %s defines conflicting room_camera for shared room %d" % [str(def.get("id", "<unknown>")), room])
+			continue
 		cams[room] = def["room_camera"]
 	return cams
 
 
-static func area_cameras() -> Array:
-	var cams: Array = []
-	for def in all():
-		if not def.has("area_camera"):
-			continue
-		var area: int = int(def["area"])
-		while cams.size() <= area:
-			cams.append({})
-		cams[area] = def["area_camera"]
-	return cams
-
-
 static func room_tile_bounds(room: int) -> Dictionary:
+	if _room_tile_bounds_cache.has(room):
+		return _room_tile_bounds_cache[room]
 	for def in all():
 		if int(def["room"]) == room and def.has("tile_bounds"):
+			_room_tile_bounds_cache[room] = def["tile_bounds"]
 			return def["tile_bounds"]
-	return {"min_col": 0, "max_col": MAP_WIDTH - 1, "min_row": 0, "max_row": MAP_HEIGHT - 1}
+	var fallback: Dictionary = {"min_col": 0, "max_col": MAP_WIDTH - 1, "min_row": 0, "max_row": MAP_HEIGHT - 1}
+	_room_tile_bounds_cache[room] = fallback
+	return fallback

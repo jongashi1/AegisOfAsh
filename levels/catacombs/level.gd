@@ -2,6 +2,8 @@ extends RefCounted
 # Level definition for The Catacombs.
 # Numeric IDs match Data.Zone, Data.Room and the macro-area index.
 
+const TILE_PX := 16.0
+
 const DATA := {
 	"id": "catacombs",
 	"zone": 1,
@@ -18,7 +20,6 @@ const DATA := {
 	},
 	"tile_bounds": {"min_col": 0, "max_col": 51, "min_row": 30, "max_row": 41},
 	"room_camera": {"min_x": 0.0, "max_x": 352.0, "min_y": 300.0, "max_y": 402.0},
-	"area_camera": {"min_x": 0.0, "max_x": 352.0, "min_y": 0.0, "max_y": 402.0},
 	"theme": {
 		"tile": [0x2B2B46, 0x252540, 0x4B4B6C, 0x6E6E91, 0x18182A, 0x202036],
 		"platform": [0x7D6350, 0xBC9C76, 0x46352D, 0x6EC6B8],
@@ -39,12 +40,13 @@ const DATA := {
 		{"kind": "SENTINEL", "x": 824.0, "y": 560.0, "min_x": 824.0, "max_x": 824.0, "facing": -1},
 	],
 	"items": [
+		# "SWORD" is the legacy serialized ItemKind name for Emberbrand.
 		{"kind": "SWORD", "x": 800.0, "y": 604.0, "order": 0},
 		{"kind": "MOTE", "x": 288.0, "y": 518.0, "order": 5},
 	],
 	"surface_torches": [],
 	"wall_torches": [
-		[19.6 * 16.0, 530.0], [33.4 * 16.0, 530.0], [41.5 * 16.0, 528.0],
-		[48.8 * 16.0, 530.0],
+		[19.6 * TILE_PX, 530.0], [33.4 * TILE_PX, 530.0], [41.5 * TILE_PX, 528.0],
+		[48.8 * TILE_PX, 530.0],
 	],
 }

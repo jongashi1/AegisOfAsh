@@ -1,0 +1,6 @@
+.DS_Store
+build/
+build/AegisOfAsh-dev
+build/*.apk
+build/*.aab
+.godot/

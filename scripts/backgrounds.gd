@@ -14,6 +14,8 @@ const ApproachPainter = preload("res://levels/approach/background_painter.gd")
 const ThronePainter = preload("res://levels/throne/background_painter.gd")
 
 
+# Legacy generic dispatch retained for tooling; tests/gen_backgrounds.gd calls
+# the named per-level wrappers below instead.
 static func draw_zone_background(ci: CanvasItem, zone: int, cam_x: int, cam_y: int, time: float, boss_active: bool, boss_phase: int) -> void:
 	match zone:
 		Data.Zone.GATEHOUSE: GatehousePainter.draw_background(ci, cam_x, cam_y, time)

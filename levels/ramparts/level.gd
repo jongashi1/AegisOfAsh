@@ -2,6 +2,8 @@ extends RefCounted
 # Level definition for The Broken Ramparts.
 # Numeric IDs match Data.Zone, Data.Room and the macro-area index.
 
+const TILE_PX := 16.0
+
 const DATA := {
 	"id": "ramparts",
 	"zone": 2,
@@ -18,7 +20,6 @@ const DATA := {
 	},
 	"tile_bounds": {"min_col": 36, "max_col": 64, "min_row": 0, "max_row": 30},
 	"room_camera": {"min_x": 568.0, "max_x": 568.0, "min_y": 0.0, "max_y": 322.0},
-	"area_camera": {"min_x": 576.0, "max_x": 784.0, "min_y": 0.0, "max_y": 402.0},
 	"theme": {
 		"tile": [0x4B3A49, 0x433342, 0x765F6D, 0x9D8188, 0x2C202D, 0x382A37],
 		"platform": [0x8E6346, 0xC99A64, 0x523528, 0xE8AE5E],
@@ -42,7 +43,7 @@ const DATA := {
 		{"kind": "MOTE", "x": 880.0, "y": 390.0, "order": 7},
 	],
 	"surface_torches": [
-		[41.5 * 16.0, 480.0], [52.5 * 16.0, 480.0], [58.5 * 16.0, 480.0],
+		[41.5 * TILE_PX, 480.0], [52.5 * TILE_PX, 480.0], [58.5 * TILE_PX, 480.0],
 	],
 	"wall_torches": [],
 }

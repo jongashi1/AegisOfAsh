@@ -5,11 +5,12 @@ const Data = preload("res://scripts/data.gd")
 const D = preload("res://scripts/draw.gd")
 const PixelCanvas = preload("res://scripts/pixel_canvas.gd")
 const GS = preload("res://scripts/game_state.gd")
-const WornBladeTexture = preload("res://assets/icons/worn_blade.png")
-const EmberbrandTexture = preload("res://assets/icons/emberbrand.png")
-const FistTexture = preload("res://assets/icons/fist.png")
-const PlainShieldTexture = preload("res://assets/icons/plain_shield.png")
-const AegisCoreTexture = preload("res://assets/icons/aegis_core.png")
+const Assets = preload("res://scripts/assets.gd")
+const WornBladeTexture = Assets.WornBladeTexture
+const EmberbrandTexture = Assets.EmberbrandTexture
+const FistTexture = Assets.FistTexture
+const PlainShieldTexture = Assets.PlainShieldTexture
+const AegisCoreTexture = Assets.AegisCoreTexture
 
 
 # MARK: Equipped weapon sprites
@@ -964,6 +965,8 @@ static func draw_enemy_sprite(ci: CanvasItem, e, sx: int, sy: int, time: float, 
 		GS.EnemyKind.SENTINEL: draw_sentinel(ci, e, sx, sy, time, screen_player_x, screen_player_y)
 
 
+# Legacy HUD badge helper; unused by current rendering, retained as a public
+# sprite utility for external callers.
 static func draw_upgrade_badge(ci: CanvasItem, x: int, y: int, text: String, color: Color, time: float) -> void:
 	var w: int = _font_width(text) + 12
 	D.blend_rect(ci, x, y, w, 13, Data.rgb(0x0B0812), 170)

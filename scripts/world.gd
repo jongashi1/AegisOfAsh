@@ -3,34 +3,19 @@ extends RefCounted
 
 const Data = preload("res://scripts/data.gd")
 
+# Arena exit gate tile region in the Throne room.
+const ARENA_GATE_MIN_COL := 78
+const ARENA_GATE_MAX_COL := 79
+const ARENA_GATE_MIN_ROW := 27
+const ARENA_GATE_MAX_ROW := 29
 
-class RectD extends RefCounted:
-	var x: float = 0.0
-	var y: float = 0.0
-	var w: float = 0.0
-	var h: float = 0.0
 
-	func _init(px: float = 0.0, py: float = 0.0, pw: float = 0.0, ph: float = 0.0) -> void:
-		x = px
-		y = py
-		w = pw
-		h = ph
+static func rect_inset(r: Rect2, dx: float, dy: float) -> Rect2:
+	return Rect2(r.position.x + dx, r.position.y + dy, r.size.x - dx * 2.0, r.size.y - dy * 2.0)
 
-	func min_x() -> float: return x
-	func max_x() -> float: return x + w
-	func min_y() -> float: return y
-	func max_y() -> float: return y + h
-	func mid_x() -> float: return x + w * 0.5
-	func mid_y() -> float: return y + h * 0.5
 
-	func intersects(o: RectD) -> bool:
-		return not (o.x >= x + w or o.x + o.w <= x or o.y >= y + h or o.y + o.h <= y)
-
-	func inset(dx: float, dy: float) -> RectD:
-		return RectD.new(x + dx, y + dy, w - dx * 2.0, h - dy * 2.0)
-
-	func offset(dx: float, dy: float) -> RectD:
-		return RectD.new(x + dx, y + dy, w, h)
+static func rect_offset(r: Rect2, dx: float, dy: float) -> Rect2:
+	return Rect2(r.position.x + dx, r.position.y + dy, r.size.x, r.size.y)
 
 
 class TileHit extends RefCounted:
@@ -82,7 +67,7 @@ class LevelMap extends RefCounted:
 		return t == Data.Tile.SOLID or t == Data.Tile.CRACKED or t == Data.Tile.WARD or t == Data.Tile.GATE
 
 	func is_solid_at_world(x: float, y: float) -> bool:
-		return is_solid(floori(x / 16.0), floori(y / 16.0))
+		return is_solid(floori(x / float(Data.TILE)), floori(y / float(Data.TILE)))
 
 	func is_platform(col: int, row: int) -> bool:
 		return tile_at(col, row) == Data.Tile.PLATFORM
@@ -118,17 +103,17 @@ class LevelMap extends RefCounted:
 		return out
 
 	func set_arena_gate(closed: bool) -> void:
-		for r in range(27, 30):
-			for c in range(78, 80):
+		for r in range(ARENA_GATE_MIN_ROW, ARENA_GATE_MAX_ROW + 1):
+			for c in range(ARENA_GATE_MIN_COL, ARENA_GATE_MAX_COL + 1):
 				set_tile(c, r, Data.Tile.GATE if closed else Data.Tile.EMPTY)
 
-	func tiles_overlapping(rc: RectD) -> Array:
+	func tiles_overlapping(rc: Rect2) -> Array:
 		var out: Array = []
-		var t := 16.0
-		var c0 := floori(rc.min_x() / t)
-		var c1 := floori((rc.max_x() - 0.001) / t)
-		var r0 := floori(rc.min_y() / t)
-		var r1 := floori((rc.max_y() - 0.001) / t)
+		var t := float(Data.TILE)
+		var c0 := floori(rc.position.x / t)
+		var c1 := floori((rc.end.x - 0.001) / t)
+		var r0 := floori(rc.position.y / t)
+		var r1 := floori((rc.end.y - 0.001) / t)
 		if c1 < c0 or r1 < r0:
 			return out
 		for r in range(r0, r1 + 1):
@@ -149,7 +134,7 @@ class BodyResult extends RefCounted:
 
 
 static func move_body(pos: Vector2, vel: Vector2, width: float, height: float, dt: float, map, use_platforms: bool = true, drop_through: bool = false) -> BodyResult:
-	var T := 16.0
+	var T := float(Data.TILE)
 	var result := BodyResult.new()
 	# X axis
 	var dx: float = vel.x * dt

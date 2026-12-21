@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 # Entity/data classes shared by the game simulation.
 

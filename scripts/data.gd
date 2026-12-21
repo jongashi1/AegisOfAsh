@@ -248,7 +248,7 @@ static func weapon_range_px(kind: int) -> float:
 static func weapon_hitbox_height(kind: int) -> float:
 	return float(equipment_def(EquipSlot.WEAPON, kind).get("hitbox_height", 0.0))
 enum MenuPage { MAIN, PLAY, MORE, AREAS }
-enum MainMenuButton { PLAY, MORE, QUIT }
+enum MainMenuButton { PLAY, MORE, EDITOR, QUIT }
 enum PlayMenuButton { NEW_GAME, AREAS, BACK }
 enum MoreMenuButton { BACK }
 
@@ -372,7 +372,7 @@ static func pause_button_at(pos: Vector2) -> int:
 static func menu_button_count(page: int, expanded_area: int = -1) -> int:
 	match page:
 		MenuPage.MAIN:
-			return 3
+			return 4
 		MenuPage.PLAY:
 			return 3
 		MenuPage.MORE:
@@ -391,6 +391,8 @@ static func menu_button_rect(page: int, index: int, expanded_area: int = -1) -> 
 				MainMenuButton.MORE:
 					return Rect2(180, 160, 120, 24)
 				MainMenuButton.QUIT:
+					return Rect2(180, 220, 120, 24)
+				MainMenuButton.EDITOR:
 					return Rect2(180, 190, 120, 24)
 		MenuPage.PLAY:
 			match index:

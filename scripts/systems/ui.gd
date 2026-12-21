@@ -120,6 +120,8 @@ static func _activate_menu_button(g, index: int) -> void:
 					g._open_menu_page(Data.MenuPage.MORE)
 				Data.MainMenuButton.QUIT:
 					g.quit_confirmed = true
+				Data.MainMenuButton.EDITOR:
+					g.editor_requested = true
 		Data.MenuPage.PLAY:
 			match index:
 				Data.PlayMenuButton.NEW_GAME:

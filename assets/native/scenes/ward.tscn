@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://assets/native/scene_asset.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(16, 16)
+
+[node name="ward" type="Node2D"]
+script = ExtResource("1")
+category = "tile"
+asset_value = 5
+
+[node name="Collision" type="StaticBody2D" parent="."]
+position = Vector2(8, 8)
+
+[node name="Shape" type="CollisionShape2D" parent="Collision"]
+shape = SubResource("shape")

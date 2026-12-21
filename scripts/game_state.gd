@@ -1,4 +1,9 @@
 extends RefCounted
+
+var editor_requested: bool = false
+const AreaReplica = preload("res://areas/ashen_gate/area.gd")
+var replica_rows: Array = []
+var replica_definitions: Array = []
 # Aegis of Ash - complete game rules and simulation (renderer-agnostic).
 
 const Data = preload("res://scripts/data.gd")
@@ -224,6 +229,8 @@ var transition_visual_start: float = 0.0
 
 
 func _init() -> void:
+	replica_definitions = AreaReplica.definitions()
+	replica_rows = AreaReplica.map_rows()
 	init_setup()
 
 
@@ -259,7 +266,8 @@ func init_setup() -> void:
 	enemy_spawns = []
 	items = []
 	var raw_items: Array = []
-	for def in Data.level_defs():
+	var definitions: Array = replica_definitions if not replica_definitions.is_empty() else Data.level_defs()
+	for def in definitions:
 		if def.has("checkpoint"):
 			var cp_def: Dictionary = def["checkpoint"]
 			var cp := Checkpoint.new(
@@ -317,7 +325,7 @@ func reset_boss() -> void:
 
 func reset_new_run() -> void:
 	_ensure_fallback_checkpoint()
-	map = World.LevelMap.new()
+	map = World.LevelMap.new(replica_rows)
 	particles.clear()
 	projectiles.clear()
 	hitstop = 0.0
@@ -384,6 +392,13 @@ func reset_title_scene() -> void:
 func start_new_run() -> void:
 	reset_new_run()
 	play(SoundEffect.SELECT)
+
+
+func start_area_replica() -> void:
+	replica_definitions = AreaReplica.definitions()
+	replica_rows = AreaReplica.map_rows()
+	init_setup()
+	start_new_run()
 
 
 func start_level(checkpoint_index: int) -> void:

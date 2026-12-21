@@ -177,7 +177,7 @@ static func render_main_menu(ci: CanvasItem, g) -> void:
 	var title_x: int = int(Data.WIDTH / 2.0)
 	PixelFont.draw_outlined(ci, "AEGIS", title_x, 18, Data.rgb(0xF2C15A), Data.rgb(0x170D22), Data.rgb(0x511A2C), 7, PixelFont.ALIGN_CENTER, Data.rgb(0xFFF4CC))
 	PixelFont.draw_outlined(ci, "OF ASH", title_x, 72, Data.rgb(0xF7E1B2), Data.rgb(0x170D22), Data.rgb(0x511A2C), 5, PixelFont.ALIGN_CENTER, Data.rgb(0xFFFBF0))
-	var labels: Array = ["PLAY", "OPTIONS", "QUIT"]
+	var labels: Array = ["PLAY", "OPTIONS", "EDITOR", "QUIT"]
 	for i in range(labels.size()):
 		var r: Rect2 = Data.menu_button_rect(Data.MenuPage.MAIN, i)
 		Style.draw_menu_button(ci, r, labels[i], int(g.menu_selection) == i, int(g.menu_hover) == i, 2)

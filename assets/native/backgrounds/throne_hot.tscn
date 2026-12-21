@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://levels/throne/throne_hot.png" id="texture"]
+
+[node name="throne_hot" type="Sprite2D"]
+texture = ExtResource("texture")
+centered = false
+z_index = -100

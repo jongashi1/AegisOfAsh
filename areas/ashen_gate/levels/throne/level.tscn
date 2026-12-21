@@ -1,0 +1,5353 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/native/backgrounds/throne.tscn" id="backdrop"]
+
+[ext_resource type="PackedScene" path="res://assets/native/scenes/stone.tscn" id="stone"]
+[ext_resource type="PackedScene" path="res://assets/native/scenes/platform.tscn" id="platform"]
+[ext_resource type="PackedScene" path="res://assets/native/scenes/standing_torch.tscn" id="standing_torch"]
+
+[node name="throne" type="Node2D"]
+metadata/definition = {"area":2,"backgrounds":{"default":"res://levels/throne/throne.png","hot":"res://levels/throne/throne_hot.png"},"enemies":[],"id":"throne","items":[],"map_path":"res://areas/ashen_gate/levels/throne/map.txt","map_rect":{"col":78,"cols":28,"row":0,"rows":42},"room":4,"subtitle":"THE EMBER CROWN REMEMBERS ITS LORD","surface":true,"surface_torches":[[1321.6,480],[1587.2,480]],"theme":{"flame_core":16769162,"flame_outer":16739125,"glow":15758906,"platform":[5127781,9138854,2760760,15764043],"tile":[3154746,2694707,5586273,8215429,1642273,2234155]},"title":"THE THRONE OF ASH","wall_torches":[],"zone":5}
+
+[node name="Backdrop" parent="." instance=ExtResource("backdrop")]
+position = Vector2(1216, 0)
+
+[node name="Tile_78_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_0" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 0)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_1" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 16)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_2" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 32)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_3" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 48)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_4" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 64)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_5" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 80)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_6" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 96)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_7" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 112)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_8" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 128)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_9" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 144)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_10" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 160)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_11" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 176)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_12" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 192)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_13" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 208)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_14" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 224)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_15" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 240)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_16" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 256)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_17" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 272)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_17" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 272)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_17" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 272)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_17" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 272)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_17" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 272)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_18" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 288)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_18" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 288)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_18" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 288)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_18" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 288)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_18" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 288)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_19" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 304)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_19" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 304)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_19" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 304)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_19" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 304)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_19" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 304)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_20" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 320)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_20" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 320)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_20" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 320)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_20" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 320)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_20" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 320)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_21" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 336)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_21" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 336)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_21" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 336)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_21" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 336)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_21" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 336)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_22" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 352)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_22" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 352)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_22" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 352)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_22" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 352)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_22" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 352)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_23" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 368)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_23" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 368)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_23" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 368)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_23" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 368)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_23" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 368)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_24" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 384)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_24" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 384)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_24" parent="." instance=ExtResource("platform")]
+position = Vector2(1376, 384)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_87_24" parent="." instance=ExtResource("platform")]
+position = Vector2(1392, 384)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_88_24" parent="." instance=ExtResource("platform")]
+position = Vector2(1408, 384)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_89_24" parent="." instance=ExtResource("platform")]
+position = Vector2(1424, 384)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_93_24" parent="." instance=ExtResource("platform")]
+position = Vector2(1488, 384)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_94_24" parent="." instance=ExtResource("platform")]
+position = Vector2(1504, 384)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_95_24" parent="." instance=ExtResource("platform")]
+position = Vector2(1520, 384)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_96_24" parent="." instance=ExtResource("platform")]
+position = Vector2(1536, 384)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_103_24" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 384)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_24" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 384)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_24" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 384)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_25" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 400)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_25" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 400)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_25" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 400)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_25" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 400)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_25" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 400)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_26" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 416)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_26" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 416)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_26" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 416)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_26" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 416)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_26" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 416)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_27" parent="." instance=ExtResource("platform")]
+position = Vector2(1344, 432)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_85_27" parent="." instance=ExtResource("platform")]
+position = Vector2(1360, 432)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_86_27" parent="." instance=ExtResource("platform")]
+position = Vector2(1376, 432)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_87_27" parent="." instance=ExtResource("platform")]
+position = Vector2(1392, 432)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_94_27" parent="." instance=ExtResource("platform")]
+position = Vector2(1504, 432)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_95_27" parent="." instance=ExtResource("platform")]
+position = Vector2(1520, 432)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_96_27" parent="." instance=ExtResource("platform")]
+position = Vector2(1536, 432)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_97_27" parent="." instance=ExtResource("platform")]
+position = Vector2(1552, 432)
+category = "tile"
+asset_value = 2
+zone = -1
+
+[node name="Tile_103_27" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 432)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_27" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 432)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_27" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 432)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_28" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 448)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_28" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 448)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_28" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 448)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_29" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 464)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_29" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 464)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_29" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 464)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_30" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 480)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_31" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 496)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_32" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 512)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_33" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 528)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_34" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 544)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_35" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 560)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_36" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 576)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_37" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 592)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_38" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 608)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_39" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 624)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_40" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 640)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_78_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1248, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_79_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1264, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_80_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1280, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_81_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1296, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_82_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1312, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_83_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1328, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_84_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1344, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_85_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1360, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_86_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1376, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_87_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1392, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_88_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1408, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_89_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1424, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_90_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1440, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_91_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1456, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_92_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1472, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_93_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1488, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_94_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1504, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_95_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1520, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_96_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1536, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_97_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1552, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_98_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1568, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_99_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1584, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_100_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1600, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_101_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1616, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_102_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1632, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_103_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1648, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_104_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1664, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="Tile_105_41" parent="." instance=ExtResource("stone")]
+position = Vector2(1680, 656)
+category = "tile"
+asset_value = 1
+zone = -1
+
+[node name="surface_torches_0" parent="." instance=ExtResource("standing_torch")]
+position = Vector2(1321.6, 480)
+category = "decor"
+asset_value = 0
+zone = 5
+record = {"x":1321.6,"y":480,"source":"surface_torches"}
+record_index = 0
+original_position = Vector2(1321.6, 480)
+
+[node name="surface_torches_1" parent="." instance=ExtResource("standing_torch")]
+position = Vector2(1587.2, 480)
+category = "decor"
+asset_value = 0
+zone = 5
+record = {"x":1587.2,"y":480,"source":"surface_torches"}
+record_index = 1
+original_position = Vector2(1587.2, 480)

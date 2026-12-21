@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 # Level map, tile collision, physics and geometry helpers.
 
@@ -34,11 +35,11 @@ class LevelMap extends RefCounted:
 	var height: int = Data.MAP_HEIGHT
 	var tiles: PackedByteArray
 
-	func _init() -> void:
+	func _init(source_rows: Array = []) -> void:
 		tiles = PackedByteArray()
 		tiles.resize(width * height)
 		for r in range(height):
-			var row: String = Data.MAP_ROWS[r]
+			var row: String = source_rows[r] if not source_rows.is_empty() else Data.MAP_ROWS[r]
 			for c in range(mini(width, row.length())):
 				var t: int = Data.Tile.EMPTY
 				match row[c]:

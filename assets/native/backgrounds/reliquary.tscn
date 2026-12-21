@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://levels/reliquary/reliquary.png" id="texture"]
+[ext_resource type="Script" path="res://assets/native/backdrop.gd" id="script"]
+
+[node name="reliquary_background" type="Sprite2D"]
+texture = ExtResource("texture")
+centered = false
+z_index = -100
+script = ExtResource("script")

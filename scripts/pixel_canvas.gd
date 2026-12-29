@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 # Mirrored pixel canvas, matching the original software renderer's sprite transforms.
 

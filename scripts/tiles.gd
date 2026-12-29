@@ -73,13 +73,13 @@ static func draw_solid_block(ci: CanvasItem, map, col: int, row: int, sx: int, s
 		D.rect(ci, sx, sy + 15, 16, 1, Data.rgb(0x2A1A2A))
 
 
-static func draw_tile(ci: CanvasItem, map, tile: int, col: int, row: int, sx: int, sy: int, ui_time: float) -> void:
+static func draw_tile(ci: CanvasItem, map, tile: int, col: int, row: int, sx: int, sy: int, ui_time: float, zone_override: int = -1) -> void:
 	var h: int = Data.hash2(col, row)
 	match tile:
 		Data.Tile.EMPTY:
 			pass
 		Data.Tile.SOLID:
-			var z: int = Data.zone_for_tile(col, row)
+			var z: int = zone_override if zone_override >= 0 else Data.zone_for_tile(col, row)
 			var theme: Dictionary = Data.zone_theme(z)
 			var t: Array = theme.tile
 			var pal := {"base": t[0], "base2": t[1], "light": t[2], "lightest": t[3], "dark": t[4], "mortar": t[5]}
@@ -91,7 +91,7 @@ static func draw_tile(ci: CanvasItem, map, tile: int, col: int, row: int, sx: in
 			}
 			draw_solid_block(ci, map, col, row, sx, sy, pal2, h, true, ui_time)
 		Data.Tile.PLATFORM:
-			var z2: int = Data.zone_for_tile(col, row)
+			var z2: int = zone_override if zone_override >= 0 else Data.zone_for_tile(col, row)
 			var pp: Array = Data.zone_theme(z2).platform
 			var main_c: Color = pp[0]
 			var light_c: Color = pp[1]

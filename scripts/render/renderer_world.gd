@@ -13,13 +13,17 @@ const Assets = preload("res://scripts/render/renderer_assets.gd")
 static var _decor_ready: bool = false
 static var _decor_surface_torches: Array = []
 static var _decor_wall_torches: Array = []
+static var _decor_source: Array = []
 
 
-static func _ensure_decor_cache() -> void:
-	if _decor_ready:
+static func _ensure_decor_cache(definitions: Array) -> void:
+	if _decor_ready and is_same(_decor_source, definitions):
 		return
 	_decor_ready = true
-	for def in Data.level_defs():
+	_decor_source = definitions
+	_decor_surface_torches.clear()
+	_decor_wall_torches.clear()
+	for def in definitions:
 		var zone: int = int(def["zone"])
 		for t in def.get("surface_torches", []):
 			_decor_surface_torches.append([float(t[0]), float(t[1]), zone])
@@ -301,8 +305,20 @@ static func draw_underground_top_cover(ci: CanvasItem, g, cam: Vector2, alpha: f
 		D.blend_rect(ci, 0, h - 3, Data.WIDTH, 3, Data.rgb(0x030208), _ai(170, alpha))
 		D.blend_h_line(ci, 0, h - 1, Data.WIDTH, Data.rgb(0x1A1630), _ai(95, alpha))
 
+static func draw_surface_torch(ci: CanvasItem, sx: int, base_y: int, time: float, theme: Dictionary, seed_value: float) -> void:
+	D.rect(ci, sx - 1, base_y - 25, 3, 25, Data.rgb(0x120D1B))
+	D.rect(ci, sx, base_y - 25, 1, 25, Data.rgb(0x4B3A44))
+	D.rect(ci, sx - 4, base_y - 2, 9, 2, Data.rgb(0x120D1B))
+	D.rect(ci, sx - 3, base_y - 2, 7, 1, Data.rgb(0x3B2D3A))
+	D.rect(ci, sx - 4, base_y - 29, 9, 4, Data.rgb(0x17121F))
+	D.rect(ci, sx - 5, base_y - 30, 11, 2, Data.rgb(0x4A3D58))
+	D.h_line(ci, sx - 4, base_y - 30, 9, Data.rgb(0x7C6A8C))
+	D.rect(ci, sx - 3, base_y - 29, 7, 1, theme.flame_outer)
+	D.draw_flame(ci, sx, base_y - 30, time, seed_value, theme.flame_outer, theme.flame_core, true, theme.glow, 1)
+
 static func draw_world_decor(ci: CanvasItem, g, cam: Vector2, rooms: Array) -> void:
-	_ensure_decor_cache()
+	var definitions: Array = g.replica_definitions if not g.replica_definitions.is_empty() else Data.level_defs()
+	_ensure_decor_cache(definitions)
 	var surface_torches: Array = _decor_surface_torches
 	var wall_torches: Array = _decor_wall_torches
 	for i in range(surface_torches.size()):
@@ -314,15 +330,7 @@ static func draw_world_decor(ci: CanvasItem, g, cam: Vector2, rooms: Array) -> v
 		if sx < -30 or sx > Data.WIDTH + 30:
 			continue
 		var theme: Dictionary = Data.zone_theme(t[2])
-		D.rect(ci, sx - 1, base_y - 25, 3, 25, Data.rgb(0x120D1B))
-		D.rect(ci, sx, base_y - 25, 1, 25, Data.rgb(0x4B3A44))
-		D.rect(ci, sx - 4, base_y - 2, 9, 2, Data.rgb(0x120D1B))
-		D.rect(ci, sx - 3, base_y - 2, 7, 1, Data.rgb(0x3B2D3A))
-		D.rect(ci, sx - 4, base_y - 29, 9, 4, Data.rgb(0x17121F))
-		D.rect(ci, sx - 5, base_y - 30, 11, 2, Data.rgb(0x4A3D58))
-		D.h_line(ci, sx - 4, base_y - 30, 9, Data.rgb(0x7C6A8C))
-		D.rect(ci, sx - 3, base_y - 29, 7, 1, theme.flame_outer)
-		D.draw_flame(ci, sx, base_y - 30, g.ui_time, float(i) * 1.37 + 0.4, theme.flame_outer, theme.flame_core, true, theme.glow, 1)
+		draw_surface_torch(ci, sx, base_y, g.ui_time, theme, float(i) * 1.37 + 0.4)
 	for i in range(wall_torches.size()):
 		var t2: Array = wall_torches[i]
 		if not rooms.has(Data.room_for_zone(t2[2])):

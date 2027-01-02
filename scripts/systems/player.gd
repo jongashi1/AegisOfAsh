@@ -5,14 +5,18 @@ const Data = preload("res://scripts/data.gd")
 const World = preload("res://scripts/world.gd")
 const Constants = preload("res://scripts/constants.gd")
 const Entities = preload("res://scripts/entities.gd")
+const Progression = Data.Progression
 
 const EnemyState = Constants.EnemyState
 const ParticleKind = Constants.ParticleKind
 const SoundEffect = Constants.SoundEffect
-const PLAYER_GUARD_MAX = Constants.PLAYER_GUARD_MAX
-const PLAYER_GUARD_BREAK_REFILL = Constants.PLAYER_GUARD_BREAK_REFILL
-const PLAYER_GUARD_REGEN_DELAY = Constants.PLAYER_GUARD_REGEN_DELAY
-const PLAYER_GUARD_REGEN_RATE = Constants.PLAYER_GUARD_REGEN_RATE
+const PLAYER_STAMINA_ATTACK_COST = Constants.PLAYER_STAMINA_ATTACK_COST
+const PLAYER_STAMINA_DODGE_COST = Constants.PLAYER_STAMINA_DODGE_COST
+const PLAYER_STAMINA_BLOCK_REGEN_DELAY = Constants.PLAYER_STAMINA_BLOCK_REGEN_DELAY
+const PLAYER_STAMINA_BREAK_DURATION = Constants.PLAYER_STAMINA_BREAK_DURATION
+const PLAYER_STAMINA_BREAK_REFILL = Constants.PLAYER_STAMINA_BREAK_REFILL
+const PLAYER_STAMINA_REGEN_DELAY = Constants.PLAYER_STAMINA_REGEN_DELAY
+const PLAYER_STAMINA_REGEN_RATE = Constants.PLAYER_STAMINA_REGEN_RATE
 const PLAYER_DODGE_COOLDOWN = Constants.PLAYER_DODGE_COOLDOWN
 const PLAYER_DODGE_CANCEL_COOLDOWN = Constants.PLAYER_DODGE_CANCEL_COOLDOWN
 const PLAYER_DODGE_END_SPEED = Constants.PLAYER_DODGE_END_SPEED
@@ -49,17 +53,17 @@ static func update_player(g, input: InputState, dt: float) -> void:
 	if g.player.i_frames > 0.0: g.player.i_frames = maxf(0.0, g.player.i_frames - dt)
 	if g.player.hurt_timer > 0.0: g.player.hurt_timer = maxf(0.0, g.player.hurt_timer - dt)
 	if g.player.block_flash > 0.0: g.player.block_flash = maxf(0.0, g.player.block_flash - dt)
-	if g.player.guard_flash > 0.0: g.player.guard_flash = maxf(0.0, g.player.guard_flash - dt)
+	if g.player.stamina_flash > 0.0: g.player.stamina_flash = maxf(0.0, g.player.stamina_flash - dt)
 	if g.player.drop_timer > 0.0: g.player.drop_timer = maxf(0.0, g.player.drop_timer - dt)
-	if g.player.guard_broken > 0.0:
-		g.player.guard_broken = maxf(0.0, g.player.guard_broken - dt)
-		if g.player.guard_broken == 0.0:
-			g.player.guard_meter = PLAYER_GUARD_BREAK_REFILL
-			g.player.guard_regen_delay = PLAYER_GUARD_REGEN_DELAY
-	if g.player.guard_regen_delay > 0.0:
-		g.player.guard_regen_delay = maxf(0.0, g.player.guard_regen_delay - dt)
-	elif not g.player.blocking and g.player.guard_broken <= 0.0:
-		g.player.guard_meter = minf(PLAYER_GUARD_MAX, g.player.guard_meter + PLAYER_GUARD_REGEN_RATE * dt)
+	if g.player.stamina_broken > 0.0:
+		g.player.stamina_broken = maxf(0.0, g.player.stamina_broken - dt)
+		if g.player.stamina_broken == 0.0:
+			g.player.stamina = minf(g.player.stamina_max, PLAYER_STAMINA_BREAK_REFILL)
+			g.player.stamina_regen_delay = PLAYER_STAMINA_REGEN_DELAY
+	if g.player.stamina_regen_delay > 0.0:
+		g.player.stamina_regen_delay = maxf(0.0, g.player.stamina_regen_delay - dt)
+	elif not g.player.blocking and g.player.stamina_broken <= 0.0:
+		g.player.stamina = minf(g.player.stamina_max, g.player.stamina + PLAYER_STAMINA_REGEN_RATE * dt)
 
 	if input.heal_pressed:
 		g.use_ember_mote()
@@ -76,19 +80,19 @@ static func update_player(g, input: InputState, dt: float) -> void:
 
 	var move_input: int = (1 if input.right else 0) - (1 if input.left else 0)
 	var can_control: bool = g.player.hurt_timer <= 0.0
-	if input.dodge_pressed and can_control and g.player.dodge_cooldown <= 0.0 and g.player.dodge_timer <= 0.0 and (g.player.on_ground or not g.player.air_dodge_used):
+	if input.dodge_pressed and can_control and g.player.stamina >= PLAYER_STAMINA_DODGE_COST and g.player.dodge_cooldown <= 0.0 and g.player.dodge_timer <= 0.0 and (g.player.on_ground or not g.player.air_dodge_used):
 		g.start_dodge(move_input if move_input != 0 else g.player.facing)
 	if g.player.dodge_timer > 0.0 and g.player.dodge_timer - dt <= 0.0:
 		g.player.dodge_timer = 0.0
 		g.player.vel.x = float(g.player.dodge_dir) * PLAYER_DODGE_END_SPEED
 		g.player.vel.y = 0.0
-		g.player.dodge_cooldown = maxf(g.player.dodge_cooldown, PLAYER_DODGE_CANCEL_COOLDOWN)
+		g.player.dodge_cooldown = maxf(g.player.dodge_cooldown, Progression.effective_dodge_cooldown(g.player.progression, PLAYER_DODGE_CANCEL_COOLDOWN))
 		g.spawn_dust(Vector2(g.player.pos.x, g.player.pos.y), 3, -g.player.dodge_dir)
 	elif g.player.dodge_timer > 0.0:
 		g.player.dodge_timer = maxf(0.0, g.player.dodge_timer - dt)
 
 	var dodging: bool = g.player.dodge_timer > 0.0
-	var want_block: bool = input.block_held and g.player.equipped_shield != Data.ShieldKind.NO_SHIELD and g.player.on_ground and g.player.guard_broken <= 0.0 and not dodging and g.player.hurt_timer <= 0.0
+	var want_block: bool = input.block_held and g.player.equipped_shield != Data.ShieldKind.NO_SHIELD and g.player.on_ground and g.player.stamina > 0.0 and g.player.stamina_broken <= 0.0 and not dodging and g.player.hurt_timer <= 0.0
 	if dodging:
 		g.player.blocking = false
 		g.player.attack_buffer = 0.0
@@ -101,7 +105,7 @@ static func update_player(g, input: InputState, dt: float) -> void:
 		g.player.attack_buffer = 0.0
 	else:
 		g.player.blocking = false
-	if not dodging and not g.player.blocking and g.player.guard_broken <= 0.0 and g.player.hurt_timer <= 0.0 and g.player.attack_buffer > 0.0 and g.player.attack_cooldown <= 0.0:
+	if not dodging and not g.player.blocking and g.player.stamina_broken <= 0.0 and g.player.hurt_timer <= 0.0 and g.player.attack_buffer > 0.0 and g.player.attack_cooldown <= 0.0 and g.player.stamina >= PLAYER_STAMINA_ATTACK_COST:
 		g.start_attack()
 	if not dodging and not g.player.blocking and g.player.attack_timer <= 0.0 and g.player.hurt_timer <= 0.0 and move_input != 0:
 		g.player.facing = move_input
@@ -219,17 +223,21 @@ static func is_standing_on_platform_only(g) -> bool:
 			return false
 	return has_platform
 
-static func start_dodge(g, dir: int) -> void:
+static func start_dodge(g, dir: int) -> bool:
+	if g.player.stamina < PLAYER_STAMINA_DODGE_COST:
+		return false
+	g.player.stamina = maxf(0.0, g.player.stamina - PLAYER_STAMINA_DODGE_COST)
 	g.player.dodge_dir = g.player.facing if dir == 0 else dir
 	g.player.facing = g.player.dodge_dir
 	g.player.dodge_timer = g.player.dodge_duration
-	g.player.dodge_cooldown = PLAYER_DODGE_COOLDOWN
+	g.player.dodge_cooldown = player_dodge_cooldown(g)
 	g.player.blocking = false
 	g.player.attack_timer = 0.0
 	g.player.air_dodge_used = true
 	g.player.vel.y = 0.0
 	g.spawn_burst(Vector2(g.player.pos.x, g.player.pos.y - 8.0), 5, [Data.rgb(0x8E86B5), Data.rgb(0x4A456C)], 12.0, 42.0, 0.16, 0.3, 1, 2, 0.0, ParticleKind.DUST)
 	g.play(SoundEffect.DODGE)
+	return true
 
 static func equipped_weapon_kind(g) -> int:
 	return g.player.equipped_weapon
@@ -246,7 +254,11 @@ static func player_move_speed(g) -> float:
 	var speed: float = MOVE_SPEED
 	if g.player.equipped_armor == Data.ArmorKind.NO_ARMOR:
 		speed *= Data.NO_ARMOR_MOVE_SPEED_MULT
-	return speed
+	return Progression.effective_move_speed(g.player.progression, speed)
+
+
+static func player_dodge_cooldown(g) -> float:
+	return Progression.effective_dodge_cooldown(g.player.progression, PLAYER_DODGE_COOLDOWN)
 
 static func player_jump_speed(g) -> float:
 	var speed: float = JUMP_SPEED
@@ -254,7 +266,10 @@ static func player_jump_speed(g) -> float:
 		speed *= Data.NO_ARMOR_JUMP_SPEED_MULT
 	return speed
 
-static func start_attack(g) -> void:
+static func start_attack(g) -> bool:
+	if g.player.stamina < PLAYER_STAMINA_ATTACK_COST:
+		return false
+	g.player.stamina = maxf(0.0, g.player.stamina - PLAYER_STAMINA_ATTACK_COST)
 	var speed: float = maxf(0.01, g.weapon_attack_speed())
 	g.player.attack_duration = Data.ATTACK_BASE_DURATION / speed
 	g.player.attack_timer = g.player.attack_duration
@@ -264,12 +279,19 @@ static func start_attack(g) -> void:
 	g.player.attack_hit_boss = false
 	g.player.attack_serial += 1
 	g.play(SoundEffect.ATTACK)
+	return true
 
 static func weapon_range_level(g) -> float:
-	return Data.weapon_range(g.equipped_weapon_kind())
+	var kind: int = g.equipped_weapon_kind()
+	if kind == Data.WeaponKind.FIST and g.player.equipped_armor == Data.ArmorKind.STRAWLET:
+		return Data.GUM_FIST_RANGE_LEVEL
+	return Data.weapon_range(kind)
 
 static func weapon_range_px(g) -> float:
-	return Data.weapon_range_px(g.equipped_weapon_kind())
+	var kind: int = g.equipped_weapon_kind()
+	if kind == Data.WeaponKind.FIST and g.player.equipped_armor == Data.ArmorKind.STRAWLET:
+		return Data.GUM_FIST_RANGE_PX
+	return Data.weapon_range_px(kind)
 
 static func sword_hitbox(g) -> Rect2:
 	var range_px: float = g.weapon_range_px()
@@ -281,10 +303,10 @@ static func sword_hitbox(g) -> Rect2:
 
 static func weapon_damage_split(g) -> Dictionary:
 	var kind: int = g.equipped_weapon_kind()
-	return {
-		"physical": Data.weapon_physical(kind),
-		"magical": Data.weapon_magical(kind),
-	}
+	return Progression.effective_weapon_damage_split(
+		g.player.progression,
+		Data.weapon_physical(kind),
+		Data.weapon_magical(kind))
 
 static func process_sword_hits(g) -> void:
 	var hb: Rect2 = g.sword_hitbox()
@@ -365,7 +387,7 @@ static func handle_ward_and_hints(g) -> void:
 		return
 	var wc: int = near_ward.x
 	var wr: int = near_ward.y
-	if p.equipped_shield == Data.ShieldKind.AEGIS_CORE and p.blocking and p.guard_broken <= 0.0:
+	if p.equipped_shield == Data.ShieldKind.AEGIS_CORE and p.blocking and p.stamina_broken <= 0.0:
 		var front_x: float = p.pos.x + float(p.facing) * 12.0
 		var fcol := floori(front_x / T)
 		var frow0 := floori((p.pos.y - 24.0) / T)
@@ -411,19 +433,20 @@ static func handle_ward_and_hints(g) -> void:
 
 static func handle_pickups(g) -> void:
 	var c: Vector2 = g.player.center()
+	var max_motes: int = g.max_motes()
 	for i in range(g.items.size()):
 		if g.items[i].collected:
 			continue
 		var it: WorldItem = g.items[i]
 		if g.item_room(it) != g.current_room:
 			continue
-		if it.kind == Data.ItemKind.MOTE and g.stats.motes >= MAX_MOTES:
+		if it.kind == Data.ItemKind.MOTE and g.stats.motes >= max_motes:
 			continue
 		if c.distance_to(Vector2(it.x, it.y)) < 17.0:
 			g.items[i].collected = true
 			g.collect_item(it.kind, Vector2(it.x, it.y))
 	for i in range(g.motes.size()):
-		if g.motes[i].collected or g.stats.motes >= MAX_MOTES:
+		if g.motes[i].collected or g.stats.motes >= max_motes:
 			continue
 		var m: EmberMote = g.motes[i]
 		if g.mote_room(m) != g.current_room:
@@ -443,7 +466,7 @@ static func pending_mote_count(g) -> int:
 	return n
 
 static func maybe_drop_mote(g, point: Vector2) -> bool:
-	if g.stats.motes + g.pending_mote_count() >= MAX_MOTES:
+	if g.stats.motes + g.pending_mote_count() >= g.max_motes():
 		return false
 	if not g.rng.chance(MOTE_DROP_CHANCE):
 		return false
@@ -462,9 +485,11 @@ static func use_ember_mote(g) -> void:
 		g.play(SoundEffect.DENY_SOFT)
 		return
 	g.stats.motes -= 1
-	g.player.hp = minf(float(g.player.max_hp), g.player.hp + 1.0)
+	var heal_amount: float = Progression.effective_mote_heal_amount(g.player.progression)
+	g.player.hp = minf(float(g.player.max_hp), g.player.hp + heal_amount)
 	g.spawn_burst(g.player.center(), 16, [Data.rgb(0xFFE08A), Data.rgb(0xFF9B4A), Data.rgb(0xFFFFFF), Data.rgb(0xFFC9A0)], 18.0, 65.0, 0.3, 0.7, 1, 2, -25.0, ParticleKind.EMBER)
-	g.show_toast("EMBER MOTE SPENT  -  ONE HEART RESTORED", 1.8)
+	var restored_text: String = "TWO HEARTS RESTORED" if heal_amount >= 2.0 else "ONE HEART RESTORED"
+	g.show_toast("EMBER MOTE SPENT  -  " + restored_text, 1.8)
 	g.play(SoundEffect.REST)
 
 static func collect_item(g, kind: int, point: Vector2) -> void:
@@ -472,7 +497,7 @@ static func collect_item(g, kind: int, point: Vector2) -> void:
 		g.player.owned_weapons[Data.WeaponKind.EMBERBRAND] = true
 		g.player.equipped_weapon = Data.WeaponKind.EMBERBRAND
 		g.player.hp = g.player.max_hp
-		g.player.guard_meter = 100.0
+		g.player.stamina = g.player.stamina_max
 		g.spawn_burst(point, 34, [Data.rgb(0xFFD36A), Data.rgb(0xFF8A2E), Data.rgb(0xFFFFFF), Data.rgb(0xFFE9A8)], 25.0, 135.0, 0.4, 1.0, 1, 3, 20.0, ParticleKind.EMBER)
 		g.add_shake(5.0, 0.35)
 		g.hitstop = maxf(g.hitstop, 0.07)
@@ -482,7 +507,7 @@ static func collect_item(g, kind: int, point: Vector2) -> void:
 		g.player.owned_shields[Data.ShieldKind.AEGIS_CORE] = true
 		g.player.equipped_shield = Data.ShieldKind.AEGIS_CORE
 		g.player.hp = g.player.max_hp
-		g.player.guard_meter = 100.0
+		g.player.stamina = g.player.stamina_max
 		g.spawn_burst(point, 34, [Data.rgb(0x8DF4FF), Data.rgb(0xFFE08A), Data.rgb(0xFFFFFF), Data.rgb(0x6FE3D4)], 25.0, 135.0, 0.4, 1.0, 1, 3, 20.0, ParticleKind.EMBER)
 		g.add_shake(5.0, 0.35)
 		g.hitstop = maxf(g.hitstop, 0.07)
@@ -511,11 +536,29 @@ static func collect_item(g, kind: int, point: Vector2) -> void:
 			"PROTECTION: %s." % str(Data.equipment_def(Data.EquipSlot.ARMOR, Data.ArmorKind.PLATE).get("protection", "")),
 		], Data.rgb(0xFFB35C), 2.2)
 		g.play(SoundEffect.PICKUP)
+	elif kind == Data.ItemKind.ARMOR_STRAWLET:
+		g.player.owned_armors[Data.ArmorKind.STRAWLET] = true
+		if g.player.equipped_armor == Data.ArmorKind.GARB:
+			g._equip_armor(Data.ArmorKind.STRAWLET)
+		g.player.hp = g.player.max_hp
+		g.spawn_burst(point, 28, [Data.rgb(0xFFE45C), Data.rgb(0xFFC20E), Data.rgb(0xED1C24), Data.rgb(0xFFFFFF)], 25.0, 120.0, 0.4, 0.9, 1, 3, 20.0, ParticleKind.EMBER)
+		g.add_shake(4.0, 0.3)
+		g.show_big_banner(Data.equipment_name(Data.EquipSlot.ARMOR, Data.ArmorKind.STRAWLET), [
+			"A SIMPLE STRAW HAT.",
+			"GUM: FIST RANGE BECOMES 4.0.",
+		], Data.rgb(0xFFC20E), 2.2)
+		g.play(SoundEffect.PICKUP)
 	elif kind == Data.ItemKind.MOTE:
-		g.stats.motes = mini(MAX_MOTES, g.stats.motes + 1)
+		g.stats.motes = mini(g.max_motes(), g.stats.motes + 1)
 		g.spawn_burst(point, 14, [Data.rgb(0xFFE08A), Data.rgb(0xFF9B4A), Data.rgb(0xFFFFFF)], 20.0, 75.0, 0.3, 0.7, 1, 2, -20.0, ParticleKind.EMBER)
 		g.show_toast("SECRET EMBER MOTE CLAIMED - PRESS H TO HEAL", 1.2)
 		g.play(SoundEffect.MOTE)
+	elif kind == Data.ItemKind.SPARK:
+		# TODO: Add a gameplay way to obtain Sparks (enemy drops, rewards, secrets, etc.).
+		g.add_sparks(1)
+		g.spawn_burst(point, 12, [Data.rgb(0xFFF0A0), Data.rgb(0xFFC928), Data.rgb(0xFFFFFF)], 20.0, 70.0, 0.25, 0.6, 1, 2, -10.0, ParticleKind.SPARK)
+		g.show_toast("SPARK CLAIMED  -  SPEND IN STATS", 1.4)
+		g.play(SoundEffect.PICKUP)
 
 static func handle_checkpoint(g, input: InputState) -> void:
 	g.has_checkpoint_prompt = false
@@ -538,8 +581,8 @@ static func handle_checkpoint(g, input: InputState) -> void:
 static func rest_at_checkpoint(g, index: int) -> void:
 	g.respawn_index = index
 	g.player.hp = g.player.max_hp
-	g.player.guard_meter = 100.0
-	g.player.guard_broken = 0.0
+	g.player.stamina = g.player.stamina_max
+	g.player.stamina_broken = 0.0
 	g.player.attack_timer = 0.0
 	g.player.dodge_timer = 0.0
 	g.player.vel = Vector2.ZERO

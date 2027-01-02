@@ -2,6 +2,7 @@ extends RefCounted
 # Shared enums and gameplay tuning constants for Aegis of Ash.
 
 const Data = preload("res://scripts/data.gd")
+const Progression = Data.Progression
 
 enum HitOutcome { IGNORED, DODGED, BLOCKED, DAMAGED }
 enum PlayerPose { IDLE, RUN, JUMP, FALL, ATTACK, BLOCK, DODGE, HURT }
@@ -64,11 +65,23 @@ const FLOOR_GATE_MAX_X := 945.0
 # Player body dimensions, movement timing and guard tuning.
 const PLAYER_WIDTH := 10.0
 const PLAYER_HEIGHT := 20.0
-const PLAYER_MAX_HP := 6
-const PLAYER_GUARD_MAX := 100.0
-const PLAYER_GUARD_BREAK_REFILL := 40.0
-const PLAYER_GUARD_REGEN_DELAY := 0.2
-const PLAYER_GUARD_REGEN_RATE := 36.0
+# Base character resource capacities come from the progression catalog.
+const PLAYER_MAX_HP := Data.Progression.HEALTH_BASE
+const PLAYER_STAMINA_MAX := Data.Progression.VIGOR_BASE
+const PLAYER_STAMINA_ATTACK_COST := 10.0
+const PLAYER_STAMINA_DODGE_COST := 10.0
+const PLAYER_STAMINA_BLOCK_TIER_COST := 10.0
+const PLAYER_STAMINA_BLOCK_REGEN_DELAY := 0.7
+const PLAYER_STAMINA_BREAK_DURATION := 0.82
+const PLAYER_STAMINA_BREAK_REFILL := 40.0
+const PLAYER_STAMINA_REGEN_DELAY := 0.2
+# Slower passive refill so stamina spending has more weight.
+const PLAYER_STAMINA_REGEN_RATE := 15.0
+# Legacy guard aliases kept for compatibility; guard is now stamina.
+const PLAYER_GUARD_MAX := PLAYER_STAMINA_MAX
+const PLAYER_GUARD_BREAK_REFILL := PLAYER_STAMINA_BREAK_REFILL
+const PLAYER_GUARD_REGEN_DELAY := PLAYER_STAMINA_REGEN_DELAY
+const PLAYER_GUARD_REGEN_RATE := PLAYER_STAMINA_REGEN_RATE
 const PLAYER_DODGE_DURATION := 0.26
 const PLAYER_DODGE_COOLDOWN := 0.46
 const PLAYER_DODGE_CANCEL_COOLDOWN := 0.12
@@ -110,6 +123,11 @@ const BAT_HP := 2
 const BAT_WIDTH := 10.0
 const BAT_HEIGHT := 8.0
 const ENEMY_HURT_TIME := 0.22
+# Flames currency rewards by enemy damage tier; the boss uses a fixed amount.
+const ENEMY_FLAMES_BAT := 100
+const ENEMY_FLAMES_HUSK := 200
+const ENEMY_FLAMES_SENTINEL := 300
+const BOSS_FLAMES_REWARD := 1500
 
 # Boss base dimensions, movement speeds and shared timings.
 const BOSS_SPAWN_X := 1600.0

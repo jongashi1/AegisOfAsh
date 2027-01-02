@@ -32,6 +32,22 @@ static func mk_input(held: Array = [], press: Array = []) -> GS.InputState:
 	return inp
 
 
+static func open_inventory(g) -> void:
+	sim_game(g, 1, [], ["inventory"])
+
+
+static func press_page_next() -> GS.InputState:
+	var inp: GS.InputState = GS.InputState.new()
+	inp.menu_page_next_pressed = true
+	return inp
+
+
+static func press_page_prev() -> GS.InputState:
+	var inp: GS.InputState = GS.InputState.new()
+	inp.menu_page_prev_pressed = true
+	return inp
+
+
 static func step_keys(g, held: Array = [], press: Array = []) -> void:
 	g.step(mk_input(held, press), 1.0 / 60.0)
 

@@ -297,7 +297,7 @@ static func draw_knight_shield_arm(cv: PixelCanvas, x: int, y: int, dx: int, dy:
 	draw_shield_sprite(cv, x + dx, y + dy, upgraded, false)
 
 
-static func draw_knight_attack_pose(cv: PixelCanvas, dx: int, dy: int, elapsed: float, weapon_kind: int, shield_upgraded: bool, duration: float = Data.ATTACK_BASE_DURATION, has_shield: bool = true) -> void:
+static func draw_knight_attack_pose(cv: PixelCanvas, dx: int, dy: int, elapsed: float, weapon_kind: int, shield_upgraded: bool, duration: float = Data.ATTACK_BASE_DURATION, has_shield: bool = true, weapon_range_px: float = -1.0) -> void:
 	var outline: Color = Data.rgb(0x0D0A16)
 	var steel: Color = Data.rgb(0x93A4BC)
 	var steel_light: Color = Data.rgb(0xE4EEF3)
@@ -316,8 +316,25 @@ static func draw_knight_attack_pose(cv: PixelCanvas, dx: int, dy: int, elapsed: 
 			extend = 1.0 - (d - 0.62) / 0.38
 		extend = clampf(extend, 0.0, 1.0)
 		var arm_y: int = -14 + dy
-		var wrist_x: int = 4 + dx + roundi(extend * 7.0)
-		_draw_fist_rotated(cv, Vector2(float(wrist_x), float(arm_y)), PI * 0.5)
+		var base_range: float = Data.weapon_range_px(Data.WeaponKind.FIST)
+		var extended: bool = weapon_range_px > base_range + 0.5
+		if extended:
+			# Strawlmet's Gum stretches the arm so the fist reaches the full
+			# effective hitbox distance (rotated fist extends 14px past the wrist).
+			var far_front: int = roundi(weapon_range_px) + 2
+			var wrist_target: int = maxi(4 + dx + 7, far_front - 14)
+			var wrist_x_ext: int = 4 + dx + roundi(extend * float(wrist_target - (4 + dx)))
+			cv.thick_line(4 + dx, arm_y, wrist_x_ext, arm_y, 4, outline)
+			cv.thick_line(4 + dx, arm_y, wrist_x_ext, arm_y, 2, steel)
+			cv.h_line(4 + dx, arm_y - 1, maxi(0, wrist_x_ext - (4 + dx)), steel_light)
+			var band_x: int = 12 + dx
+			while band_x < wrist_x_ext:
+				cv.rect(band_x, arm_y - 1, 1, 2, steel_light)
+				band_x += 14
+			_draw_fist_rotated(cv, Vector2(float(wrist_x_ext), float(arm_y)), PI * 0.5)
+		else:
+			var wrist_x: int = 4 + dx + roundi(extend * 7.0)
+			_draw_fist_rotated(cv, Vector2(float(wrist_x), float(arm_y)), PI * 0.5)
 		return
 	var reach_phase: float = clampf(elapsed / maxf(0.001, 0.20 * time_scale), 0.0, 1.0)
 	var arm_y: int = -14 + dy + roundi((1.0 - reach_phase) * 2.0)
@@ -485,7 +502,7 @@ static func draw_player_slash(ci: CanvasItem, sx: int, sy: int, facing: int, ela
 		D.px(ci, px3, py3, Data.rgb(0xFFFFFF))
 
 
-static func draw_player_poke(ci: CanvasItem, sx: int, sy: int, facing: int, elapsed: float, duration: float) -> void:
+static func draw_player_poke(ci: CanvasItem, sx: int, sy: int, facing: int, elapsed: float, duration: float, weapon_range_px: float = -1.0) -> void:
 	var time_scale: float = duration / Data.ATTACK_BASE_DURATION
 	var active_end: float = 0.19 * time_scale
 	if elapsed > duration:
@@ -494,19 +511,43 @@ static func draw_player_poke(ci: CanvasItem, sx: int, sy: int, facing: int, elap
 	if d < 0.12 or d > 0.78:
 		return
 	var fade: float = 1.0 - clampf((d - 0.55) / 0.23, 0.0, 1.0)
-	var tip_x: int = sx + facing * 25
+	var base_range: float = Data.weapon_range_px(Data.WeaponKind.FIST)
+	var extended: bool = weapon_range_px > base_range + 0.5
 	var y: int = sy - 14
-	var line1_x: int = tip_x - 30 if facing > 0 else tip_x + 30 - 9
-	var line2_x: int = tip_x - 24 if facing > 0 else tip_x + 24 - 7
-	D.blend_h_line(ci, line1_x, y - 5, 9, Data.rgb(0xE4EEF3), int(160.0 * fade))
-	D.blend_h_line(ci, line2_x, y + 5, 7, Data.rgb(0x93A4BC), int(130.0 * fade))
+	var tip_x: int
+	var line1_x: int
+	var line2_x: int
+	if extended:
+		# Long stretch trail follows the full Gum hitbox reach.
+		tip_x = sx + facing * (roundi(weapon_range_px) + 2)
+		var start_x: int = sx + facing * 8
+		var trail_x: int = mini(start_x, tip_x)
+		var trail_w: int = maxi(1, absi(tip_x - start_x))
+		D.blend_h_line(ci, trail_x, y - 5, trail_w, Data.rgb(0xE4EEF3), int(105.0 * fade))
+		D.blend_h_line(ci, trail_x, y + 5, trail_w, Data.rgb(0x93A4BC), int(85.0 * fade))
+		line1_x = tip_x - 12 if facing > 0 else tip_x - 8
+		line2_x = tip_x - 18 if facing > 0 else tip_x - 8
+		D.blend_h_line(ci, line1_x, y - 7, 12, Data.rgb(0xFFF3D0), int(180.0 * fade))
+		D.blend_h_line(ci, line2_x, y + 7, 10, Data.rgb(0xE2C29C), int(150.0 * fade))
+	else:
+		tip_x = sx + facing * 25
+		line1_x = tip_x - 30 if facing > 0 else tip_x + 30 - 9
+		line2_x = tip_x - 24 if facing > 0 else tip_x + 24 - 7
+		D.blend_h_line(ci, line1_x, y - 5, 9, Data.rgb(0xE4EEF3), int(160.0 * fade))
+		D.blend_h_line(ci, line2_x, y + 5, 7, Data.rgb(0x93A4BC), int(130.0 * fade))
 	if elapsed >= Data.ATTACK_HIT_START * time_scale and elapsed <= active_end:
 		D.px(ci, tip_x, y, Data.rgb(0xFFFFFF))
 		D.px(ci, tip_x + facing, y - 5, Data.rgb(0xFFF3D0))
 		D.px(ci, tip_x + facing, y + 5, Data.rgb(0xFFF3D0))
+		if extended:
+			D.px(ci, tip_x + facing * 2, y, Data.rgb(0xFFF3D0))
+			D.px(ci, tip_x, y - 5, Data.rgb(0xFFF3D0))
+			D.px(ci, tip_x, y + 5, Data.rgb(0xFFF3D0))
+			D.px(ci, tip_x + facing, y - 1, Data.rgb(0xFFC20E))
+			D.px(ci, tip_x + facing, y + 1, Data.rgb(0xFFC20E))
 
 
-static func draw_player_sprite(ci: CanvasItem, sx: int, sy: int, facing: int, pose: int, anim_time: float, attack_elapsed: float, sword_upgraded: bool, shield_upgraded: bool, vy: float, i_frames: float, dodge_progress: float = 0.0, draw_shadow: bool = true, scale: int = 1, attack_duration: float = Data.ATTACK_BASE_DURATION, has_shield: bool = true, fist_equipped: bool = false) -> void:
+static func draw_player_sprite(ci: CanvasItem, sx: int, sy: int, facing: int, pose: int, anim_time: float, attack_elapsed: float, sword_upgraded: bool, shield_upgraded: bool, vy: float, i_frames: float, dodge_progress: float = 0.0, draw_shadow: bool = true, scale: int = 1, attack_duration: float = Data.ATTACK_BASE_DURATION, has_shield: bool = true, fist_equipped: bool = false, weapon_range_px: float = -1.0) -> void:
 	if i_frames > 0.12 and pose != GS.PlayerPose.BLOCK and pose != GS.PlayerPose.DODGE and int(i_frames * 18.0) % 2 == 0:
 		return
 	if draw_shadow and pose != GS.PlayerPose.JUMP and pose != GS.PlayerPose.FALL:
@@ -595,9 +636,9 @@ static func draw_player_sprite(ci: CanvasItem, sx: int, sy: int, facing: int, po
 	draw_knight_torso_head(cv, body_dx, body_dy, pose, anim_time)
 
 	if pose == GS.PlayerPose.ATTACK:
-		draw_knight_attack_pose(cv, body_dx, body_dy, attack_elapsed, weapon_kind, shield_upgraded, attack_duration, has_shield)
+		draw_knight_attack_pose(cv, body_dx, body_dy, attack_elapsed, weapon_kind, shield_upgraded, attack_duration, has_shield, weapon_range_px)
 		if weapon_kind == Data.WeaponKind.FIST:
-			draw_player_poke(ci, sx, sy, facing, attack_elapsed, attack_duration)
+			draw_player_poke(ci, sx, sy, facing, attack_elapsed, attack_duration, weapon_range_px)
 		else:
 			draw_player_slash(ci, sx, sy, facing, attack_elapsed, attack_duration, weapon_kind == Data.WeaponKind.EMBERBRAND)
 	elif pose == GS.PlayerPose.BLOCK and has_shield:

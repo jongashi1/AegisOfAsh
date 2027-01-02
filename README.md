@@ -81,24 +81,60 @@ equipped artwork (Worn Blade / Emberbrand and Plain Shield / Aegis Core),
 including during attacks and blocking. The shield inventory grid also includes a NO SHIELD
 option; with it selected the knight cannot block, reflect bolts or shatter
 hex wards, and the shield is hidden from the HUD and character sprite.
+Shields share standardized inventory attributes: **Block Type** (NONE/FRONT/BACK/FULL),
+**Block Damage** (PHYSICAL/MAGICAL/BOTH), and **Block Cost** shown as a +/- percentage
+over the 10-point base stamina cost (scaled against the 10/20/30/40 damage tiers).
+Plain Shield is FRONT / BOTH / +0%; Aegis Core is FRONT / BOTH / -20% and keeps
+its Reflection ability; NO SHIELD lists only Block Type NONE.
 Choosing NO SHIELD gives the FREE HAND special ability: a +0.3 Attack Speed
 bonus (Worn Blade 1.0, Emberbrand 1.3). The armor grid similarly includes a
 NO ARMOR option with the LIGHTWEIGHT special ability: a +0.5 Attack Speed
 bonus and improved movement. NO ARMOR
 uses NONE protection and takes 1.5 / 2.0 / 2.5 / 3.0 hearts from Weak /
-Medium / Strong / Boss damage.
+Medium / Strong / Boss damage. The Ramparts balcony secret also hides the
+**Strawlmet** armor set: LOW Protection with the **GUM** ability, which raises
+Fist range to 4.0 while equipped.
 Shrines are placed in safe pockets near the entry of each level, including
 the Reliquary. The final boss room is unchanged.
 
-`Tab` opens the **Menu**, showing the currently equipped weapon, shield
-and armor alongside **Inventory** and **Stats** buttons. **Inventory** opens
-the item screen with category tabs (`WEAPON`, `SHIELD`, `ARMOR`) above a 6x5
-grid of item squares, with the selected item enlarged on the right alongside
-its stats (only the Aegis Core has a special ability, Reflection). Click a tab or use `A`/`D` to switch category;
-click an owned square or use `W`/`S` to select it; press `Enter` / `Space`,
-click **Equip**, or click the selected square again to equip it. **Back**
-returns to the Tab menu; **Stats** is blank for now. `Tab` or `Esc` closes the
-menu.
+Character progression is tracked separately from run statistics and persists
+across room transitions and respawning, resetting on a new game. Every stat
+stores a base value, current upgrade level (0–10) and maximum upgrade level:
+Health (3–8 hearts, +0.5/level, also raising current health by the gained
+amount), Vigor (50–100 stamina capacity, +5/level), Physical Strength (0–10,
++1/level), Magical Attunement (0–10, +1/level), Ashen Kinship (3–13, +1/level)
+and Agility (0–10, +1/level). Vigor sets the maximum stamina resource shown by
+the HUD bar; stamina regenerates with the existing guard timings at a slower
+passive refill rate. Attacks and
+dodges cost 10 stamina, and blocking costs 10 stamina for weak damage plus 10
+for each higher damage tier (10/20/30/40), with no shield discount. Physical Strength
+adds +5% physical weapon damage per point, Magical Attunement adds +5% magical
+weapon damage per point (reflected bolts stay at their fixed damage), and
+Agility adds +2% movement speed and reduces dodge cooldown by 2% per point.
+Ashen Kinship sets the Ember Mote carry cap (3 to 13), and Ember Mote healing
+doubles from one to two hearts at Kinship upgrade level 5. The Stats page
+lists every stat's value, increment and upgrade level, with an effect tooltip
+for the hovered or selected stat (mouse, keyboard/controller, or touch). The
+SPARK currency item is shown at the top-left of the Stats page; one Spark buys
+one upgrade level for the selected stat via Confirm or the SPEND button.
+Sparks currently have no gameplay source/drop yet (left as a code TODO).
+
+FLAMES are earned from defeated enemies (BAT 100, HUSK 200, SENTINEL 300; the
+current boss awards 1500) and are displayed as a number in the **Inventory**
+page of the Tab menu. Gains merge into a temporary top-right counter animation that rolls the
+total up and clears itself when finished. Flames persist through respawning
+and reset on a new game; their spending use is not implemented yet.
+
+`Tab` opens the inventory interface directly on the **INVENTORY** page. A top
+navigation bar switches between **Inventory** and **Stats** (click the tabs, or
+use `Q` / `E`, `Page Up` / `Page Down`, or controller `LB` / `RB`). Inside
+Inventory, category tabs (`WEAPON`, `SHIELD`,
+`ARMOR`) sit above a 6x5 grid of compact item squares, with a smaller item
+preview above a wide stats/information panel on the right (only the Aegis Core
+has a special ability, Reflection). Click a category tab or use `A`/`D` to
+switch category; click an owned square or use `W`/`S` to select it; press
+`Enter` / `Space`, click **Equip**, or click the selected square again to equip
+it. `Tab` or `Esc` closes the interface from either page.
 
 The main menu has **Play** (New Game / Areas chapter select), **Options**
 (controls) and **Quit**. The pause menu has **Resume**, **Restart**,

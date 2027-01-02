@@ -2,6 +2,7 @@ extends RefCounted
 # Shared constants, map data, zone helpers and palettes for Aegis of Ash.
 
 const Levels = preload("res://levels/levels.gd")
+const Progression = preload("res://scripts/progression.gd")
 
 const WIDTH := 480
 const HEIGHT := 270
@@ -19,11 +20,12 @@ enum EquipSlot { WEAPON, SHIELD, ARMOR }
 enum WeaponKind { WORN_BLADE, EMBERBRAND, FIST }
 enum ShieldKind { PLAIN_SHIELD, AEGIS_CORE, NO_SHIELD }
 # GARB is the starting Leather Set (display name); NO_ARMOR means unequipped.
-enum ArmorKind { GARB, MAIL, PLATE, NO_ARMOR }
+enum ArmorKind { GARB, MAIL, PLATE, NO_ARMOR, STRAWLET }
 
 const EQUIP_SLOT_COUNT := 3
 const ARMOR_COUNT := 3
-const BASE_MAX_HP := 6
+# Starting maximum health comes from the centralized progression catalog.
+const BASE_MAX_HP := Progression.HEALTH_BASE
 # Base attack timing in seconds before the equipped weapon's speed multiplier.
 const ATTACK_BASE_DURATION := 0.26
 const ATTACK_BASE_COOLDOWN := 0.315
@@ -36,7 +38,13 @@ const NO_SHIELD_ATTACK_SPEED_BONUS := 0.3
 const NO_ARMOR_ATTACK_SPEED_BONUS := 0.5
 const NO_ARMOR_MOVE_SPEED_MULT := 1.3
 const NO_ARMOR_JUMP_SPEED_MULT := 1.12
+# Strawlmet's Gum ability extends the Fist weapon's reach.
+const GUM_FIST_RANGE_LEVEL := 4.0
+const GUM_FIST_RANGE_PX := 136.0
 enum DamageKind { WEAK, MEDIUM, STRONG, BOSS }
+enum DamageType { PHYSICAL, MAGICAL }
+enum BlockType { NONE, FRONT, BACK, FULL }
+enum BlockDamage { NONE, PHYSICAL, MAGICAL, BOTH }
 # Damage taken with NONE protection (NO ARMOR), indexed by
 # DamageKind (weak, medium, strong, boss) in hearts.
 const ARMOR_NONE_DAMAGE_HEARTS := [1.5, 2.0, 2.5, 3.0]
@@ -58,6 +66,7 @@ const EQUIPMENT_CATALOG := {
 			"name": "WORN BLADE",
 			"accent": 0xA7B6CB,
 			"description": "PHYSICAL {physical}  RANGE {range}  ATTACK SPEED {speed}  -  RELIABLE STEEL",
+			"short_description": "Good old sword. Not the best, not the worst.",
 			"ability_name": "",
 			"ability": "",
 			"physical": 1.0,
@@ -71,6 +80,7 @@ const EQUIPMENT_CATALOG := {
 			"name": "EMBERBRAND",
 			"accent": 0xFF8A3D,
 			"description": "PHYS {physical} + MAG {magical}  RANGE {range}  ATTACK SPEED {speed}  -  EMBER EDGE",
+			"short_description": "It's lit.",
 			"ability_name": "",
 			"ability": "",
 			"physical": 1.0,
@@ -84,6 +94,7 @@ const EQUIPMENT_CATALOG := {
 			"name": "FIST",
 			"accent": 0xE2A06A,
 			"description": "PHYSICAL {physical}  RANGE {range}  ATTACK SPEED {speed}  -  BARE-KNUCKLE POKE",
+			"short_description": "Original weapon of mankind.",
 			"ability_name": "",
 			"ability": "",
 			"physical": 0.5,
@@ -99,20 +110,24 @@ const EQUIPMENT_CATALOG := {
 			"name": "PLAIN SHIELD",
 			"accent": 0x7F97B8,
 			"description": "BLOCKS FRONT ATTACKS  -  NO REFLECTION",
+			"short_description": "Good old shield. Not the best, not the worst.",
 			"ability_name": "",
 			"ability": "",
-			"block": "FRONT",
-			"guard_cost_pct": 100,
+			"block_type": "FRONT",
+			"block_damage": "BOTH",
+			"block_cost_pct": 0,
 			"reflects_bolts": false,
 		},
 		ShieldKind.AEGIS_CORE: {
 			"name": "AEGIS CORE",
 			"accent": 0x7CFFF0,
 			"description": "REFLECTS BOLTS AND SHATTERS HEX WARDS",
+			"short_description": "Ensure that whatever goes around comes around.",
 			"ability_name": "REFLECTION",
 			"ability": "REFLECTS ENEMY BOLTS AND SHATTERS HEX WARDS.",
-			"block": "FRONT",
-			"guard_cost_pct": 55,
+			"block_type": "FRONT",
+			"block_damage": "BOTH",
+			"block_cost_pct": -20,
 			"reflects_bolts": true,
 		},
 		ShieldKind.NO_SHIELD: {
@@ -121,7 +136,7 @@ const EQUIPMENT_CATALOG := {
 			"description": "NO SHIELD  -  CANNOT BLOCK OR REFLECT",
 			"ability_name": "FREE HAND",
 			"ability": "ADDS {bonus} ATTACK SPEED.",
-			"block": "NONE",
+			"block_type": "NONE",
 			"reflects_bolts": false,
 		},
 	},
@@ -130,6 +145,7 @@ const EQUIPMENT_CATALOG := {
 			"name": "LEATHER SET",
 			"accent": 0xE2C29C,
 			"description": "PROTECTION: {protection}  -  LIGHT LEATHER ARMOR",
+			"short_description": "Good old armor. Not the best, not the worst.",
 			"ability_name": "",
 			"ability": "",
 			"protection": "LOW",
@@ -139,6 +155,7 @@ const EQUIPMENT_CATALOG := {
 			"name": "IRON MAIL",
 			"accent": 0xA9C4DE,
 			"description": "PROTECTION: {protection}  -  STURDY IRON MAIL",
+			"short_description": "Armor worn by Tony Spark also known as Fe-Male.",
 			"ability_name": "",
 			"ability": "",
 			"protection": "MEDIUM",
@@ -148,6 +165,7 @@ const EQUIPMENT_CATALOG := {
 			"name": "EMBER PLATE",
 			"accent": 0xFF8A4A,
 			"description": "PROTECTION: {protection}  -  EMBER-FORGED PLATE",
+			"short_description": "Powerful armor forged in ancient times.",
 			"ability_name": "",
 			"ability": "",
 			"protection": "HIGH",
@@ -160,6 +178,16 @@ const EQUIPMENT_CATALOG := {
 			"ability_name": "LIGHTWEIGHT",
 			"ability": "ADDS {bonus} ATTACK SPEED AND IMPROVES MOVEMENT.",
 			"protection": "NONE",
+		},
+		ArmorKind.STRAWLET: {
+			"name": "STRAWLET",
+			"accent": 0xFFC20E,
+			"description": "PROTECTION: {protection}  -  A SIMPLE STRAW HAT",
+			"short_description": "A simple straw hat, looks like something a pirate would wear.",
+			"ability_name": "GUM",
+			"ability": "INCREASES FIST RANGE TO 4.0.",
+			"protection": "LOW",
+			"protection_tier": 0,
 		},
 	},
 }
@@ -207,6 +235,10 @@ static func damage_taken_hearts(kind: int, armor: int) -> float:
 	if armor == ArmorKind.NO_ARMOR:
 		return maxf(0.5, float(ARMOR_NONE_DAMAGE_HEARTS[dmg_kind]))
 	var tier: int = clampi(armor, 0, ARMOR_COUNT - 1)
+	if EQUIPMENT_CATALOG[EquipSlot.ARMOR].has(armor):
+		var def: Dictionary = EQUIPMENT_CATALOG[EquipSlot.ARMOR][armor]
+		if def.has("protection_tier"):
+			tier = clampi(int(def["protection_tier"]), 0, ARMOR_COUNT - 1)
 	return maxf(0.5, float(ARMOR_DAMAGE_HEARTS[dmg_kind][tier]))
 
 static func equipment_def(slot: int, item: int) -> Dictionary:
@@ -248,7 +280,7 @@ static func weapon_range_px(kind: int) -> float:
 static func weapon_hitbox_height(kind: int) -> float:
 	return float(equipment_def(EquipSlot.WEAPON, kind).get("hitbox_height", 0.0))
 enum MenuPage { MAIN, PLAY, MORE, AREAS }
-enum MainMenuButton { PLAY, MORE, QUIT }
+enum MainMenuButton { PLAY, MORE, EDITOR, QUIT }
 enum PlayMenuButton { NEW_GAME, AREAS, BACK }
 enum MoreMenuButton { BACK }
 
@@ -344,7 +376,11 @@ enum Zone { GATEHOUSE, CATACOMBS, RAMPARTS, RELIQUARY, APPROACH, THRONE }
 enum Tile { EMPTY, SOLID, PLATFORM, SPIKE, CRACKED, WARD, GATE }
 # SWORD is the legacy serialized ItemKind name for the Emberbrand pickup; both
 # the enum value and the "SWORD" level-data string are kept for compatibility.
-enum ItemKind { SWORD, SHIELD, ARMOR_MAIL, ARMOR_PLATE, MOTE }
+# SPARK is a progression currency item.
+enum ItemKind { SWORD, SHIELD, ARMOR_MAIL, ARMOR_PLATE, MOTE, SPARK, ARMOR_STRAWLET }
+# TODO: Add a gameplay way to obtain Sparks (enemy drops, rewards, secrets, etc.).
+# No pickup/drop source is intentionally defined yet.
+const SPARK_NAME := "SPARK"
 
 # Pause menu button hitboxes in logical 480x270 canvas coordinates.
 static func pause_button_rect(index: int) -> Rect2:
@@ -372,7 +408,7 @@ static func pause_button_at(pos: Vector2) -> int:
 static func menu_button_count(page: int, expanded_area: int = -1) -> int:
 	match page:
 		MenuPage.MAIN:
-			return 3
+			return 4
 		MenuPage.PLAY:
 			return 3
 		MenuPage.MORE:
@@ -391,6 +427,8 @@ static func menu_button_rect(page: int, index: int, expanded_area: int = -1) -> 
 				MainMenuButton.MORE:
 					return Rect2(180, 160, 120, 24)
 				MainMenuButton.QUIT:
+					return Rect2(180, 220, 120, 24)
+				MainMenuButton.EDITOR:
 					return Rect2(180, 190, 120, 24)
 		MenuPage.PLAY:
 			match index:
@@ -471,9 +509,51 @@ static func areas_menu_item_at(pos: Vector2, expanded_area: int) -> int:
 	return -1
 
 
-# Tab menu geometry: currently equipped gear above Inventory/Stats buttons.
+# Tab interface geometry in logical 480x270 canvas coordinates.
+# Top navigation: INVENTORY / STATS tabs shared by both pages.
+# Inventory page: 3 category tabs above a 6x5 grid of 28x28 item squares on
+# the left; a compact item preview above a wide item-information panel on the right.
 const INVENTORY_MENU_OPTIONS := ["INVENTORY", "STATS"]
-const INVENTORY_MENU_PANEL := Rect2(50, 24, 380, 222)
+const INVENTORY_MENU_PANEL := Rect2(6, 4, 468, 262)
+const INVENTORY_PAGE_TAB_W := 116
+const INVENTORY_PAGE_TAB_H := 22
+const INVENTORY_PAGE_TAB_GAP := 6
+const INVENTORY_PAGE_TAB_X := 121
+const INVENTORY_PAGE_TAB_Y := 12
+
+
+static func inventory_page_rect(index: int) -> Rect2:
+	if index < 0 or index >= INVENTORY_MENU_OPTIONS.size():
+		return Rect2()
+	return Rect2(
+		INVENTORY_PAGE_TAB_X + index * (INVENTORY_PAGE_TAB_W + INVENTORY_PAGE_TAB_GAP),
+		INVENTORY_PAGE_TAB_Y,
+		INVENTORY_PAGE_TAB_W,
+		INVENTORY_PAGE_TAB_H)
+
+
+static func inventory_nav_rect(index: int) -> Rect2:
+	return inventory_page_rect(index)
+
+
+static func inventory_page_at(pos: Vector2) -> int:
+	for i in range(INVENTORY_MENU_OPTIONS.size()):
+		if inventory_page_rect(i).has_point(pos):
+			return i
+	return -1
+
+
+static func inventory_nav_at(pos: Vector2) -> int:
+	return inventory_page_at(pos)
+
+
+# Compatibility aliases for the primary Inventory/Stats navigation tabs.
+static func inventory_menu_rect(index: int) -> Rect2:
+	return inventory_page_rect(index)
+
+
+static func inventory_menu_at(pos: Vector2) -> int:
+	return inventory_page_at(pos)
 
 
 static func inventory_slot_rect(slot: int) -> Rect2:
@@ -487,73 +567,64 @@ static func inventory_slot_rect(slot: int) -> Rect2:
 	return Rect2()
 
 
-static func inventory_menu_rect(index: int) -> Rect2:
-	match index:
-		0:
-			return Rect2(160, 174, 160, 24)
-		1:
-			return Rect2(160, 206, 160, 24)
-	return Rect2()
-
-
-static func inventory_menu_at(pos: Vector2) -> int:
-	for i in range(INVENTORY_MENU_OPTIONS.size()):
-		if inventory_menu_rect(i).has_point(pos):
-			return i
-	return -1
-
-
-# Inventory menu geometry in logical 480x270 canvas coordinates.
-# Left panel: 3 category tabs above a 6x5 grid of 37x37 item squares.
-# Right panel: large item preview above the stats and special ability.
+# Inventory page geometry in logical 480x270 canvas coordinates.
+# Left panel: 3 category tabs above a 6x5 grid of 28x28 item squares.
+# Right panel: compact item preview above the stats and special ability.
 const INVENTORY_COLS := 6
 const INVENTORY_ROWS := 5
 const INVENTORY_GRID_COUNT := 30
 # Inventory category display labels use US "ARMOR", matching code identifiers.
 const INVENTORY_TAB_LABELS := ["WEAPON", "SHIELD", "ARMOR"]
-const INVENTORY_TAB_W := 84
-const INVENTORY_TAB_H := 28
-const INVENTORY_TAB_GAP := 6
-const INVENTORY_TAB_X := 17
-const INVENTORY_TAB_Y := 15
-const INVENTORY_GRID_X := 32
-const INVENTORY_GRID_Y := 50
-const INVENTORY_SLOT_SIZE := 37
-const INVENTORY_SLOT_GAP := 3
+const INVENTORY_TAB_W := 58
+const INVENTORY_TAB_H := 22
+const INVENTORY_TAB_GAP := 4
+const INVENTORY_TAB_X := 22
+const INVENTORY_TAB_Y := 42
+const INVENTORY_GRID_X := 22
+const INVENTORY_GRID_Y := 76
+const INVENTORY_SLOT_SIZE := 28
+const INVENTORY_SLOT_GAP := 2
 
 
 static func inventory_panel_rect() -> Rect2:
 	return Rect2(6, 4, 468, 262)
 
 
-# Reserved layout helpers; current inventory rendering uses the explicit
-# preview/detail/grid rectangles above instead.
 static func inventory_left_rect() -> Rect2:
-	return Rect2(16, 12, 268, 244)
+	return Rect2(16, 40, 192, 194)
 
 
 static func inventory_right_rect() -> Rect2:
-	return Rect2(290, 12, 168, 242)
+	return Rect2(216, 42, 248, 196)
 
 
 static func inventory_preview_rect() -> Rect2:
-	return Rect2(290, 14, 168, 94)
+	return Rect2(216, 42, 248, 70)
 
 
 static func inventory_detail_rect() -> Rect2:
-	return Rect2(290, 114, 168, 120)
+	return Rect2(216, 114, 248, 124)
+
+
+static func inventory_description_toggle_rect() -> Rect2:
+	return Rect2(300, 89, 80, 14)
+
+
+static func inventory_description_box_rect() -> Rect2:
+	return Rect2(228, 88, 224, 22)
 
 
 static func inventory_equip_rect() -> Rect2:
-	return Rect2(290, 239, 72, 15)
+	return Rect2(216, 243, 114, 15)
 
 
 static func inventory_back_rect() -> Rect2:
-	return Rect2(366, 239, 44, 15)
+	# The intermediate choice menu is gone; kept as an empty legacy helper.
+	return Rect2()
 
 
 static func inventory_close_rect() -> Rect2:
-	return Rect2(414, 239, 44, 15)
+	return Rect2(406, 243, 58, 15)
 
 
 static func inventory_tab_rect(slot: int) -> Rect2:
@@ -590,6 +661,34 @@ static func inventory_grid_at(pos: Vector2) -> int:
 		if inventory_grid_rect(i).has_point(pos):
 			return i
 	return -1
+
+
+const INVENTORY_STATS_ROW_X := 30
+const INVENTORY_STATS_ROW_Y := 46
+const INVENTORY_STATS_ROW_W := 430
+const INVENTORY_STATS_ROW_H := 23
+const INVENTORY_STATS_ROW_GAP := 0
+
+
+static func inventory_stats_row_rect(index: int) -> Rect2:
+	if index < 0 or index >= Progression.STAT_COUNT:
+		return Rect2()
+	return Rect2(
+		INVENTORY_STATS_ROW_X,
+		INVENTORY_STATS_ROW_Y + index * (INVENTORY_STATS_ROW_H + INVENTORY_STATS_ROW_GAP),
+		INVENTORY_STATS_ROW_W,
+		INVENTORY_STATS_ROW_H)
+
+
+static func inventory_stats_row_at(pos: Vector2) -> int:
+	for i in range(Progression.STAT_COUNT):
+		if inventory_stats_row_rect(i).has_point(pos):
+			return i
+	return -1
+
+
+static func inventory_stats_spend_rect() -> Rect2:
+	return Rect2(252, 243, 148, 15)
 
 
 static func equipment_name(slot: int, item: int) -> String:
@@ -632,6 +731,13 @@ static func equipment_desc(slot: int, item: int) -> String:
 	return _format_template(template, _equipment_template_values(slot, item, def))
 
 
+static func equipment_short_description(slot: int, item: int) -> String:
+	var def: Dictionary = equipment_def(slot, item)
+	if def.is_empty():
+		return ""
+	return str(def.get("short_description", ""))
+
+
 # Inventory detail entries: [stat label, value] rows for every equipment item.
 static func equipment_stats(slot: int, item: int) -> Array:
 	var def: Dictionary = equipment_def(slot, item)
@@ -646,18 +752,16 @@ static func equipment_stats(slot: int, item: int) -> Array:
 				["ATTACK SPEED", attack_speed_label(item)],
 			]
 		EquipSlot.SHIELD:
-			var shield_rows: Array = [["BLOCK", str(def.get("block", "NONE"))]]
-			if def.has("guard_cost_pct"):
-				shield_rows.append(["GUARD COST", "%d%%" % int(def["guard_cost_pct"])])
-			shield_rows.append(["REFLECT BOLTS", "YES" if bool(def.get("reflects_bolts", false)) else "NO"])
+			var shield_rows: Array = [["BLOCK TYPE", str(def.get("block_type", "NONE"))]]
+			if def.has("block_damage"):
+				shield_rows.append(["BLOCK DAMAGE", str(def["block_damage"])])
+			if def.has("block_cost_pct"):
+				shield_rows.append(["BLOCK COST", format_signed_percent(int(def["block_cost_pct"]))])
 			return shield_rows
 		EquipSlot.ARMOR:
-			var armor_rows: Array = [["PROTECTION", str(def.get("protection", "NONE"))]]
-			if def.has("protection_tier"):
-				var tier: int = clampi(int(def["protection_tier"]), 0, ARMOR_COUNT - 1)
-				armor_rows.append(["STRONG DAMAGE", stat_number_label(float(ARMOR_DAMAGE_HEARTS[DamageKind.STRONG][tier]))])
-				armor_rows.append(["BOSS DAMAGE", stat_number_label(float(ARMOR_DAMAGE_HEARTS[DamageKind.BOSS][tier]))])
-			return armor_rows
+			# Protection is the only armor stat; the damage matrix remains an
+			# internal gameplay rule, not an inventory stat row.
+			return [["PROTECTION", str(def.get("protection", "NONE"))]]
 	return []
 
 
@@ -681,6 +785,45 @@ static func equipment_accent(slot: int, item: int) -> Color:
 	if def.is_empty():
 		return Color.WHITE
 	return rgb(int(def.get("accent", 0xFFFFFF)))
+
+
+static func format_signed_percent(pct: int) -> String:
+	return "%+d%%" % pct
+
+
+static func shield_block_type(item: int) -> String:
+	return str(equipment_def(EquipSlot.SHIELD, item).get("block_type", "NONE"))
+
+
+static func shield_block_damage(item: int) -> String:
+	return str(equipment_def(EquipSlot.SHIELD, item).get("block_damage", "NONE"))
+
+
+static func shield_block_cost_pct(item: int) -> int:
+	return int(equipment_def(EquipSlot.SHIELD, item).get("block_cost_pct", 0))
+
+
+static func shield_blocks_direction(item: int, dx: float, facing: int) -> bool:
+	var f: float = float(facing)
+	match shield_block_type(item):
+		"FRONT":
+			return dx * f >= -5.0
+		"BACK":
+			return dx * f <= 5.0
+		"FULL":
+			return true
+	return false
+
+
+static func shield_blocks_damage_type(item: int, damage_type: int) -> bool:
+	var blocks: String = shield_block_damage(item)
+	if blocks == "BOTH":
+		return true
+	if blocks == "PHYSICAL":
+		return damage_type == DamageType.PHYSICAL
+	if blocks == "MAGICAL":
+		return damage_type == DamageType.MAGICAL
+	return false
 
 
 static var MAP_ROWS: Array = Levels.map_rows()

@@ -1,7 +1,13 @@
 extends RefCounted
+
+var editor_requested: bool = false
+const AreaReplica = preload("res://areas/ashen_gate/area.gd")
+var replica_rows: Array = []
+var replica_definitions: Array = []
 # Aegis of Ash - complete game rules and simulation (renderer-agnostic).
 
 const Data = preload("res://scripts/data.gd")
+const Progression = preload("res://scripts/progression.gd")
 const World = preload("res://scripts/world.gd")
 const Controls = preload("res://scripts/controls.gd")
 
@@ -63,6 +69,13 @@ const FLOOR_GATE_MAX_X = Constants.FLOOR_GATE_MAX_X
 const PLAYER_WIDTH = Constants.PLAYER_WIDTH
 const PLAYER_HEIGHT = Constants.PLAYER_HEIGHT
 const PLAYER_MAX_HP = Constants.PLAYER_MAX_HP
+const PLAYER_STAMINA_MAX = Constants.PLAYER_STAMINA_MAX
+const PLAYER_STAMINA_ATTACK_COST = Constants.PLAYER_STAMINA_ATTACK_COST
+const PLAYER_STAMINA_DODGE_COST = Constants.PLAYER_STAMINA_DODGE_COST
+const PLAYER_STAMINA_BLOCK_TIER_COST = Constants.PLAYER_STAMINA_BLOCK_TIER_COST
+const PLAYER_STAMINA_BREAK_REFILL = Constants.PLAYER_STAMINA_BREAK_REFILL
+const PLAYER_STAMINA_REGEN_DELAY = Constants.PLAYER_STAMINA_REGEN_DELAY
+const PLAYER_STAMINA_REGEN_RATE = Constants.PLAYER_STAMINA_REGEN_RATE
 const PLAYER_GUARD_MAX = Constants.PLAYER_GUARD_MAX
 const PLAYER_GUARD_BREAK_REFILL = Constants.PLAYER_GUARD_BREAK_REFILL
 const PLAYER_GUARD_REGEN_DELAY = Constants.PLAYER_GUARD_REGEN_DELAY
@@ -87,6 +100,7 @@ const PLAYER_HURT_KNOCKBACK_X = Constants.PLAYER_HURT_KNOCKBACK_X
 const PLAYER_HURT_KNOCKBACK_Y = Constants.PLAYER_HURT_KNOCKBACK_Y
 const MAX_MOTES = Constants.MAX_MOTES
 const MOTE_DROP_CHANCE = Constants.MOTE_DROP_CHANCE
+const BOSS_FLAMES_REWARD = Constants.BOSS_FLAMES_REWARD
 const GRAVITY = Constants.GRAVITY
 const MAX_FALL = Constants.MAX_FALL
 const MOVE_SPEED = Constants.MOVE_SPEED
@@ -148,7 +162,7 @@ var menu_area_expanded: int = -1
 var pause_selection: int = Data.PauseButton.RESUME
 var pause_hover: int = -1
 var pause_options_open: bool = false
-var inventory_page: int = Data.InventoryPage.CHOICE
+var inventory_page: int = Data.InventoryPage.INVENTORY
 var inventory_menu_selection: int = 0
 var inventory_menu_hover: int = -1
 var inventory_slot: int = Data.EquipSlot.WEAPON
@@ -158,11 +172,22 @@ var inventory_hover_item: int = -1
 var inventory_hover_equip: bool = false
 var inventory_hover_back: bool = false
 var inventory_hover_close: bool = false
+var inventory_stats_index: int = 0
+var inventory_stats_hover: int = -1
+var inventory_hover_stats_spend: bool = false
+var inventory_hover_description: bool = false
+var inventory_description_open: bool = false
 var quit_confirmed: bool = false
 var ui_time: float = 0.0
 var run_time: float = 0.0
 var title_knight_time: float = 0.0
 var player: PlayerData = PlayerData.new()
+var progression: Progression.CharacterProgression:
+	get:
+		return player.progression if player != null else null
+var character_progression: Progression.CharacterProgression:
+	get:
+		return progression
 var enemies: Array = []
 var enemy_spawns: Array = []
 var boss: BossData = BossData.new()
@@ -201,6 +226,13 @@ var big_banner_duration: float = 4.4
 var toast_text: String = ""
 var toast_timer: float = 0.0
 var toast_duration: float = 2.6
+# Merged corner gain animation; all fields clear when the timer finishes.
+var flames_gain_anim_active: bool = false
+var flames_gain_anim_timer: float = 0.0
+var flames_gain_anim_duration: float = 0.9
+var flames_gain_anim_start_total: int = 0
+var flames_gain_anim_end_total: int = 0
+var flames_gain_anim_amount: int = 0
 var has_checkpoint_prompt: bool = false
 var checkpoint_prompt: String = ""
 var checkpoint_prompt_index: int = -1
@@ -224,6 +256,8 @@ var transition_visual_start: float = 0.0
 
 
 func _init() -> void:
+	replica_definitions = AreaReplica.definitions()
+	replica_rows = AreaReplica.map_rows()
 	init_setup()
 
 
@@ -246,8 +280,12 @@ func _item_kind_from_def(kind_name: String) -> int:
 			return Data.ItemKind.ARMOR_MAIL
 		"ARMOR_PLATE":
 			return Data.ItemKind.ARMOR_PLATE
+		"ARMOR_STRAWLET", "STRAWLET":
+			return Data.ItemKind.ARMOR_STRAWLET
 		"MOTE":
 			return Data.ItemKind.MOTE
+		"SPARK":
+			return Data.ItemKind.SPARK
 	return Data.ItemKind.SWORD
 
 
@@ -259,7 +297,8 @@ func init_setup() -> void:
 	enemy_spawns = []
 	items = []
 	var raw_items: Array = []
-	for def in Data.level_defs():
+	var definitions: Array = replica_definitions if not replica_definitions.is_empty() else Data.level_defs()
+	for def in definitions:
 		if def.has("checkpoint"):
 			var cp_def: Dictionary = def["checkpoint"]
 			var cp := Checkpoint.new(
@@ -317,7 +356,7 @@ func reset_boss() -> void:
 
 func reset_new_run() -> void:
 	_ensure_fallback_checkpoint()
-	map = World.LevelMap.new()
+	map = World.LevelMap.new(replica_rows)
 	particles.clear()
 	projectiles.clear()
 	hitstop = 0.0
@@ -348,6 +387,7 @@ func reset_new_run() -> void:
 	ward_hint_cooldown = 0.0
 	wall_hint_cooldown = 0.0
 	fade_in = 0.0
+	_clear_flame_gain_animation()
 	current_room = Data.Room.GATEHOUSE
 	current_area = 0
 	transition_active = false
@@ -386,6 +426,13 @@ func start_new_run() -> void:
 	play(SoundEffect.SELECT)
 
 
+func start_area_replica() -> void:
+	replica_definitions = AreaReplica.definitions()
+	replica_rows = AreaReplica.map_rows()
+	init_setup()
+	start_new_run()
+
+
 func start_level(checkpoint_index: int) -> void:
 	reset_new_run()
 	respawn_index = clampi(checkpoint_index, 0, checkpoints.size() - 1)
@@ -409,6 +456,7 @@ func return_to_title() -> void:
 
 func step(input: InputState, dt: float) -> void:
 	ui_time += dt
+	_update_flame_gain_animation(dt)
 	match screen:
 		Data.ScreenState.TITLE:
 			title_knight_time += dt
@@ -534,6 +582,86 @@ func _equip_item(slot: int, item: int) -> void:
 
 func _equip_armor(index: int) -> void:
 	UI._equip_armor(self, index)
+
+
+func stat_value(stat) -> float:
+	return player.stat_value(stat)
+
+
+func stat_level(stat) -> int:
+	return player.stat_level(stat)
+
+
+func upgrade_stat(stat, levels: int = 1) -> bool:
+	return player.upgrade_stat(stat, levels)
+
+
+func spark_count() -> int:
+	return player.progression.spark_count()
+
+
+func add_sparks(amount: int = 1) -> void:
+	player.progression.add_sparks(amount)
+
+
+func flame_count() -> int:
+	return player.progression.flame_count()
+
+
+func flame_reward_for_enemy(kind: int) -> int:
+	return Enemies.flame_reward_for_enemy(kind)
+
+
+func add_flames(amount: int) -> void:
+	if amount <= 0 or player == null or player.progression == null:
+		return
+	var old_total: int = player.progression.flames
+	player.progression.add_flames(amount)
+	var new_total: int = player.progression.flames
+	if not flames_gain_anim_active:
+		flames_gain_anim_active = true
+		flames_gain_anim_start_total = old_total
+		flames_gain_anim_amount = amount
+	else:
+		flames_gain_anim_amount += amount
+	flames_gain_anim_end_total = new_total
+	flames_gain_anim_timer = flames_gain_anim_duration
+
+
+func _update_flame_gain_animation(dt: float) -> void:
+	if not flames_gain_anim_active:
+		return
+	flames_gain_anim_timer = maxf(0.0, flames_gain_anim_timer - dt)
+	if flames_gain_anim_timer <= 0.0:
+		_clear_flame_gain_animation()
+
+
+func _clear_flame_gain_animation() -> void:
+	flames_gain_anim_active = false
+	flames_gain_anim_timer = 0.0
+	flames_gain_anim_start_total = 0
+	flames_gain_anim_end_total = 0
+	flames_gain_anim_amount = 0
+
+
+func flame_gain_progress() -> float:
+	if not flames_gain_anim_active or flames_gain_anim_duration <= 0.0:
+		return 1.0
+	return clampf(1.0 - flames_gain_anim_timer / flames_gain_anim_duration, 0.0, 1.0)
+
+
+func flame_gain_display_total() -> int:
+	var t: float = flame_gain_progress()
+	return roundi(lerpf(float(flames_gain_anim_start_total), float(flames_gain_anim_end_total), t))
+
+
+func spend_spark(stat) -> bool:
+	return player.progression.spend_spark(stat)
+
+
+func reset_progression() -> void:
+	if player != null and player.progression != null:
+		player.progression.reset()
 
 
 func _wants_quit(input: InputState) -> bool:
@@ -796,6 +924,14 @@ func player_jump_speed() -> float:
 	return Player.player_jump_speed(self)
 
 
+func player_dodge_cooldown() -> float:
+	return Player.player_dodge_cooldown(self)
+
+
+func max_motes() -> int:
+	return Progression.effective_max_motes(player.progression if player != null else null)
+
+
 func start_attack() -> void:
 	Player.start_attack(self)
 
@@ -860,12 +996,17 @@ func rest_at_checkpoint(index: int) -> void:
 
 # MARK: Damage to player
 
+func block_stamina_cost(damage_kind: int) -> float:
+	var shield_kind: int = player.equipped_shield if player != null else Data.ShieldKind.NO_SHIELD
+	return PlayerCombat.block_stamina_cost_for_shield(shield_kind, damage_kind)
+
+
 func block_cost(is_projectile: bool, heavy: bool) -> float:
 	return PlayerCombat.block_cost(self, is_projectile, heavy)
 
 
-func resolve_player_hit(damage_kind: int, source_x: float, source_y: float, blockable: bool, heavy: bool, is_projectile: bool = false, raw_hearts: float = -1.0) -> int:
-	return PlayerCombat.resolve_player_hit(self, damage_kind, source_x, source_y, blockable, heavy, is_projectile, raw_hearts)
+func resolve_player_hit(damage_kind: int, source_x: float, source_y: float, blockable: bool, heavy: bool, is_projectile: bool = false, raw_hearts: float = -1.0, damage_type: int = 0) -> int:
+	return PlayerCombat.resolve_player_hit(self, damage_kind, source_x, source_y, blockable, heavy, is_projectile, raw_hearts, damage_type)
 
 
 func start_player_death() -> void:

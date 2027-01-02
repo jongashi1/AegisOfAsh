@@ -41,6 +41,7 @@ const DATA := {
 	"items": [
 		{"kind": "MOTE", "x": 848.0, "y": 390.0, "order": 6},
 		{"kind": "MOTE", "x": 880.0, "y": 390.0, "order": 7},
+		{"kind": "ARMOR_STRAWLET", "x": 864.0, "y": 390.0, "order": 8},
 	],
 	"surface_torches": [
 		[41.5 * TILE_PX, 480.0], [52.5 * TILE_PX, 480.0], [58.5 * TILE_PX, 480.0],

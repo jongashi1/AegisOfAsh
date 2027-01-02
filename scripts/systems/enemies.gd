@@ -33,6 +33,17 @@ static func _enemy_kind_from_def(g, kind_name: String) -> int:
 			return EnemyKind.SENTINEL
 	return EnemyKind.HUSK
 
+static func flame_reward_for_enemy(kind: int) -> int:
+	match kind:
+		EnemyKind.BAT:
+			return Constants.ENEMY_FLAMES_BAT
+		EnemyKind.HUSK:
+			return Constants.ENEMY_FLAMES_HUSK
+		EnemyKind.SENTINEL:
+			return Constants.ENEMY_FLAMES_SENTINEL
+	return 0
+
+
 static func _make_spawn(g, kind: int, x: float, y: float, mn: float, mx: float, face: int) -> EnemySpawn:
 	var s := EnemySpawn.new()
 	s.kind = kind
@@ -479,6 +490,7 @@ static func damage_enemy_split(g, i: int, physical: float, magical: float, from_
 		if e.kind == EnemyKind.BAT:
 			e.vel = Vector2(dir * 90.0, -50.0)
 		g.stats.kills += 1
+		g.add_flames(flame_reward_for_enemy(e.kind))
 		var drop_point := Vector2(e.pos.x, e.pos.y - (0.0 if e.kind == EnemyKind.BAT else 8.0))
 		if g.maybe_drop_mote(drop_point):
 			g.spawn_burst(drop_point, 8, [Data.rgb(0xFFE08A), Data.rgb(0xFF9B4A), Data.rgb(0xFFFFFF)], 12.0, 45.0, 0.25, 0.55, 1, 2, -15.0, ParticleKind.EMBER)

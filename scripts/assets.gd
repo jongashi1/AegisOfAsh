@@ -10,6 +10,9 @@ const NoShieldTexture: Texture2D = preload("res://assets/icons/no_shield.png")
 const NoArmorTexture: Texture2D = preload("res://assets/icons/no_armor.png")
 const PlainShieldTexture: Texture2D = preload("res://assets/icons/plain_shield.png")
 const AegisCoreTexture: Texture2D = preload("res://assets/icons/aegis_core.png")
+const SparkTexture: Texture2D = preload("res://assets/icons/spark.png")
+const FlamesTexture: Texture2D = preload("res://assets/icons/flames.png")
+const StrawlmetTexture: Texture2D = preload("res://assets/icons/strawlmet.png")
 
 static var _texture_cache: Dictionary = {}
 
@@ -46,6 +49,18 @@ static func plain_shield_texture() -> Texture2D:
 
 static func aegis_core_texture() -> Texture2D:
 	return AegisCoreTexture
+
+
+static func spark_texture() -> Texture2D:
+	return SparkTexture
+
+
+static func flames_texture() -> Texture2D:
+	return FlamesTexture
+
+
+static func strawlmet_texture() -> Texture2D:
+	return StrawlmetTexture
 
 
 static func leather_set_texture() -> Texture2D:

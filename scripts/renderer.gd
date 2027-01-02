@@ -62,6 +62,26 @@ static func draw_aegis_core_icon(ci: CanvasItem, x: int, y: int) -> void:
 	Assets.draw_aegis_core_icon(ci, x, y)
 
 
+static func spark_texture() -> Texture2D:
+	return TextureAssets.spark_texture()
+
+
+static func draw_spark_icon(ci: CanvasItem, x: int, y: int) -> void:
+	Assets.draw_spark_icon(ci, x, y)
+
+
+static func flames_texture() -> Texture2D:
+	return TextureAssets.flames_texture()
+
+
+static func strawlmet_texture() -> Texture2D:
+	return TextureAssets.strawlmet_texture()
+
+
+static func draw_flames_icon(ci: CanvasItem, x: int, y: int, alpha: float = 1.0) -> void:
+	Assets.draw_flames_icon(ci, x, y, alpha)
+
+
 static func emberbrand_texture() -> Texture2D:
 	return TextureAssets.emberbrand_texture()
 
@@ -260,6 +280,22 @@ static func draw_item_art_centered(ci: CanvasItem, slot: int, item: int, cx: int
 
 static func draw_inventory_tab(ci: CanvasItem, slot: int, selected: bool, hovered: bool) -> void:
 	Inventory.draw_inventory_tab(ci, slot, selected, hovered)
+
+
+static func draw_inventory_page_tab(ci: CanvasItem, index: int, selected: bool, hovered: bool) -> void:
+	Inventory.draw_inventory_page_tab(ci, index, selected, hovered)
+
+
+static func draw_inventory_nav(ci: CanvasItem, g) -> void:
+	Inventory.draw_inventory_nav(ci, g)
+
+
+static func draw_flames_counter(ci: CanvasItem, g) -> void:
+	Inventory.draw_flames_counter(ci, g)
+
+
+static func draw_inventory_description_box(ci: CanvasItem, g, slot: int, item: int) -> void:
+	Inventory.draw_inventory_description_box(ci, g, slot, item)
 
 
 static func draw_inventory_preview(ci: CanvasItem, g, slot: int, item: int) -> void:

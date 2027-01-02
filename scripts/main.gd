@@ -5,6 +5,8 @@ const Data = preload("res://scripts/data.gd")
 const GS = preload("res://scripts/game_state.gd")
 const Renderer = preload("res://scripts/renderer.gd")
 const GameAudio = preload("res://scripts/audio.gd")
+const LevelEditor = preload("res://scripts/editor/level_editor.gd")
+@export var start_native_area := false
 
 # Declarative mapping from remappable action ids to InputState fields. Held
 # actions are continuous; pressed actions emit once per fixed simulation step.
@@ -49,6 +51,65 @@ var accumulator: float = 0.0
 var quit_requested: bool = false
 var mouse_pos: Vector2 = Vector2(-1, -1)
 var mouse_clicked: bool = false
+var editor: Control
+var editor_layer: CanvasLayer
+var area_playing := false
+var editor_game_state
+
+
+func open_level_editor() -> void:
+	editor_layer = CanvasLayer.new()
+	editor_layer.layer = 20
+	add_child(editor_layer)
+	editor = LevelEditor.new()
+	editor_layer.add_child(editor)
+	editor.connect("closed", close_level_editor)
+	editor.connect("sound_requested", _on_sound)
+	editor.connect("play_area_requested", play_area_replica)
+
+
+func play_area_replica() -> void:
+	if area_playing:
+		return
+	editor_game_state = state
+	state = GS.new()
+	state.controls = editor_game_state.controls
+	state.show_touch_controls = editor_game_state.show_touch_controls
+	state.sound_played.connect(_on_sound)
+	state.start_area_replica()
+	area_playing = true
+	editor_layer.visible = false
+	held.clear()
+	pressed.clear()
+	joy_held.clear()
+	joy_pressed.clear()
+	accumulator = 0.0
+
+
+func return_to_area_editor() -> void:
+	state = editor_game_state
+	editor_game_state = null
+	area_playing = false
+	editor_layer.visible = true
+	held.clear()
+	pressed.clear()
+	joy_held.clear()
+	joy_pressed.clear()
+	mouse_clicked = false
+	accumulator = 0.0
+	queue_redraw()
+
+
+func close_level_editor() -> void:
+	editor_layer.queue_free()
+	editor = null
+	editor_layer = null
+	held.clear()
+	pressed.clear()
+	joy_held.clear()
+	joy_pressed.clear()
+	state.editor_requested = false
+
 
 
 func _ready() -> void:
@@ -59,6 +120,8 @@ func _ready() -> void:
 	audio.name = "Audio"
 	add_child(audio)
 	state.sound_played.connect(_on_sound)
+	if start_native_area:
+		state.start_area_replica()
 	# Make sure this node receives key events and redraws every frame.
 	set_process_input(true)
 	set_process(true)
@@ -78,6 +141,8 @@ func _on_sound(effect: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if editor != null and not area_playing:
+		return
 	if event is InputEventKey:
 		var ke: InputEventKey = event
 		var code: int = ke.keycode
@@ -225,6 +290,9 @@ func _build_input() -> GS.InputState:
 	inp.quit_pressed = pressed.has(KEY_Q)
 	# Space is both Jump and Confirm; Confirm takes priority in menus.
 	inp.menu_up_pressed = inp.jump_pressed and not inp.confirm_pressed
+	# Inventory/Stats page switching (keyboard Q/E or Page Up/Down, controller shoulders).
+	inp.menu_page_prev_pressed = pressed.has(KEY_Q) or pressed.has(KEY_PAGEUP) or pressed.has(KEY_BRACKETLEFT) or joy_pressed.has(JOY_BUTTON_LEFT_SHOULDER)
+	inp.menu_page_next_pressed = pressed.has(KEY_E) or pressed.has(KEY_PAGEDOWN) or pressed.has(KEY_BRACKETRIGHT) or joy_pressed.has(JOY_BUTTON_RIGHT_SHOULDER)
 	inp.pointer_pressed = mouse_clicked
 	inp.pointer_pos = _pointer_logical_pos()
 	inp.cancel_pressed = pressed.has(KEY_ESCAPE)
@@ -251,6 +319,9 @@ func _pointer_logical_pos() -> Vector2:
 func _process(delta: float) -> void:
 	if quit_requested:
 		return
+	if editor != null and not area_playing:
+		accumulator = 0.0
+		return
 	var frame_dt: float = minf(delta, 0.1)
 	accumulator += frame_dt
 	var fixed := 1.0 / 60.0
@@ -265,6 +336,14 @@ func _process(delta: float) -> void:
 		touch_new_press.clear()
 		mouse_clicked = false
 		state.step(inp, fixed)
+		if area_playing and state.screen == Data.ScreenState.TITLE:
+			return_to_area_editor()
+			return
+		if state.editor_requested:
+			state.editor_requested = false
+			open_level_editor()
+			accumulator = 0.0
+			return
 		if state.controls.dirty:
 			state.controls.save_to_disk()
 		accumulator -= fixed

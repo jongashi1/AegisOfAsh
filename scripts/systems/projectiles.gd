@@ -78,7 +78,8 @@ static func update_projectiles(g, dt: float) -> void:
 			if not pr.friendly:
 				if hit_rect.intersects(World.rect_inset(g.player.box(), -1.0, -1.0)) and not g.player.dead:
 					var source_x: float = pr.pos.x if pr.kind == ProjectileKind.SHOCKWAVE else pr.pos.x - pr.vel.x * 0.08
-					var outcome: int = g.resolve_player_hit(pr.damage_kind, source_x, pr.pos.y, true, true, pr.kind != ProjectileKind.SHOCKWAVE)
+					var dmg_type: int = Data.DamageType.PHYSICAL if pr.kind == ProjectileKind.SHOCKWAVE else Data.DamageType.MAGICAL
+					var outcome: int = g.resolve_player_hit(pr.damage_kind, source_x, pr.pos.y, true, true, pr.kind != ProjectileKind.SHOCKWAVE, -1.0, dmg_type)
 					if outcome == HitOutcome.BLOCKED:
 						if g.player.equipped_shield == Data.ShieldKind.AEGIS_CORE and pr.reflectable:
 							pr.friendly = true

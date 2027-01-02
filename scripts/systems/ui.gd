@@ -120,6 +120,8 @@ static func _activate_menu_button(g, index: int) -> void:
 					g._open_menu_page(Data.MenuPage.MORE)
 				Data.MainMenuButton.QUIT:
 					g.quit_confirmed = true
+				Data.MainMenuButton.EDITOR:
+					g.editor_requested = true
 		Data.MenuPage.PLAY:
 			match index:
 				Data.PlayMenuButton.NEW_GAME:
@@ -239,6 +241,9 @@ static func _clear_inventory_hover(g) -> void:
 	g.inventory_hover_equip = false
 	g.inventory_hover_back = false
 	g.inventory_hover_close = false
+	g.inventory_stats_hover = -1
+	g.inventory_hover_stats_spend = false
+	g.inventory_hover_description = false
 
 static func _open_inventory(g) -> void:
 	if g.player.equipped_weapon == Data.WeaponKind.EMBERBRAND:
@@ -246,11 +251,14 @@ static func _open_inventory(g) -> void:
 	if g.player.equipped_shield == Data.ShieldKind.AEGIS_CORE:
 		g.player.owned_shields[Data.ShieldKind.AEGIS_CORE] = true
 	g.screen = Data.ScreenState.INVENTORY
-	g.inventory_page = Data.InventoryPage.CHOICE
+	g.inventory_page = Data.InventoryPage.INVENTORY
 	g.inventory_menu_selection = 0
 	g.inventory_menu_hover = -1
 	g.inventory_slot = Data.EquipSlot.WEAPON
 	g.inventory_item = g.equipment_current(Data.EquipSlot.WEAPON)
+	g.inventory_stats_index = 0
+	g.inventory_stats_hover = -1
+	g.inventory_description_open = false
 	g._clear_inventory_hover()
 	g.play(SoundEffect.SELECT)
 
@@ -261,57 +269,35 @@ static func _close_inventory(g) -> void:
 	g.play(SoundEffect.SELECT)
 
 static func _back_to_inventory_menu(g) -> void:
-	g.inventory_page = Data.InventoryPage.CHOICE
-	g.inventory_menu_selection = 0
-	g.inventory_menu_hover = -1
+	# No intermediate choice screen remains; Back/close exits the interface.
+	_close_inventory(g)
+
+static func _choose_inventory_page(g, index: int) -> void:
+	if index < 0 or index >= Data.INVENTORY_MENU_OPTIONS.size():
+		return
+	if index == 0:
+		g.inventory_page = Data.InventoryPage.INVENTORY
+	elif index == 1:
+		g.inventory_page = Data.InventoryPage.STATS
+	g.inventory_menu_selection = index
+	g.inventory_description_open = false
 	g._clear_inventory_hover()
 	g.play(SoundEffect.SELECT)
 
-static func _choose_inventory_page(g, index: int) -> void:
-	if index == 0:
-		g.inventory_page = Data.InventoryPage.INVENTORY
-		g.inventory_slot = Data.EquipSlot.WEAPON
-		g.inventory_item = g.equipment_current(Data.EquipSlot.WEAPON)
-		g._clear_inventory_hover()
-		g.play(SoundEffect.SELECT)
-	elif index == 1:
-		g.inventory_page = Data.InventoryPage.STATS
-		g.inventory_hover_close = false
-		g.play(SoundEffect.SELECT)
-
 static func _step_inventory_choice(g, input: InputState) -> void:
-	var count: int = Data.INVENTORY_MENU_OPTIONS.size()
-	g.inventory_menu_hover = Data.inventory_menu_at(input.pointer_pos)
-	if input.pointer_pressed:
-		if g.inventory_menu_hover >= 0:
-			g.inventory_menu_selection = g.inventory_menu_hover
-			g._choose_inventory_page(g.inventory_menu_selection)
-			return
-	if input.inventory_pressed or input.pause_pressed:
-		g._close_inventory()
-		return
-	if input.menu_left_pressed or input.menu_up_pressed:
-		g.inventory_menu_selection = (g.inventory_menu_selection + count - 1) % count
-		g.play(SoundEffect.SELECT)
-	elif input.menu_right_pressed or input.menu_down_pressed:
-		g.inventory_menu_selection = (g.inventory_menu_selection + 1) % count
-		g.play(SoundEffect.SELECT)
-	elif input.confirm_pressed:
-		g._choose_inventory_page(g.inventory_menu_selection)
+	if g.inventory_page == Data.InventoryPage.CHOICE:
+		g.inventory_page = Data.InventoryPage.INVENTORY
+	_step_inventory(g, input)
 
 static func _step_inventory_stats(g, input: InputState) -> void:
-	g.inventory_hover_close = Data.inventory_close_rect().has_point(input.pointer_pos)
-	if input.pointer_pressed and g.inventory_hover_close:
-		g._close_inventory()
-		return
-	if input.inventory_pressed or input.pause_pressed:
-		g._close_inventory()
+	_step_inventory(g, input)
 
 static func _select_inventory_tab(g, slot: int) -> void:
 	if slot < 0 or slot >= Data.EQUIP_SLOT_COUNT:
 		return
 	g.inventory_slot = slot
 	g.inventory_item = g.equipment_current(slot)
+	g.inventory_description_open = false
 	var options: Array = g.equipment_options(slot)
 	if not options.has(g.inventory_item) and not options.is_empty():
 		g.inventory_item = int(options[0])
@@ -338,59 +324,107 @@ static func _cycle_inventory_selection(g, dir: int) -> void:
 	else:
 		idx = (idx + dir + options.size()) % options.size()
 	g.inventory_item = int(options[idx])
+	g.inventory_description_open = false
 	g.play(SoundEffect.SELECT)
 
 static func _step_inventory(g, input: InputState) -> void:
 	if g.inventory_page == Data.InventoryPage.CHOICE:
-		g._step_inventory_choice(input)
-		return
-	if g.inventory_page == Data.InventoryPage.STATS:
-		g._step_inventory_stats(input)
-		return
+		g.inventory_page = Data.InventoryPage.INVENTORY
 	g._clear_inventory_hover()
 	var pos: Vector2 = input.pointer_pos
-	var hovered_tab: int = Data.inventory_tab_at(pos)
-	var hovered_grid: int = Data.inventory_grid_at(pos)
-	var options: Array = g.equipment_options(g.inventory_slot)
-	g.inventory_hover_tab = hovered_tab
-	g.inventory_hover_equip = Data.inventory_equip_rect().has_point(pos)
-	g.inventory_hover_back = Data.inventory_back_rect().has_point(pos)
+	var on_inventory: bool = g.inventory_page == Data.InventoryPage.INVENTORY
+	var hovered_page: int = Data.inventory_page_at(pos)
+	g.inventory_menu_hover = hovered_page
 	g.inventory_hover_close = Data.inventory_close_rect().has_point(pos)
-	if hovered_grid >= 0 and hovered_grid < options.size():
-		g.inventory_hover_item = int(options[hovered_grid])
+	var hovered_tab: int = -1
+	var hovered_grid: int = -1
+	var options: Array = []
+	var hovered_stats_row: int = -1
+	if on_inventory:
+		hovered_tab = Data.inventory_tab_at(pos)
+		hovered_grid = Data.inventory_grid_at(pos)
+		options = g.equipment_options(g.inventory_slot)
+		g.inventory_hover_tab = hovered_tab
+		g.inventory_hover_equip = Data.inventory_equip_rect().has_point(pos)
+		var desc_rect: Rect2 = Data.inventory_description_box_rect() if g.inventory_description_open else Data.inventory_description_toggle_rect()
+		g.inventory_hover_description = desc_rect.has_point(pos)
+		if hovered_grid >= 0 and hovered_grid < options.size():
+			g.inventory_hover_item = int(options[hovered_grid])
+	else:
+		hovered_stats_row = Data.inventory_stats_row_at(pos)
+		g.inventory_stats_hover = hovered_stats_row
+		g.inventory_hover_stats_spend = Data.inventory_stats_spend_rect().has_point(pos)
 	if input.pointer_pressed:
 		if g.inventory_hover_close:
 			g._close_inventory()
 			return
-		if g.inventory_hover_back:
-			g._back_to_inventory_menu()
+		if hovered_page >= 0:
+			var target_page: int = Data.InventoryPage.INVENTORY if hovered_page == 0 else Data.InventoryPage.STATS
+			if g.inventory_page != target_page or g.inventory_menu_selection != hovered_page:
+				g._choose_inventory_page(hovered_page)
 			return
-		if g.inventory_hover_equip:
-			g._equip_inventory_selection()
-			return
-		if hovered_tab >= 0:
-			if hovered_tab != g.inventory_slot:
-				g._select_inventory_tab(hovered_tab)
+		if on_inventory:
+			if g.inventory_hover_description:
+				g.inventory_description_open = not g.inventory_description_open
+				g.inventory_hover_description = (Data.inventory_description_box_rect() if g.inventory_description_open else Data.inventory_description_toggle_rect()).has_point(pos)
 				g.play(SoundEffect.SELECT)
-			elif g.inventory_item != g.equipment_current(hovered_tab):
-				# Clicking the active tab snaps selection back to what is equipped.
-				g.inventory_item = g.equipment_current(hovered_tab)
-				g.play(SoundEffect.SELECT)
-			return
-		if hovered_grid >= 0:
-			if hovered_grid < options.size():
-				var clicked_item: int = int(options[hovered_grid])
-				if clicked_item == g.inventory_item:
-					# A second click on the selected square equips it.
-					g._equip_inventory_selection()
-				else:
-					g.inventory_item = clicked_item
+				return
+			if g.inventory_hover_equip:
+				g._equip_inventory_selection()
+				return
+			if hovered_tab >= 0:
+				if hovered_tab != g.inventory_slot:
+					g._select_inventory_tab(hovered_tab)
 					g.play(SoundEffect.SELECT)
+				elif g.inventory_item != g.equipment_current(hovered_tab):
+					# Clicking the active tab snaps selection back to what is equipped.
+					g.inventory_item = g.equipment_current(hovered_tab)
+					g.inventory_description_open = false
+					g.play(SoundEffect.SELECT)
+				return
+			if hovered_grid >= 0:
+				if hovered_grid < options.size():
+					var clicked_item: int = int(options[hovered_grid])
+					if clicked_item == g.inventory_item:
+						# A second click on the selected square equips it.
+						g._equip_inventory_selection()
+					else:
+						g.inventory_item = clicked_item
+						g.inventory_description_open = false
+						g.play(SoundEffect.SELECT)
+				else:
+					g.play(SoundEffect.DENY_SOFT)
+				return
+		elif g.inventory_hover_stats_spend:
+			if g.spend_spark(g.inventory_stats_index):
+				g.play(SoundEffect.SELECT)
 			else:
 				g.play(SoundEffect.DENY_SOFT)
-			return
-	if input.inventory_pressed or input.pause_pressed:
+		elif hovered_stats_row >= 0:
+			if g.inventory_stats_index != hovered_stats_row:
+				g.inventory_stats_index = hovered_stats_row
+				g.play(SoundEffect.SELECT)
+		return
+	if input.inventory_pressed or input.pause_pressed or input.cancel_pressed:
 		g._close_inventory()
+		return
+	if input.menu_page_prev_pressed or input.menu_page_next_pressed:
+		var next_index: int = 1 if on_inventory else 0
+		g._choose_inventory_page(next_index)
+		return
+	if not on_inventory:
+		var stat_count: int = Data.Progression.STAT_COUNT
+		if input.menu_up_pressed or input.menu_left_pressed:
+			g.inventory_stats_index = (g.inventory_stats_index + stat_count - 1) % stat_count
+			g.play(SoundEffect.SELECT)
+		elif input.menu_down_pressed or input.menu_right_pressed:
+			g.inventory_stats_index = (g.inventory_stats_index + 1) % stat_count
+			g.play(SoundEffect.SELECT)
+		elif input.confirm_pressed:
+			if g.spend_spark(g.inventory_stats_index):
+				g.play(SoundEffect.SELECT)
+			else:
+				g.play(SoundEffect.DENY_SOFT)
 		return
 	if input.menu_left_pressed:
 		g._select_inventory_tab((g.inventory_slot + Data.EQUIP_SLOT_COUNT - 1) % Data.EQUIP_SLOT_COUNT)
@@ -439,6 +473,8 @@ static func equipment_options(g, slot: int) -> Array:
 				armors.append(Data.ArmorKind.MAIL)
 			if g.player.owns_armor(Data.ArmorKind.PLATE):
 				armors.append(Data.ArmorKind.PLATE)
+			if g.player.owns_armor(Data.ArmorKind.STRAWLET):
+				armors.append(Data.ArmorKind.STRAWLET)
 			return armors
 	return []
 
@@ -462,11 +498,13 @@ static func _equip_item(g, slot: int, item: int) -> void:
 			g._equip_armor(item)
 
 static func _equip_armor(g, index: int) -> void:
-	if index != Data.ArmorKind.NO_ARMOR:
+	if not Data.EQUIPMENT_CATALOG[Data.EquipSlot.ARMOR].has(index):
 		index = clampi(index, 0, Data.ARMOR_COUNT - 1)
 	if index == g.player.equipped_armor:
 		return
-	# Armor changes Protection only; heart capacity stays fixed.
+	if index != Data.ArmorKind.NO_ARMOR:
+		g.player.owned_armors[index] = true
+	# Armor changes Protection/abilities; heart capacity stays fixed.
 	g.player.equipped_armor = index
 
 static func _wants_quit(g, input: InputState) -> bool:

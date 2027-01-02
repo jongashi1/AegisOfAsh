@@ -12,49 +12,49 @@ const COLOR_GOLD_LIGHT = Style.COLOR_GOLD_LIGHT
 const COLOR_TEXT_SHADOW = Style.COLOR_TEXT_SHADOW
 
 static var _motes_count_cached: int = -1
+static var _motes_max_cached: int = -1
 static var _motes_text_cached: String = ""
 static var _motes_width_cached: int = 0
 
 static func render_hud(ci: CanvasItem, g) -> void:
 	var p = g.player
-	D.blend_rect(ci, 5, 5, 86, 43, Data.rgb(0x08060F), 110)
-	D.blend_h_line(ci, 5, 5, 86, Data.rgb(0xE4B45A), 70)
-	for i in range(p.max_hp):
+	var heart_count: int = maxi(1, int(ceil(p.max_hp)))
+	var hud_w: int = maxi(86, heart_count * 11 + 6)
+	D.blend_rect(ci, 5, 5, hud_w, 43, Data.rgb(0x08060F), 110)
+	D.blend_h_line(ci, 5, 5, hud_w, Data.rgb(0xE4B45A), 70)
+	for i in range(heart_count):
+		var capacity: float = clampf(p.max_hp - float(i), 0.0, 1.0)
 		var fill: float = clampf(p.hp - float(i), 0.0, 1.0)
 		var pulse: bool = fill > 0.0 and p.hp <= 1.0 and int(g.ui_time * 6.0) % 2 == 0
-		D.draw_heart(ci, 9 + i * 11, 8, fill, pulse)
+		D.draw_heart(ci, 9 + i * 11, 8, fill, pulse, capacity)
 	var gx := 9
 	var gy := 20
 	var gw := 64
 	var gh := 5
-	if p.equipped_shield != Data.ShieldKind.NO_SHIELD:
-		D.rect(ci, gx - 1, gy - 1, gw + 2, gh + 2, Data.rgb(0x08060F))
-		D.rect(ci, gx, gy, gw, gh, Data.rgb(0x261D33))
-		var gf: float = clampf(p.guard_meter / 100.0, 0.0, 1.0)
-		var g_w: int = roundi(float(gw) * gf)
-		if g_w > 0:
-			var blink: bool = p.guard_broken > 0.0 and int(g.ui_time * 20.0) % 2 == 0
-			var c1: Color
-			var c2: Color
-			if p.guard_broken > 0.0:
-				c1 = Data.rgb(0xFF5A4A); c2 = Data.rgb(0xFFB06A)
-			elif p.equipped_shield == Data.ShieldKind.AEGIS_CORE:
-				c1 = Data.rgb(0x3FB6C4); c2 = Data.rgb(0xB8FFFA)
-			else:
-				c1 = Data.rgb(0x5E7FB0); c2 = Data.rgb(0xC6DDF5)
-			if blink:
-				D.rect(ci, gx, gy, g_w, gh, Data.rgb(0x8A3A3A))
-			elif g_w <= 2:
-				D.rect(ci, gx, gy, g_w, gh, c1)
-			else:
-				D.gradient_rect(ci, gx, gy, g_w, gh, c1, c2)
-				D.h_line(ci, gx, gy, g_w, Data.with_alpha(Data.rgb(0xFFFFFF), 230 if p.guard_flash > 0.0 else 80))
-			if p.guard_flash > 0.0 and g_w > 2:
-				D.blend_rect(ci, gx, gy, g_w, gh, Data.rgb(0xFFFFFF), int(minf(220.0, p.guard_flash * 800.0)))
-		if p.guard_broken > 0.0:
-			PixelFont.draw(ci, "BROKEN", gx + gw + 5, gy - 1, Data.rgb(0xFF8A72), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x08060F))
-	else:
-		PixelFont.draw(ci, Data.equipment_name(Data.EquipSlot.SHIELD, Data.ShieldKind.NO_SHIELD), gx, gy - 1, Data.rgb(0x8C82A6), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x08060F))
+	# Stamina bar (always visible; vigor sets its maximum).
+	D.rect(ci, gx - 1, gy - 1, gw + 2, gh + 2, Data.rgb(0x08060F))
+	D.rect(ci, gx, gy, gw, gh, Data.rgb(0x261D33))
+	var sf: float = p.stamina_fraction()
+	var g_w: int = roundi(float(gw) * sf)
+	if g_w > 0:
+		var blink: bool = p.stamina_broken > 0.0 and int(g.ui_time * 20.0) % 2 == 0
+		var c1: Color
+		var c2: Color
+		if p.stamina_broken > 0.0:
+			c1 = Data.rgb(0xFF5A4A); c2 = Data.rgb(0xFFB06A)
+		else:
+			c1 = Data.rgb(0xB8863E); c2 = Data.rgb(0xFFE4A6)
+		if blink:
+			D.rect(ci, gx, gy, g_w, gh, Data.rgb(0x8A3A3A))
+		elif g_w <= 2:
+			D.rect(ci, gx, gy, g_w, gh, c1)
+		else:
+			D.gradient_rect(ci, gx, gy, g_w, gh, c1, c2)
+			D.h_line(ci, gx, gy, g_w, Data.with_alpha(Data.rgb(0xFFFFFF), 230 if p.stamina_flash > 0.0 else 80))
+		if p.stamina_flash > 0.0 and g_w > 2:
+			D.blend_rect(ci, gx, gy, g_w, gh, Data.rgb(0xFFFFFF), int(minf(220.0, p.stamina_flash * 800.0)))
+	if p.stamina_broken > 0.0:
+		PixelFont.draw(ci, "BROKEN", gx + gw + 5, gy - 1, Data.rgb(0xFF8A72), 1, PixelFont.ALIGN_LEFT, Data.rgb(0x08060F))
 	var hud_weapon: int = g.equipped_weapon_kind()
 	if hud_weapon == Data.WeaponKind.EMBERBRAND:
 		Assets.draw_emberbrand_icon(ci, 5, 26)
@@ -76,9 +76,11 @@ static func render_hud(ci: CanvasItem, g) -> void:
 		var t2: int = int(g.ui_time * 4.0 + 1.0) % 2
 		D.px(ci, 36, 26 + t2, Data.rgb(0x8DF4FF))
 		D.px(ci, 22 + t2, 40, Data.rgb(COLOR_GOLD_LIGHT))
-	if g.stats.motes != _motes_count_cached:
+	var max_motes: int = g.max_motes()
+	if g.stats.motes != _motes_count_cached or max_motes != _motes_max_cached:
 		_motes_count_cached = g.stats.motes
-		_motes_text_cached = "H: %d/%d" % [g.stats.motes, GS.MAX_MOTES]
+		_motes_max_cached = max_motes
+		_motes_text_cached = "H: %d/%d" % [g.stats.motes, max_motes]
 		_motes_width_cached = PixelFont.width(_motes_text_cached)
 	var motes_text: String = _motes_text_cached
 	var tw: int = _motes_width_cached
@@ -86,6 +88,7 @@ static func render_hud(ci: CanvasItem, g) -> void:
 	D.blend_rect(ci, rx - tw - 26, 7, tw + 30, 17, Data.rgb(0x08060F), 110)
 	D.draw_mote_icon(ci, rx - tw - 18, 12, Data.rgb(0xFFB04A))
 	PixelFont.draw(ci, motes_text, rx, 12, Data.rgb(0xFFE6B0) if g.stats.motes > 0 else Data.rgb(0xA79FB8), 1, PixelFont.ALIGN_RIGHT, Data.rgb(0x08060F))
+	draw_flames_gain_popup(ci, g)
 
 	var b = g.boss
 	if b.active and (b.alive or b.state == GS.BossState.DYING) and g.screen != Data.ScreenState.ENDING:
@@ -139,6 +142,28 @@ static func render_hud(ci: CanvasItem, g) -> void:
 		draw_big_banner(ci, g)
 	elif g.zone_banner_timer > 0.0 and g.zone_banner_title != "" and g.screen == Data.ScreenState.PLAYING and not g.boss.active:
 		draw_zone_banner(ci, g)
+
+static func draw_flames_gain_popup(ci: CanvasItem, g) -> void:
+	if not g.flames_gain_anim_active or g.flames_gain_anim_timer <= 0.0:
+		return
+	var progress: float = g.flame_gain_progress()
+	var alpha: float = 1.0
+	if g.flames_gain_anim_timer < 0.25:
+		alpha = clampf(g.flames_gain_anim_timer / 0.25, 0.0, 1.0)
+	var text: String = "+%d  FLAMES %d" % [g.flames_gain_anim_amount, g.flame_gain_display_total()]
+	var tw: int = PixelFont.width(text)
+	var box_w: int = tw + 26
+	var box_x: int = Data.WIDTH - 8 - box_w
+	var box_y: int = 28 - roundi(progress * 4.0)
+	var box_h: int = 21
+	D.blend_rect(ci, box_x, box_y, box_w, box_h, Data.rgb(0x08060F), int(170.0 * alpha))
+	D.blend_rect(ci, box_x, box_y, box_w, 1, Data.rgb(0xE4B45A), int(180.0 * alpha))
+	D.blend_rect(ci, box_x, box_y + box_h - 1, box_w, 1, Data.rgb(0xE4B45A), int(120.0 * alpha))
+	Assets.draw_flames_icon(ci, box_x + 6, box_y + 4, alpha)
+	var text_color: Color = Data.with_alpha(Data.rgb(0xFFE6B0), int(255.0 * alpha))
+	var shadow_color: Color = Data.with_alpha(Data.rgb(0x08060F), int(255.0 * alpha))
+	PixelFont.draw(ci, text, box_x + 20, box_y + 7, text_color, 1, PixelFont.ALIGN_LEFT, shadow_color)
+
 
 static func render_touch_controls(ci: CanvasItem, g) -> void:
 	var active: Dictionary = g.touch_active_actions

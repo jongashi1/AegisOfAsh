@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/ashen_gate/area_runner.gd" id="runner"]
+[ext_resource type="PackedScene" path="res://areas/ashen_gate/levels/gatehouse/level.tscn" id="gatehouse"]
+[ext_resource type="PackedScene" path="res://areas/ashen_gate/levels/catacombs/level.tscn" id="catacombs"]
+[ext_resource type="PackedScene" path="res://areas/ashen_gate/levels/ramparts/level.tscn" id="ramparts"]
+[ext_resource type="PackedScene" path="res://areas/ashen_gate/levels/reliquary/level.tscn" id="reliquary"]
+[ext_resource type="PackedScene" path="res://areas/ashen_gate/levels/approach/level.tscn" id="approach"]
+[ext_resource type="PackedScene" path="res://areas/ashen_gate/levels/throne/level.tscn" id="throne"]
+
+[node name="AshenGate" type="Node2D"]
+script = ExtResource("runner")
+metadata/area_overview = true
+
+[node name="gatehouse" parent="." instance=ExtResource("gatehouse")]
+
+[node name="catacombs" parent="." instance=ExtResource("catacombs")]
+
+[node name="ramparts" parent="." instance=ExtResource("ramparts")]
+
+[node name="reliquary" parent="." instance=ExtResource("reliquary")]
+
+[node name="approach" parent="." instance=ExtResource("approach")]
+
+[node name="throne" parent="." instance=ExtResource("throne")]

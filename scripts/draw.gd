@@ -233,14 +233,18 @@ static func draw_torch(ci: CanvasItem, world_x: float, world_y: float, cam: Vect
 const HEART_ROWS := [".XX...XX.", "XXXX.XXXX", "XXXXXXXXX", "XXXXXXXXX", ".XXXXXXX.", "..XXXXX..", "...XXX...", "....X...."]
 
 
-static func draw_heart(ci: CanvasItem, x: int, y: int, fill: float, pulse: bool = false) -> void:
+static func draw_heart(ci: CanvasItem, x: int, y: int, fill: float, pulse: bool = false, capacity: float = 1.0) -> void:
 	# fill is in hearts: 1.0 = full, 0.5 = left half filled, 0.0 = empty.
+	# A 0.5 capacity slot (from fractional max health) draws only its left half.
+	var half_slot: bool = capacity < 0.999
 	var full_c: Color = Data.rgb(0xFF8A72) if pulse else Data.rgb(0xEA4E55)
 	var outline: Color = Data.rgb(0x120B19)
 	for ry in range(8):
 		var row: String = HEART_ROWS[ry]
 		for rx in range(9):
 			if row[rx] != "X":
+				continue
+			if half_slot and rx >= 5:
 				continue
 			var lit: bool = fill >= 1.0 or (fill >= 0.5 and rx <= 3)
 			var c: Color
@@ -361,6 +365,86 @@ static func draw_shrine(ci: CanvasItem, screen_x: int, floor_screen_y: int, time
 		px(ci, screen_x + 9, base - 8 - pulse, Data.rgb(0x5FE6DF))
 
 
+static func draw_spark_icon(ci: CanvasItem, x: int, y: int) -> void:
+	var art := [
+		"...O...",
+		"..YYY..",
+		".YYBYY.",
+		"OYYBBBYO",
+		".YYBYY.",
+		"..YYY..",
+		"...O...",
+	]
+	var palette := {
+		"O": Data.rgb(0xFF7E00),
+		"Y": Data.rgb(0xFFC20E),
+		"B": Data.rgb(0xFFF200),
+	}
+	for ry in range(art.size()):
+		var row: String = art[ry]
+		for rx in range(row.length()):
+			var ch: String = row[rx]
+			if palette.has(ch):
+				px(ci, x + rx, y + ry, palette[ch])
+
+
+static func draw_strawlmet_icon(ci: CanvasItem, x: int, y: int) -> void:
+	var art := [
+		"..........YYYYY..........",
+		"........YYYYYYYYY........",
+		".......YYYYYYYYYYY.......",
+		"......YYYYYYYYYYYYY......",
+		".....YYYYYYYYYYYYYYY.....",
+		".....YYYYYYYYYYYYYYY.....",
+		"....YYYYYYYYYYYYYYYYY....",
+		"....RRRRRRRRRRRRRRRRR....",
+		"....RRRRRRRRRRRRRRRRR....",
+		"YYYYYYYYYYYYYYYYYYYYYYYYY",
+		"YYYYYYYYYYYYYYYYYYYYYYYYY",
+	]
+	var palette := {
+		"Y": Data.rgb(0xFFC20E),
+		"R": Data.rgb(0xED1C24),
+	}
+	for ry in range(art.size()):
+		var row: String = art[ry]
+		for rx in range(row.length()):
+			var ch: String = row[rx]
+			if palette.has(ch):
+				px(ci, x + rx, y + ry, palette[ch])
+
+
+static func draw_flames_icon(ci: CanvasItem, x: int, y: int, alpha: float = 1.0) -> void:
+	var art := [
+		"....A.....",
+		".....A....",
+		"....ABA...",
+		"...ABBA...",
+		"..ABBA....",
+		".ABBBA..A.",
+		"ABBCBBAABA",
+		"ABCCCBBBBA",
+		"ABCCCCBCBA",
+		"ABBCCCCCBA",
+		".ABCDEDBA.",
+		"..ADEEDA..",
+		"...AAAA...",
+	]
+	var palette := {
+		"A": Data.rgb(0xED1C24, int(255.0 * alpha)),
+		"B": Data.rgb(0xFF7E00, int(255.0 * alpha)),
+		"C": Data.rgb(0xFFC20E, int(255.0 * alpha)),
+		"D": Data.rgb(0xFFF200, int(255.0 * alpha)),
+		"E": Data.rgb(0xFFFFFF, int(255.0 * alpha)),
+	}
+	for ry in range(art.size()):
+		var row: String = art[ry]
+		for rx in range(row.length()):
+			var ch: String = row[rx]
+			if palette.has(ch):
+				px(ci, x + rx, y + ry, palette[ch])
+
+
 static func draw_mote(ci: CanvasItem, screen_x: int, screen_y: int, time: float, seed_value: float) -> void:
 	var bob: int = roundi(sin(time * 3.0 + seed_value) * 2.0)
 	var y: int = screen_y + bob
@@ -398,6 +482,21 @@ static func draw_world_item(ci: CanvasItem, kind: int, screen_x: int, screen_y: 
 	if kind == Data.ItemKind.MOTE:
 		draw_mote(ci, screen_x, screen_y, time, 0.9)
 		return
+	if kind == Data.ItemKind.SPARK:
+		var spark_bob: int = roundi(sin(time * 3.0) * 2.0)
+		var spark_y: int = screen_y + spark_bob
+		glow(ci, screen_x, spark_y, 16, Data.rgb(0xFFC928), 40)
+		var spark_tex: Texture2D = Assets.spark_texture()
+		if spark_tex != null:
+			ci.draw_texture_rect(spark_tex, Rect2(screen_x - 3 - 54, spark_y - 3 - 33, 100, 100), false, Color(1, 1, 1, 1))
+		else:
+			draw_spark_icon(ci, screen_x - 3, spark_y - 3)
+		for k in range(3):
+			var a: float = time * 3.2 + float(k) * 2.1
+			var sx: int = screen_x + roundi(cos(a) * 11.0)
+			var sy: int = spark_y + roundi(sin(a * 1.5) * 5.0)
+			px(ci, sx, sy, Data.rgb(0xFFF3C4) if k % 2 == 0 else Data.rgb(0xFFD36A))
+		return
 	var ped_y: int = screen_y + 14
 	rect(ci, screen_x - 9, ped_y, 18, 4, Data.rgb(0x17121F))
 	rect(ci, screen_x - 8, ped_y, 16, 3, Data.rgb(0x393049))
@@ -426,6 +525,19 @@ static func draw_world_item(ci: CanvasItem, kind: int, screen_x: int, screen_y: 
 			var sx: int = screen_x + roundi(cos(a) * 14.0)
 			var sy: int = cy + roundi(sin(a * 1.4) * 6.0) - 2
 			blend_px(ci, sx, sy, Data.rgb(0xFFE9A8), 220)
+	elif kind == Data.ItemKind.ARMOR_STRAWLET:
+		glow(ci, screen_x, cy, 26, Data.rgb(0xFFC20E), 44)
+		var strawl_tex: Texture2D = Assets.strawlmet_texture()
+		if strawl_tex != null:
+			# Visible 25x11 hat at (30, 25) inside the supplied 100x100 art.
+			ci.draw_texture_rect(strawl_tex, Rect2(screen_x - 12 - 30, cy - 5 - 25, 100, 100), false, Color(1, 1, 1, 1))
+		else:
+			draw_strawlmet_icon(ci, screen_x - 12, cy - 5)
+		for k in range(3):
+			var a_straw: float = time * 2.2 + float(k) * 2.1
+			var sx_straw: int = screen_x + roundi(cos(a_straw) * 14.0)
+			var sy_straw: int = cy + roundi(sin(a_straw * 1.4) * 6.0) - 2
+			blend_px(ci, sx_straw, sy_straw, Data.rgb(0xFFE45C), 220)
 	elif kind == Data.ItemKind.SHIELD:
 		glow(ci, screen_x, cy, 28, Data.rgb(0x62E8F0), 44)
 		var shield_tex: Texture2D = aegis_core_texture()

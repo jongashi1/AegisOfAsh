@@ -29,6 +29,36 @@ static func iron_mail_texture() -> Texture2D:
 static func aegis_core_texture() -> Texture2D:
 	return SharedAssets.aegis_core_texture()
 
+
+static func spark_texture() -> Texture2D:
+	return SharedAssets.spark_texture()
+
+
+static func draw_spark_icon(ci: CanvasItem, x: int, y: int) -> void:
+	var tex: Texture2D = spark_texture()
+	if tex != null:
+		# The supplied 100x100 art has its 7x7 spark at (54, 33).
+		ci.draw_texture_rect(tex, Rect2(x - 54, y - 33, 100, 100), false, Color(1, 1, 1, 1))
+	else:
+		D.draw_spark_icon(ci, x, y)
+
+
+static func flames_texture() -> Texture2D:
+	return SharedAssets.flames_texture()
+
+
+static func strawlmet_texture() -> Texture2D:
+	return SharedAssets.strawlmet_texture()
+
+
+static func draw_flames_icon(ci: CanvasItem, x: int, y: int, alpha: float = 1.0) -> void:
+	var tex: Texture2D = flames_texture()
+	if tex != null:
+		# The supplied 100x100 art has its 10x13 flame at (49, 35).
+		ci.draw_texture_rect(tex, Rect2(x - 49, y - 35, 100, 100), false, Color(1, 1, 1, alpha))
+	else:
+		D.draw_flames_icon(ci, x, y, alpha)
+
 static func draw_aegis_core_icon(ci: CanvasItem, x: int, y: int) -> void:
 	var tex: Texture2D = aegis_core_texture()
 	if tex != null:

@@ -47,8 +47,8 @@ func _place(g, x: float, y: float, facing: int = 1) -> void:
 	p.dodge_cooldown = 0.0
 	p.blocking = false
 	p.drop_timer = 0.0
-	p.guard_broken = 0.0
-	p.guard_meter = 100.0
+	p.stamina_broken = 0.0
+	p.stamina = p.stamina_max
 	p.hp = p.max_hp
 	p.dead = false
 	g.current_room = Data.room_for_position(x, y)
@@ -286,7 +286,7 @@ func run_scenarios() -> void:
 	state = g
 	await show_scene("pause_options")
 
-	# 13b. Tab equipment menu and Stats screen
+	# 13b. Tab inventory default view and Stats screen
 	g = _fresh()
 	g.player.sword_upgraded = true
 	g.player.shield_upgraded = true
@@ -295,13 +295,22 @@ func run_scenarios() -> void:
 	g.player.mail_owned = true
 	g.player.plate_owned = true
 	g.player.armor = Data.ArmorKind.PLATE
+	g.player.upgrade_stat(Data.Progression.Stat.HEALTH, 3)
+	g.player.upgrade_stat(Data.Progression.Stat.VIGOR, 4)
+	g.player.upgrade_stat(Data.Progression.Stat.PHYSICAL_STRENGTH, 2)
+	g.player.upgrade_stat(Data.Progression.Stat.MAGICAL_ATTUNEMENT, 1)
+	g.player.upgrade_stat(Data.Progression.Stat.ASHEN_KINSHIP, 2)
+	g.player.upgrade_stat(Data.Progression.Stat.AGILITY, 3)
+	g.add_sparks(2)
+	g.add_flames(1500)
+	g.player.stamina = g.player.stamina_max
 	g.player.hp = g.player.max_hp
 	_place(g, 200, 480)
 	g.screen = Data.ScreenState.INVENTORY
-	g.inventory_page = Data.InventoryPage.CHOICE
+	g.inventory_page = Data.InventoryPage.INVENTORY
 	g.inventory_menu_selection = 0
 	state = g
-	await show_scene("equipment_menu")
+	await show_scene("inventory_default")
 
 	g.inventory_page = Data.InventoryPage.STATS
 	g.inventory_menu_selection = 1
@@ -371,6 +380,16 @@ func run_scenarios() -> void:
 	state = g
 	await show_scene("inventory_fist")
 
+	g = _fresh()
+	g.player.armor = Data.ArmorKind.STRAWLET
+	_place(g, 200, 480)
+	g.screen = Data.ScreenState.INVENTORY
+	g.inventory_page = Data.InventoryPage.INVENTORY
+	g.inventory_slot = Data.EquipSlot.ARMOR
+	g.inventory_item = Data.ArmorKind.STRAWLET
+	state = g
+	await show_scene("inventory_strawlet")
+
 	# 14. Ending
 	g = _fresh()
 	g.player.sword_upgraded = true
@@ -424,6 +443,19 @@ func run_scenarios() -> void:
 		g.step(GS.InputState.new(), 1.0 / 60.0)
 	state = g
 	await show_scene("player_fist_attack")
+
+	g = _fresh()
+	g.player.fist_equipped = true
+	g.player.armor = Data.ArmorKind.STRAWLET
+	g.player.shield_upgraded = true
+	_place(g, 200, 480, 1)
+	g.zone_banner_timer = 0.0
+	g.big_banner_timer = 0.0
+	g.step(TestHelpers.mk_input([], ["attack"]), 1.0 / 60.0)
+	for i in range(16):
+		g.step(GS.InputState.new(), 1.0 / 60.0)
+	state = g
+	await show_scene("player_gum_attack")
 
 	# 16. Catacombs motes / platforms / bat
 	g = _fresh()

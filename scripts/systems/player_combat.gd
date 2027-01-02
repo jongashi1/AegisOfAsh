@@ -13,36 +13,49 @@ const PLAYER_HURT_TIME = Constants.PLAYER_HURT_TIME
 const PLAYER_IFRAME_TIME = Constants.PLAYER_IFRAME_TIME
 const PLAYER_HURT_KNOCKBACK_X = Constants.PLAYER_HURT_KNOCKBACK_X
 const PLAYER_HURT_KNOCKBACK_Y = Constants.PLAYER_HURT_KNOCKBACK_Y
+const PLAYER_STAMINA_BLOCK_TIER_COST = Constants.PLAYER_STAMINA_BLOCK_TIER_COST
+const PLAYER_STAMINA_BREAK_DURATION = Constants.PLAYER_STAMINA_BREAK_DURATION
+const PLAYER_STAMINA_BLOCK_REGEN_DELAY = Constants.PLAYER_STAMINA_BLOCK_REGEN_DELAY
 const Checkpoint = Entities.Checkpoint
 const PlayerData = Entities.PlayerData
-static func block_cost(g, is_projectile: bool, heavy: bool) -> float:
-	var cost: float
-	if is_projectile:
-		cost = 18.0
-	elif heavy:
-		cost = 34.0
-	else:
-		cost = 25.0
-	if g.player.equipped_shield == Data.ShieldKind.AEGIS_CORE:
-		cost *= 0.55
-	return maxf(8.0, round(cost))
+static func base_block_stamina_cost(damage_kind: int) -> float:
+	var tier: int = clampi(damage_kind, Data.DamageKind.WEAK, Data.DamageKind.BOSS)
+	return PLAYER_STAMINA_BLOCK_TIER_COST * float(tier + 1)
 
-static func resolve_player_hit(g, damage_kind: int, source_x: float, source_y: float, blockable: bool, heavy: bool, is_projectile: bool = false, raw_hearts: float = -1.0) -> int:
+
+static func block_stamina_cost_for_shield(shield_kind: int, damage_kind: int) -> float:
+	var base: float = base_block_stamina_cost(damage_kind)
+	var pct: int = Data.shield_block_cost_pct(shield_kind)
+	return float(roundi(base * (1.0 + float(pct) / 100.0)))
+
+
+static func block_stamina_cost(damage_kind: int) -> float:
+	return base_block_stamina_cost(damage_kind)
+
+
+static func block_cost(g, is_projectile: bool, heavy: bool) -> float:
+	# Legacy helper without a damage tier: map to strong/medium tiers.
+	var kind: int = Data.DamageKind.STRONG if heavy else Data.DamageKind.MEDIUM
+	return block_stamina_cost_for_shield(g.player.equipped_shield, kind)
+
+
+static func resolve_player_hit(g, damage_kind: int, source_x: float, source_y: float, blockable: bool, heavy: bool, is_projectile: bool = false, raw_hearts: float = -1.0, damage_type: int = 0) -> int:
 	if g.player.dead:
 		return HitOutcome.IGNORED
 	if g.player.is_dodge_invulnerable():
 		return HitOutcome.DODGED
 	if g.player.i_frames > 0.0:
 		return HitOutcome.IGNORED
-	if blockable and g.player.blocking and g.player.equipped_shield != Data.ShieldKind.NO_SHIELD and g.player.guard_broken <= 0.0:
+	var shield_kind: int = g.player.equipped_shield
+	if blockable and g.player.blocking and shield_kind != Data.ShieldKind.NO_SHIELD and g.player.stamina > 0.0 and g.player.stamina_broken <= 0.0:
 		var dx: float = source_x - g.player.pos.x
 		var facing: float = float(g.player.facing)
-		if dx * facing >= -5.0:
-			var cost: float = g.block_cost(is_projectile, heavy)
-			g.player.guard_meter = maxf(0.0, g.player.guard_meter - cost)
-			g.player.guard_regen_delay = 0.7
+		if Data.shield_blocks_direction(shield_kind, dx, facing) and Data.shield_blocks_damage_type(shield_kind, damage_type):
+			var cost: float = block_stamina_cost_for_shield(shield_kind, damage_kind)
+			g.player.stamina = maxf(0.0, g.player.stamina - cost)
+			g.player.stamina_regen_delay = PLAYER_STAMINA_BLOCK_REGEN_DELAY
 			g.player.block_flash = 0.2
-			g.player.guard_flash = 0.25
+			g.player.stamina_flash = 0.25
 			var bp := Vector2(g.player.pos.x + facing * 13.0, g.player.pos.y - 12.0 - g.rng.range(-5.0, 5.0))
 			if g.player.equipped_shield == Data.ShieldKind.AEGIS_CORE:
 				g.spawn_burst(bp, 12 if heavy else 8, [Data.rgb(0x8DF4FF), Data.rgb(0xFFE08A), Data.rgb(0xFFFFFF)], 35.0, 130.0, 0.16, 0.36, 1, 2, 160.0, ParticleKind.SPARK)
@@ -51,12 +64,12 @@ static func resolve_player_hit(g, damage_kind: int, source_x: float, source_y: f
 			g.add_shake(4.0 if heavy else 2.4, 0.18)
 			g.hitstop = maxf(g.hitstop, 0.055 if heavy else 0.03)
 			g.play(SoundEffect.BLOCK)
-			if g.player.guard_meter <= 0.0:
-				g.player.guard_broken = 0.82
+			if g.player.stamina <= 0.0:
+				g.player.stamina_broken = PLAYER_STAMINA_BREAK_DURATION
 				g.player.blocking = false
-				g.player.guard_flash = 0.5
+				g.player.stamina_flash = 0.5
 				g.spawn_burst(Vector2(g.player.pos.x, g.player.pos.y - 12.0), 14, [Data.rgb(0xFFFFFF), Data.rgb(0x8DF4FF), Data.rgb(0xFF8A5A)], 30.0, 110.0, 0.25, 0.5, 1, 2, 80.0, ParticleKind.SPARK)
-				g.show_toast("GUARD BROKEN!", 1.5)
+				g.show_toast("STAMINA EXHAUSTED!", 1.5)
 				g.play(SoundEffect.GUARD_BREAK)
 			return HitOutcome.BLOCKED
 	var dmg_hearts: float = raw_hearts
@@ -111,7 +124,9 @@ static func perform_respawn(g, manual: bool) -> void:
 		keep_armors[Data.ArmorKind.MAIL] = true
 	if g.player.equipped_armor == Data.ArmorKind.PLATE:
 		keep_armors[Data.ArmorKind.PLATE] = true
-	var keep_max: int = g.player.max_hp
+	if g.player.equipped_armor == Data.ArmorKind.STRAWLET:
+		keep_armors[Data.ArmorKind.STRAWLET] = true
+	var keep_progression = g.player.progression.copy()
 	var fresh := PlayerData.new()
 	fresh.owned_weapons = keep_weapons
 	fresh.owned_shields = keep_shields
@@ -119,8 +134,9 @@ static func perform_respawn(g, manual: bool) -> void:
 	fresh.equipped_weapon = g.player.equipped_weapon
 	fresh.equipped_shield = g.player.equipped_shield
 	fresh.equipped_armor = g.player.equipped_armor
-	fresh.max_hp = keep_max
-	fresh.hp = keep_max
+	fresh.set_progression(keep_progression)
+	fresh.hp = fresh.max_hp
+	fresh.stamina = fresh.stamina_max
 	fresh.pos = Vector2(cp.respawn_x, cp.floor_y)
 	fresh.facing = 1
 	fresh.i_frames = 0.4 if manual else 1.0

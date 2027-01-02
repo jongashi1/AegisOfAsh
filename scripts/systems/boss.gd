@@ -426,9 +426,12 @@ static func damage_boss_split(g, physical: float, magical: float, reflected: boo
 			g.start_phase_shift()
 
 static func start_boss_death(g) -> void:
+	var was_alive: bool = g.boss.alive
 	g.boss.hp = 0
 	g.boss.alive = false
 	g.boss.active = true
+	if was_alive:
+		g.add_flames(Constants.BOSS_FLAMES_REWARD)
 	g.boss.state = BossState.DYING
 	g.boss.timer = 2.15
 	g.boss.state_time = 0.0
